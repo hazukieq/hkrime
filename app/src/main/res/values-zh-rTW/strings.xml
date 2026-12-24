@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+/**
+ * Copyright (C) 2015-present, osfans
+ * waxaca@163.com https://github.com/osfans
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- 輸入法平臺名稱  -->
+    <string name="hkrime_app_name">客語輸入法</string>
+    <!-- Preference settings -->
+    <string name="settings__help_title">尋求幫助</string>
+    <string name="pref_wiki">維基教程</string>
+    <string name="pref_issues">問題反饋</string>
+    <string name="settings__about_title">關於</string>
+    <string name="about__hkrime_core_version">核心引擎</string>
+    <string name="about__opencc_version">繁簡轉換</string>
+    <string name="about__changelog">更新日誌</string>
+    <string name="about__licensing_title">許可證</string>
+    <string name="pref_credits">貢獻代碼</string>
+    <string name="about__privacy_policy">隱私權政策</string>
+    <string name="settings__configuration_title">資料與進階</string>
+    <string name="settings__configuration_summary">詞庫同步、資料目錄與維護</string>
+    <string name="pref_schemas">方案</string>
+    <string name="pref_schemas_summary">從已安裝的方案中選擇要使用的方案</string>
+    <string name="looks__selected_color_title">配色</string>
+    <string name="looks__selected_color_summary">選取想要的鍵盤配色</string>
+    <string name="looks__selected_keyboard_layout_title">鍵盤布局</string>
+    <string name="looks__symbol_tabs_title">符號表情</string>
+    <string name="looks__symbol_tabs_summary">拖曳排序或編輯各分類符號</string>
+    <string name="looks__symbol_tabs_add">新增分類</string>
+    <string name="looks__symbol_tabs_add_name_hint">分類名稱（如：常用詞）</string>
+    <string name="looks__symbol_tabs_add_content_hint">輸入符號或表情，以空格或換行分隔</string>
+    <string name="looks__symbol_tabs_add_invalid">請填寫分類名稱與至少一個符號</string>
+    <string name="looks__symbol_tabs_keep_one">至少保留一個分類</string>
+    <string name="looks__selected_keyboard_layout_dialog_title">鍵盤布局 · %1$s（%2$s）</string>
+    <string name="looks__keyboard_layout_follow_theme">跟隨主題默認</string>
+    <string name="conf__reset_title">回廠</string>
+    <string name="conf__reset_summary">使用預設設定覆蓋共享資料夾下同名檔案</string>
+    <string name="settings__input_enhance_title">轉換與聯想</string>
+    <string name="settings__input_enhance_summary">繁簡轉換、表情顏文字、自定義短語與模糊音</string>
+    <string name="settings__keyboard_preferences_title">候選與鍵盤</string>
+    <string name="settings__keyboard_preferences_summary">候選提示、高亮樣式、預編輯與按鍵反饋</string>
+    <string name="keyboard__key_sound_title">按鍵聲音</string>
+    <string name="keyboard__key_sound_volume_title">按鍵音量</string>
+    <string name="keyboard__key_vibration_title">按鍵時振動</string>
+    <string name="unit__time_ms">" 毫秒"</string>
+    <string name="keyboard__long_press_timeout_title">長按按鍵的延遲時間</string>
+    <string name="keyboard__show_window_title">懸浮編碼條</string>
+    <string name="keyboard__show_window_summary">在鍵盤上方顯示正在輸入的拼音</string>
+    <string name="pref_keyboard__hardware">實體鍵盤</string>
+    <string name="pref_keyboard__hardware_entry_summary">桌面式游標跟隨候選窗（支援 26 鍵及 physic 方案，獨立於觸控設定）</string>
+    <string name="keyboard__hw_manual_title">實體鍵盤使用說明書</string>
+    <string name="keyboard__hw_manual_summary">點擊查看接手條件、按鍵編修、快捷鍵懸浮層及候選標記說明</string>
+    <string name="keyboard__hw_manual_close">知道了</string>
+    <string name="keyboard__hw_manual_content">一、自動接手與退出條件\n1. 同時滿足「連接實體鍵盤 + 開啟接手模式 + 當前為 26 鍵/全鍵盤方案（音碼/雙拼/五筆/倉頡/注音等）或顯式聲明 physic 的方案」時，自動隱藏軟鍵盤並在游標旁顯示桌面式候選懸浮層。\n2. 切回純觸控多鍵方案（12 鍵/9 鍵/筆畫），或斷開/收起實體鍵盤時，自動恢復觸控軟鍵盤。\n3. 實體鍵盤候選排列、每頁數量與輸入框內預編輯均獨立儲存，也可在 Ctrl + Shift + / 開關頁即時切換。\n\n二、選詞、翻頁、編修與中英切換\n• 單擊 Shift：切換中/英文模式，並在游標旁彈出「中 / 英」狀態膠囊。\n• 1–9：選擇對應序號候選詞上屏。\n• Space / Enter：確認當前高亮候選；未組字時直接交給應用處理。\n• 橫排候選窗：← / → 左右切換高亮候選（跨頁自動翻頁），↑ / ↓ 上下翻頁。\n• 豎排候選窗：↑ / ↓ 上下切換高亮候選（跨頁自動翻頁），← / → 左右翻頁。\n• - / = / [ / ] / PageUp / PageDown：上下翻頁。\n• BackSpace / Delete：刪除編碼；Esc（或組字時按 Back）：清空當前編碼。\n• 連續編碼上限為 48 鍵，達到上限時懸浮層頂部會提示「已达 48 键上限」。\n\n三、候選標記說明\n• 候選詞右上角出現琥珀色小圓點，表示該詞條經過內建繁簡/濾鏡轉換。\n\n四、隨游標懸浮工具（連續三鍵，避開文件衝突）\n• Ctrl + Shift + , ：符號與表情懸浮層\n  [ ] / - = / PageUp / PageDown 切分類（不衝突應用亦可用 Tab），方向鍵移動，Enter / Space / 1–9 上屏，Esc 關閉。\n• Ctrl + Shift + . ：剪切板歷史懸浮層\n  ↑ / ↓ 選中，Enter / Space / 1–9 貼上，P 置頂，BackSpace / Delete 刪除，Esc 關閉。\n• Ctrl + Shift + ?（/）：外設選單懸浮層\n  ← / → 或 [ ] 切換「方案 / 開關 / 主題 / 說明」，↑ / ↓ 選中，Enter / 1–9 應用；在「方案」頁按 Space 可啟停支援的外設方案並自動部署，Esc 關閉。\n\n五、宿主應用快捷鍵衝突說明\n部分富文本編輯器（如系統筆記）會搶先攔截 Tab 鍵；若在浮窗中按 Tab 被宿主搶佔，底部會自動高亮提示並引導改用 [ ] 或方向鍵。</string>
+    <string name="pref_keyboard__hardware_mode_section">外設接手</string>
+    <string name="pref_keyboard__hardware_candidate_section">候選窗與預編輯</string>
+    <string name="keyboard__hw_keyboard_mode_title">實體鍵盤接手模式</string>
+    <string name="keyboard__hw_keyboard_mode_summary">開啟後徹底隱藏軟鍵盤，僅在游標旁顯示桌面式候選窗（需用觸屏軟鍵盤時關閉此開關）</string>
+    <string name="keyboard__hw_candidate_orientation_title">候選窗排列方式</string>
+    <string name="keyboard__hw_candidate_count_title">每頁候選數量</string>
+    <string name="keyboard__hw_candidate_comment_mode_title">候選拼音提示</string>
+    <string name="keyboard__hw_inline_preedit_title">輸入框內預編輯（外設獨立）</string>
+    <string name="pref_keyboard__hardware_shortcuts_section">快捷鍵說明</string>
+    <string name="keyboard__hw_shortcut_symbol_summary">光標旁彈出；[ ] / - = 切分類，方向鍵選，Enter / 1-9 上屏，Esc 關閉</string>
+    <string name="keyboard__hw_shortcut_clipboard_summary">光標旁彈出；↑↓ / 1-9 貼上，P 置頂，Del 刪除，Esc 關閉</string>
+    <string name="keyboard__hw_shortcut_menu_summary">光標旁彈出；←→ / [ ] 切方案/開關/主題/說明，Enter / 1-9 切換，Space 啟停方案，Esc 關閉</string>
+    <string name="keyboard__hw_shortcut_editing_summary">Shift 切中英；橫排 ←/→ 選詞、↑/↓ 翻頁；豎排 ↑/↓ 選詞、←/→ 翻頁；- / = 翻頁</string>
+    <string name="unit__candidate_count"> 個</string>
+    <string-array name="keyboard__hw_candidate_orientation_entries">
+        <item>橫排</item>
+        <item>豎排</item>
+    </string-array>
+    <string-array name="keyboard__hw_candidate_orientation_values">
+        <item>horizontal</item>
+        <item>vertical</item>
+    </string-array>
+    <string-array name="keyboard__hw_candidate_comment_mode_entries">
+        <item>超長自動隱藏</item>
+        <item>完全關閉</item>
+        <item>始終顯示</item>
+    </string-array>
+    <string-array name="keyboard__hw_candidate_comment_mode_values">
+        <item>auto</item>
+        <item>off</item>
+        <item>show</item>
+    </string-array>
+    <string name="keyboard__inline_preedit_title">嵌入式編輯模式</string>
+    <string-array name="keyboard__inline_entries">
+        <item>首選</item>
+        <item>編碼</item>
+        <item>無</item>
+    </string-array>
+    <string-array name="keyboard__left_rail_syllable_sort_entries">
+        <item>按常用度（音節總權重）</item>
+        <item>按字母順序</item>
+    </string-array>
+    <string-array name="keyboard__left_rail_syllable_sort_values">
+        <item>weight</item>
+        <item>alpha</item>
+    </string-array>
+    <string-array name="other__ui_mode_entries" >
+        <item name="auto">系統預設</item>
+        <item name="light">亮色</item>
+        <item name="dark">暗色</item>
+    </string-array>
+    <string name="looks__show_candidate_comment_title">拼音/編碼提示</string>
+    <string name="looks__show_candidate_comment_summary">在候選詞中顯示拼音、讀音或形碼編碼</string>
+    <string name="looks__rewrite_badge_enabled_title">轉換提示高亮</string>
+    <string name="looks__rewrite_badge_enabled_summary">為表情、顏文字及手寫固定拼接候選顯示主題色提示</string>
+    <string name="looks__rewrite_badge_style_title">轉換提示樣式</string>
+    <string-array name="looks__rewrite_badge_style_entries">
+        <item>主題圓點</item>
+        <item>虛線邊框</item>
+        <item>圓點 + 虛線框</item>
+        <item>柔光底紋</item>
+    </string-array>
+    <string name="conf__synchronize_title">同步</string>
+    <string name="conf__synchronize_summary">同步使用者字典至sync資料夾</string>
+    <string name="reset_success">回廠成功</string>
+    <string name="reset_failure">回廠失敗</string>
+    <string name="deploy_progress">正在部署…</string>
+    <string name="sync_progress">正在同步…</string>
+    <string name="schemas_progress">正在加載方案…</string>
+    <string name="no_schemas">請在使用者資料夾的 schemas/ 目錄中放入 .toml 輸入法方案！</string>
+    <string name="other__ui_mode_title">設定介面外觀</string>
+    <string name="other__destroy_on_quit_title">離開時清理記憶體</string>
+    <string name="conf__user_data_dir_title">使用者資料夾</string>
+    <string name="pref_keyboard__function">檢視</string>
+    <string name="pref_keyboard__effect">按键效果</string>
+    <string name="pref_keyboard_appearance">外觀與配色</string>
+    <string name="pref_keyboard_appearance_summary">鍵盤配色與深淺外觀</string>
+    <string name="pref__default">預設</string>
+    <string name="deploy_finish">部署完成</string>
+    <string name="about__app_info">應用資訊</string>
+    <string name="about__open_source_license">開源許可</string>
+    <string name="about__support">支援</string>
+    <string name="about__used_libraries">第三方開源軟體庫</string>
+    <string name="about__citations">學術參考與致謝</string>
+    <string name="about__citations_summary">方言研究論文、輸入法解碼演算法與語言模型文獻</string>
+    <string name="about__used_library_dialog_title">客語輸入法 | 開源軟體庫</string>
+    <string name="pref__system_default">系統預設</string>
+    <string name="hkrime_app_slogan">擊響中文之韻</string>
+    <string name="external_storage_access_required">客語輸入法需要儲存許可權以部署和讀寫方案、詞典與自訂主題，請點選「確定」前往授權。</string>
+    <string name="external_storage_permission_not_available">儲存許可權不可用</string>
+    <string name="external_storage_permission_granted">已授予儲存許可權</string>
+    <string name="alert_window_access_required">客語輸入法需要「顯示在其他應用上方」許可權，才能在鍵盤上方顯示懸浮編碼窗。此許可權可稍後在「鍵盤設定 → 顯示懸浮窗」開啟；不開啟也不影響基本輸入。</string>
+    <string name="about__onboarding_title">歡迎引導</string>
+    <string name="setup__next">繼續</string>
+    <string name="setup__done">完成</string>
+    <string name="setup__start_using">開始使用</string>
+    <string name="setup__enter_settings">先進入設定</string>
+    <string name="setup__enable_ime">啟用客語輸入法</string>
+    <string name="setup__select_ime">切換為目前輸入法</string>
+    <string name="setup__storage_title">授予儲存權限</string>
+    <string name="setup__storage_desc">讀寫輸入方案、詞典與自訂主題</string>
+    <string name="setup__enable_desc">在系統輸入法管理列表中勾選啟用</string>
+    <string name="setup__select_desc">選擇「客語輸入法」為目前輸入法</string>
+    <string name="setup__action_grant">授權</string>
+    <string name="setup__action_enable">去啟用</string>
+    <string name="setup__action_select">去切換</string>
+    <string name="setup__step_done">已完成</string>
+    <string name="setup__checklist_title">快速開始</string>
+    <string name="setup__checklist_subtitle">完成以下三步，立即體驗客語整句輸入</string>
+    <string name="setup__privacy_title">隱私與資料採集說明</string>
+    <string name="setup__privacy_summary">本應用未申請聯網權限，所有按鍵、詞庫與學習記錄僅在本機裝置處理，不收集或上傳任何個人資料。儲存權限僅用於讀寫 /sdcard/hkrime 方案、詞典與主題。</string>
+    <string name="setup__privacy_link">查看完整《隱私政策》與權限明細 ›</string>
+    <string name="setup__hero1_title">方言整句與神經精排</string>
+    <string name="setup__hero1_subtitle">內建 KenLM 整句語言模型，支援端側 INT8 GRU 神經精排與本地自學習，長句輸入更連貫準確。</string>
+    <string name="setup__hero2_title">12 鍵 · 26 鍵 · 實體鍵盤</string>
+    <string name="setup__hero2_subtitle">客語統一方案與霧凇拼音自由切換，12 鍵按讀音分組選詞，實體鍵盤配備桌面級懸浮候選窗。</string>
+    <string name="setup__hero3_title">優雅視覺，自由自訂</string>
+    <string name="setup__hero3_subtitle">原生蘋果風圓角鍵盤與快捷內嵌面板，內建簡繁轉換、剪貼簿及視覺化主題配置工坊。</string>
+    <string name="setup__notify_hint">請完成鍵盤設定</string>
+    <string name="setup__skip">跳過</string>
+    <string name="keyboard__auto_dark_title">鍵盤跟隨系統深色</string>
+    <string name="about__buildinfo">編譯信息</string>
+    <string name="keyboard__record_sentences_title">記錄個人語句資料集</string>
+    <string name="keyboard__record_sentences_summary">將日常輸入的中文句子本地記錄至 corpus/sentences.tsv，供後續重訓語法模型（自動跳過密碼與數字框）。</string>
+    <string name="copy_done">已複製</string>
+    <string name="pref__title">設定</string>
+    <string name="back">返回</string>
+    <string name="deploy">部署</string>
+    <string name="about">關於</string>
+    <string name="backspace">退格</string>
+    <string name="launch_tagline">HKRIME · 客語輸入</string>
+</resources>

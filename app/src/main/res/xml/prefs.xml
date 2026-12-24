@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+/**
+ * Copyright (C) 2015-present, osfans
+ * waxaca@163.com https://github.com/osfans
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+-->
+
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/hkrime_app_name">
+
+    <Preference android:key="pref_schemas"
+        android:order="1"
+        android:title="@string/pref_schemas"
+        app:icon="@drawable/ic_pref_schema"
+        android:summary="@string/pref_schemas_summary"
+        android:fragment="com.hazukieq.hkrime.settings.fragments.SchemasFragment"/>
+
+    <Preference android:key="pref_input_enhance"
+        android:order="2"
+        android:title="@string/settings__input_enhance_title"
+        android:summary="@string/settings__input_enhance_summary"
+        app:icon="@drawable/ic_pref_other"
+        android:fragment="com.hazukieq.hkrime.settings.fragments.InputEnhanceFragment"/>
+
+    <Preference android:key="pref_keyboard"
+        android:order="3"
+        android:title="@string/settings__keyboard_preferences_title"
+        android:summary="@string/settings__keyboard_preferences_summary"
+        app:icon="@drawable/ic_baseline_keyboard_24"
+        android:fragment="com.hazukieq.hkrime.settings.fragments.KeyboardFragment"/>
+
+    <Preference android:key="pref_keyboard_appearance"
+        android:order="4"
+        android:title="@string/pref_keyboard_appearance"
+        android:summary="@string/pref_keyboard_appearance_summary"
+        app:icon="@drawable/ic_pref_theme_color"
+        android:fragment="com.hazukieq.hkrime.settings.fragments.LooksFragment"/>
+
+    <Preference android:key="pref_symbol_tabs"
+        android:order="5"
+        android:title="@string/looks__symbol_tabs_title"
+        android:summary="@string/looks__symbol_tabs_summary"
+        app:icon="@drawable/ic_pref_symbols"
+        android:fragment="com.hazukieq.hkrime.settings.fragments.SymbolTabsFragment"/>
+
+    <Preference android:key="pref_hardware_keyboard"
+        android:order="6"
+        android:title="@string/pref_keyboard__hardware"
+        android:summary="@string/pref_keyboard__hardware_entry_summary"
+        app:icon="@drawable/ic_baseline_keyboard_24"
+        android:fragment="com.hazukieq.hkrime.settings.fragments.HardwareKeyboardFragment"/>
+
+    <Preference android:key="pref_input"
+        android:order="7"
+        android:title="@string/settings__configuration_title"
+        android:summary="@string/settings__configuration_summary"
+        app:icon="@drawable/ic_baseline_settings_24"
+        android:fragment="com.hazukieq.hkrime.settings.fragments.ConfFragment"/>
+
+    <!-- <PreferenceScreen android:key="pref_help" android:order="32" android:title="@string/pref_help">
+
+    </PreferenceScreen> -->
+
+    <!-- <PreferenceScreen android:key="pref_about" android:order="64" android:title="@string/pref_about">
+
+    </PreferenceScreen> -->
+
+</PreferenceScreen>

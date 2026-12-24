@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main_input"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include android:id="@+id/candidate_view" layout="@layout/candidate_bar" />
+
+    <FrameLayout
+        android:id="@+id/input_area"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.hazukieq.hkrime.ime.keyboard.KeyboardView
+            android:id="@+id/main_keyboard_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- 鍵盤左側動態「拼音推進」列：僅非 26 鍵音碼且鍵盤配置主動開啟時在 composing 態疊加顯示，
+             無 composing 時自動 GONE 露出原左列標點鍵。 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/keyboard_syllable_sidebar"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
+            android:visibility="gone" />
+
+        <!-- 5 個次級面板全部改為 ViewStub 懶加載：首幀 onCreateInputView 只 inflate 候選條 + 鍵盤，
+             徹底避免新增面板導致冷啟動彈鍵盤變慢。 -->
+        <ViewStub
+            android:id="@+id/stub_candidate_panel"
+            android:layout="@layout/candidate_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ViewStub
+            android:id="@+id/stub_symbol_panel"
+            android:layout="@layout/symbol_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ViewStub
+            android:id="@+id/stub_edit_panel"
+            android:layout="@layout/edit_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ViewStub
+            android:id="@+id/stub_clipboard_panel"
+            android:layout="@layout/clipboard_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ViewStub
+            android:id="@+id/stub_quick_sheet_panel"
+            android:layout="@layout/quick_sheet_panel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+</LinearLayout>

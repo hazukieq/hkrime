@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:key="pref_keyboard"
+    android:title="@string/settings__keyboard_preferences_title">
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:key="settings__candidate_display"
+        app:title="候选展示">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="looks__show_candidate_comment"
+            android:title="@string/looks__show_candidate_comment_title"
+            android:summary="@string/looks__show_candidate_comment_summary"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="looks__rewrite_badge_enabled"
+            android:title="@string/looks__rewrite_badge_enabled_title"
+            android:summary="@string/looks__rewrite_badge_enabled_summary"
+            app:iconSpaceReserved="false" />
+        <com.hazukieq.hkrime.settings.components.ModernListPreference
+            android:defaultValue="dot"
+            android:dependency="looks__rewrite_badge_enabled"
+            android:entries="@array/looks__rewrite_badge_style_entries"
+            android:entryValues="@array/looks__rewrite_badge_style_values"
+            android:key="looks__rewrite_badge_style"
+            android:title="@string/looks__rewrite_badge_style_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <com.hazukieq.hkrime.settings.components.ModernListPreference
+            android:defaultValue="weight"
+            android:entries="@array/keyboard__left_rail_syllable_sort_entries"
+            android:entryValues="@array/keyboard__left_rail_syllable_sort_values"
+            android:key="keyboard__left_rail_syllable_sort"
+            android:title="音节推进列同键长音节排序"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <com.hazukieq.hkrime.settings.components.ModernListPreference
+            android:defaultValue="none"
+            android:entries="@array/keyboard__inline_entries"
+            android:entryValues="@array/keyboard__inline_values"
+            android:key="keyboard__inline_preedit"
+            android:title="@string/keyboard__inline_preedit_title"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="keyboard__show_window"
+            android:title="@string/keyboard__show_window_title"
+            android:summary="@string/keyboard__show_window_summary"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:iconSpaceReserved="false"
+        app:key="settings__keyboard_effects"
+        app:title="键帽与按键反馈">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="keyboard__space_schema_label"
+            android:title="空格键显示方案名"
+            android:summary="在空格键上显示当前方案名称"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="keyboard__ipa_keycap_labels"
+            android:title="键帽音标符号显示"
+            android:summary="将组合声母键帽替换为音标符号（nz→ȵ、ng→ŋ、th→θ）"
+            app:iconSpaceReserved="false" />
+        <SwitchPreferenceCompat
+            android:key="keyboard__key_sound"
+            android:title="@string/keyboard__key_sound_title"
+            app:iconSpaceReserved="false" />
+        <com.hazukieq.hkrime.settings.components.DialogSeekBarPreference
+            android:defaultValue="-1"
+            android:dependency="keyboard__key_sound"
+            android:key="keyboard__key_sound_volume"
+            android:title="@string/keyboard__key_sound_volume_title"
+            app:allowDividerAbove="false"
+            app:iconSpaceReserved="false"
+            app:max="100"
+            app:min="0"
+            app:seekBarIncrement="1"
+            app:systemDefaultValue="-1"
+            app:systemDefaultValueText="@string/pref__system_default"
+            app:unit="%" />
+        <SwitchPreferenceCompat
+            android:key="keyboard__key_vibration"
+            android:title="@string/keyboard__key_vibration_title"
+            app:iconSpaceReserved="false" />
+        <com.hazukieq.hkrime.settings.components.DialogSeekBarPreference
+            android:defaultValue="300"
+            android:key="keyboard__key_long_press_timeout"
+            android:title="@string/keyboard__long_press_timeout_title"
+            app:allowDividerAbove="false"
+            app:iconSpaceReserved="false"
+            app:max="700"
+            app:min="200"
+            app:seekBarIncrement="50"
+            app:unit="@string/unit__time_ms" />
+    </PreferenceCategory>
+
+</PreferenceScreen>
