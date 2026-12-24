@@ -1,6 +1,7 @@
 package com.hazukieq.hkrime.core
 
 import com.hazukieq.hkrime.data.AppPrefs
+import com.hazukieq.hkrime.data.PeripheralConfigStore
 import java.io.File
 
 /**
@@ -30,20 +31,12 @@ internal object AppSchemaConfig {
         return dirs
     }
 
-    fun loadSelectedSchemaIds(): List<String> {
-        val raw = runCatching {
-            AppPrefs.defaultInstance().shared.getString(PREF_SELECTED_SCHEMAS, "")
-        }.getOrNull().orEmpty()
-        if (raw.isBlank()) return emptyList()
-        return raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-    }
+    fun loadSelectedSchemaIds(): List<String> =
+        PeripheralConfigStore.load().enabledSchemas
 
     fun saveSelectedSchemaIds(ids: List<String>) {
-        runCatching {
-            AppPrefs.defaultInstance().shared.edit()
-                .putString(PREF_SELECTED_SCHEMAS, ids.joinToString(","))
-                .apply()
-        }
+        val clean = ids.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        PeripheralConfigStore.update { it.copy(enabledSchemas = clean) }
     }
 
     private fun readFile(dirs: List<String>, relPath: String): String? {

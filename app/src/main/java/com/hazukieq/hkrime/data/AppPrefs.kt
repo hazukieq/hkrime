@@ -145,6 +145,7 @@ class AppPrefs(
         cacheBoolean.clear()
         cacheInt.clear()
         cacheString.clear()
+        PeripheralConfigStore.invalidateCache()
     }
 
     class General(private val prefs: AppPrefs) {
@@ -159,8 +160,10 @@ class AppPrefs(
             get() = prefs.getPref(LAST_VERSION_NAME, "")
             set(v) = prefs.setPref(LAST_VERSION_NAME, v)
         var lastActiveSchemaId: String
-            get() = prefs.getPref(LAST_ACTIVE_SCHEMA_ID, "")
-            set(v) = prefs.setPref(LAST_ACTIVE_SCHEMA_ID, v)
+            get() = PeripheralConfigStore.loadActiveSchema()
+            set(v) {
+                if (v.isNotBlank()) PeripheralConfigStore.saveActiveSchema(v)
+            }
         var lastActiveKeyboardType: String
             get() = prefs.getPref(LAST_ACTIVE_KEYBOARD_TYPE, "")
             set(v) = prefs.setPref(LAST_ACTIVE_KEYBOARD_TYPE, v)
@@ -222,14 +225,25 @@ class AppPrefs(
             get() = prefs.getPref(LEFT_RAIL_SYLLABLE_SORT, "weight")
             set(v) = prefs.setPref(LEFT_RAIL_SYLLABLE_SORT, v)
         var neuralRerankerEnabled: Boolean
-            get() = prefs.getPref(NEURAL_RERANKER_ENABLED, true)
-            set(v) = prefs.setPref(NEURAL_RERANKER_ENABLED, v)
+            get() = PeripheralConfigStore.load().neuralLm
+            set(v) {
+                PeripheralConfigStore.update { it.copy(neuralLm = v) }
+            }
 
-        fun isSchemaGrammarEnabled(schemaId: String?): Boolean =
-            if (schemaId.isNullOrBlank()) true else prefs.getPref("schema__grammar__$schemaId", true)
+        fun isSchemaGrammarEnabled(schemaId: String?): Boolean {
+            val cfg = PeripheralConfigStore.load()
+            if (schemaId.isNullOrBlank()) return cfg.grammar
+            return cfg.schemaOverrides[schemaId]?.grammar ?: cfg.grammar
+        }
 
         fun setSchemaGrammarEnabled(schemaId: String, enabled: Boolean) {
-            if (schemaId.isNotBlank()) prefs.setPref("schema__grammar__$schemaId", enabled)
+            if (schemaId.isBlank()) return
+            PeripheralConfigStore.update { cfg ->
+                val nextMap = LinkedHashMap(cfg.schemaOverrides)
+                val cur = nextMap[schemaId] ?: PeripheralConfigStore.SchemaOverride()
+                nextMap[schemaId] = cur.copy(grammar = enabled)
+                cfg.copy(schemaOverrides = nextMap)
+            }
         }
 
         fun isSchemaNeuralMandarinEnabled(schemaId: String?): Boolean =
@@ -241,32 +255,48 @@ class AppPrefs(
         val recordSentencesEnabled: Boolean
             get() = prefs.getPref(RECORD_SENTENCES_ENABLED, true)
         var globalTraditionalOutput: Boolean
-            get() = prefs.getPref(GLOBAL_TRADITIONAL, false)
-            set(v) = prefs.setPref(GLOBAL_TRADITIONAL, v)
+            get() = PeripheralConfigStore.load().traditional
+            set(v) {
+                PeripheralConfigStore.update { it.copy(traditional = v) }
+            }
         var globalEmojiEnabled: Boolean
-            get() = prefs.getPref(GLOBAL_EMOJI, true)
-            set(v) = prefs.setPref(GLOBAL_EMOJI, v)
+            get() = PeripheralConfigStore.load().emoji
+            set(v) {
+                PeripheralConfigStore.update { it.copy(emoji = v) }
+            }
         var globalYwzEnabled: Boolean
-            get() = prefs.getPref(GLOBAL_YWZ, true)
-            set(v) = prefs.setPref(GLOBAL_YWZ, v)
+            get() = PeripheralConfigStore.load().kaomoji
+            set(v) {
+                PeripheralConfigStore.update { it.copy(kaomoji = v) }
+            }
         var globalCustomPhraseEnabled: Boolean
-            get() = prefs.getPref(GLOBAL_CUSTOM_PHRASE, true)
-            set(v) = prefs.setPref(GLOBAL_CUSTOM_PHRASE, v)
+            get() = PeripheralConfigStore.load().customPhrase
+            set(v) {
+                PeripheralConfigStore.update { it.copy(customPhrase = v) }
+            }
         var manualPrivateMode: Boolean
             get() = prefs.getPref(MANUAL_PRIVATE_MODE, false)
             set(v) = prefs.setPref(MANUAL_PRIVATE_MODE, v)
         var onctFuzzyMN: Boolean
-            get() = prefs.getPref(ONCT_FUZZY_M_N, false)
-            set(v) = prefs.setPref(ONCT_FUZZY_M_N, v)
+            get() = PeripheralConfigStore.load().fuzzyMn
+            set(v) {
+                PeripheralConfigStore.update { it.copy(fuzzyMn = v) }
+            }
         var onctFuzzyPT: Boolean
-            get() = prefs.getPref(ONCT_FUZZY_P_T, false)
-            set(v) = prefs.setPref(ONCT_FUZZY_P_T, v)
+            get() = PeripheralConfigStore.load().fuzzyPt
+            set(v) {
+                PeripheralConfigStore.update { it.copy(fuzzyPt = v) }
+            }
         var onctFuzzyNNg: Boolean
-            get() = prefs.getPref(ONCT_FUZZY_N_NG, false)
-            set(v) = prefs.setPref(ONCT_FUZZY_N_NG, v)
+            get() = PeripheralConfigStore.load().fuzzyNng
+            set(v) {
+                PeripheralConfigStore.update { it.copy(fuzzyNng = v) }
+            }
         var onctCorrections: Boolean
-            get() = prefs.getPref(ONCT_CORRECTIONS, false)
-            set(v) = prefs.setPref(ONCT_CORRECTIONS, v)
+            get() = PeripheralConfigStore.load().typoCorrections
+            set(v) {
+                PeripheralConfigStore.update { it.copy(typoCorrections = v) }
+            }
         var onctCustomRules: String
             get() = prefs.getPref(ONCT_CUSTOM_RULES, "")
             set(v) = prefs.setPref(ONCT_CUSTOM_RULES, v)
@@ -274,20 +304,48 @@ class AppPrefs(
             get() = prefs.getPref(HW_KEYBOARD_MODE, true)
             set(v) = prefs.setPref(HW_KEYBOARD_MODE, v)
         var hwCandidateOrientation: String
-            get() = prefs.getPref(HW_CANDIDATE_ORIENTATION, "horizontal")
-            set(v) = prefs.setPref(HW_CANDIDATE_ORIENTATION, v)
+            get() = if (PeripheralConfigStore.load().horizontal) "horizontal" else "vertical"
+            set(v) {
+                PeripheralConfigStore.update { it.copy(horizontal = (v != "vertical")) }
+            }
         var hwCandidateCount: Int
-            get() = prefs.getPref(HW_CANDIDATE_COUNT, 5).coerceIn(3, 9)
-            set(v) = prefs.setPref(HW_CANDIDATE_COUNT, v.coerceIn(3, 9))
+            get() = PeripheralConfigStore.load().pageSize.coerceIn(3, 9)
+            set(v) {
+                PeripheralConfigStore.update { it.copy(pageSize = v.coerceIn(3, 9)) }
+            }
         var hwCandidateCommentMode: String
-            get() = prefs.getPref(HW_CANDIDATE_COMMENT_MODE, "auto")
-            set(v) = prefs.setPref(HW_CANDIDATE_COMMENT_MODE, v)
+            get() = PeripheralConfigStore.load().commentMode
+            set(v) {
+                val mode = if (v in setOf("auto", "off", "show")) v else "auto"
+                PeripheralConfigStore.update { it.copy(commentMode = mode) }
+            }
         var hwInlinePreedit: InlineModeType
-            get() = InlineModeType.fromString(prefs.getPref(HW_INLINE_PREEDIT, "preview"))
-            set(v) = prefs.setPref(HW_INLINE_PREEDIT, v)
+            get() {
+                val cfg = PeripheralConfigStore.load()
+                if (!cfg.inlinePreedit) return InlineModeType.INLINE_NONE
+                return InlineModeType.fromString(cfg.preeditStyle)
+            }
+            set(v) {
+                hwInlinePreeditRaw = when (v) {
+                    InlineModeType.INLINE_NONE -> "none"
+                    InlineModeType.INLINE_COMPOSITION -> "composition"
+                    else -> "preview"
+                }
+            }
         var hwInlinePreeditRaw: String
-            get() = prefs.getPref(HW_INLINE_PREEDIT, "preview")
-            set(v) = prefs.setPref(HW_INLINE_PREEDIT, v)
+            get() {
+                val cfg = PeripheralConfigStore.load()
+                return if (!cfg.inlinePreedit) "none" else cfg.preeditStyle
+            }
+            set(v) {
+                PeripheralConfigStore.update { cfg ->
+                    when (v) {
+                        "none" -> cfg.copy(inlinePreedit = false)
+                        "composition" -> cfg.copy(inlinePreedit = true, preeditStyle = "composition")
+                        else -> cfg.copy(inlinePreedit = true, preeditStyle = "preview")
+                    }
+                }
+            }
         var popupWindowEnabled: Boolean = false
             get() = prefs.getPref(FLOATING_WINDOW_ENABLED, true)
             private set
@@ -325,8 +383,12 @@ class AppPrefs(
             get() = prefs.getPref(SELECTED_THEME, "hakka.trime")
             set(v) = prefs.setPref(SELECTED_THEME, v)
         var selectedColor: String
-            get() = prefs.getPref(SELECTED_COLOR, "default")
-            set(v) = prefs.setPref(SELECTED_COLOR, v)
+            get() = PeripheralConfigStore.load().colorScheme
+            set(v) {
+                val clean = v.trim().ifEmpty { "default" }
+                PeripheralConfigStore.update { it.copy(colorScheme = clean) }
+                prefs.setPref(SELECTED_COLOR, clean)
+            }
         fun selectedKeyboardLayout(schemaId: String?): String {
             if (schemaId.isNullOrBlank()) return ""
             return prefs.getPref(SELECTED_KEYBOARD_LAYOUT_PREFIX + schemaId, "")
@@ -415,8 +477,12 @@ class AppPrefs(
             const val OPENCC_ENABLED = "other__opencc_enabled"
         }
         var uiMode: String
-            get() = prefs.getPref(UI_MODE, "auto")
-            set(v) = prefs.setPref(UI_MODE, v)
+            get() = PeripheralConfigStore.load().colorMode
+            set(v) {
+                val mode = if (v in setOf("auto", "light", "dark")) v else "auto"
+                PeripheralConfigStore.update { it.copy(colorMode = mode) }
+                prefs.setPref(UI_MODE, mode)
+            }
         var destroyOnQuit: Boolean = false
             get() = prefs.getPref(DESTROY_ON_QUIT, false)
             private set

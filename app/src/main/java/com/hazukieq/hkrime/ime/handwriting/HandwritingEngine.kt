@@ -11,8 +11,8 @@ import timber.log.Timber
  * 所有模型解包與推理均在後台線程執行，嚴禁阻塞主線程。
  */
 object HandwritingEngine {
-    private const val ASSET_MODEL_PATH = "hkrime/models/hkhw_v1_int8.bin"
-    private const val LOCAL_MODEL_REL = "hkrime/models/hkhw_v1_int8.bin"
+    private const val ASSET_MODEL_PATH = "hkrime/models/hkhw.bin"
+    private const val LOCAL_MODEL_REL = "hkrime/models/hkhw.bin"
 
     data class Result(
         val text: String,

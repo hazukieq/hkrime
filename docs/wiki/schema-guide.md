@@ -9,7 +9,7 @@
 - **词典（`dicts/*.tsv`）**：纯文本词条表，每行记录 `词条<Tab>读音/编码[<Tab>词频]`。
 - **方案（`schemas/*.toml`）**：声明方案元数据、键盘适配、音系/双拼/码表规则及词典与语言模型。
 - **自定义短语（`dicts/custom_phrase.tsv`）**：固定短语或快捷编码，匹配时优先置顶。
-- **语言模型（`models/*.klm`、`models/hkrime_bilingual_lm.bin`）**：可选的 KenLM 统计语法模型与端侧神经精排模型。
+- **语言模型（`models/*.klm`、`models/hakka_nlm.bin`）**：可选的 KenLM 统计语法模型与端侧神经精排模型。
 
 ---
 
@@ -144,9 +144,9 @@ grammar_models = ["zh-hans.klm", "hakka.klm"]
 - **双拼继承**：`[double_pinyin]` 方案若未单独设置 `grammar_models` 或 `neural_lang_id`，会自动继承 `base_phonology` 所指向音码方案的对应配置。
 - **运行时开关**：可在设置中随时关闭「整句语法模型」，或对双模型方言方案开启「使用普通话底座」（临时停用第 2 个领域模型）。
 
-### 2. 端侧神经精排模型（`hkrime_bilingual_lm.bin`）
+### 2. 端侧神经精排模型（`hakka_nlm.bin`）
 
-- **自动热加载**：引擎部署时会自动探测 `models/hkrime_bilingual_lm.bin`，**无需在方案 `.toml` 中写路径**；不存在时零开销自动降级。
+- **自动热加载**：引擎部署时会自动探测 `models/hakka_nlm.bin`，**无需在方案 `.toml` 中写路径**；不存在时零开销自动降级。
 - **多语言分桶（`neural_lang_id`）**：在 `[lexicon]` 中用 `neural_lang_id` 区分不同语言/方言的学习分桶：
   - `0`（默认）：普通话 / 通用中文；
   - `1`：方言 / 客语；

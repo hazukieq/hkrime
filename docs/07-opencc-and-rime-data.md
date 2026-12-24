@@ -36,4 +36,4 @@
 - **自定义短语（`dicts/custom_phrase.tsv`）**：
   - 格式为 `文本<Tab>编码[<Tab>权重]`，可在 App 设置页「管理自定义短语」直接可视化编辑并自动增量部署。
 
-不要把个人 `userdb/*.hkudb`、个人神经权重 `models/hkrime_bilingual_lm.bin`、日志或诊断语料打包进 Git 或 APK assets。
+不要把个人 `userdb/*.hkudb`、个人神经权重 `models/hakka_nlm.bin`、日志或诊断语料打包进 Git 或 APK assets。

@@ -35,7 +35,7 @@
 | 来源 | 用途 |
 |---|---|
 | `UserLexicon`（`userdb/*.hkudb`，HKUD v3） | Bayesian Dirichlet-Multinomial 惰性指数衰减用户词频、造词与 Bigram 转移；单音节单字禁用被动 `DemoteSkipped` 降权以防 `是/时` 跳动，保留显式 `Shift+Delete` 删词 |
-| `NeuralLmEngine`（`models/hkrime_bilingual_lm.bin`） | 可选端侧 INT8 GRU / 量化 Transformer + 128 槽持久化 Continuous Cache（`userdb/neural_cache.bin`） |
+| `NeuralLmEngine`（`models/hakka_nlm.bin`） | 可选端侧 INT8 GRU / 量化 Transformer + 128 槽持久化 Continuous Cache（`userdb/neural_cache.bin`） |
 | `hakka_char_freq` / `hakka_char_rank` | 客语离线单字表兜底与首段补字通用字频 |
 
 ## 展开面板分组与推荐

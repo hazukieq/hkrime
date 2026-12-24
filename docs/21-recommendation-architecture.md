@@ -74,4 +74,4 @@ JNI packed 行第 10 列（下标 9）为解包后的原始候选类型。第 9 
 - **方案隔离**：只有声明 `phonology` 或 `double_pinyin`、具备 `lexicon` 且未关闭 `sentence` 的方案参与候选条重排、上屏学习和选词纠错。码表即使允许造句也不写入神经上下文或记忆，原生用户词库仍由方案控制。切换方案或神经底座时清空短期前缀和撤销跟踪，保留已持久化的分区记录。
 - **实现**：`rime-jni/glue/neural_lm.*`（零外部依赖纯 C++ INT8 2 层 GRU + ARM64 NEON 加速 + 9→16→1 Fusion MLP + 128 槽 Neural Continuous Cache）。
 - **统一概率插值**：融合 GRU 上下文概率、Continuous Cache 隐状态相似度插值（即时适应新词/人名/热梗）、持久化 `user_phrase` 偏置（重启有效、强语境仍可自然覆盖）与运行时连续 `keyAmbiguity`，零硬编码特判。
-- **隐私与降级**：个人模型本地热加载自 `<userDataDir>/models/hkrime_bilingual_lm.bin`（约 1.36 MB），绝不进入 Git 或公开 APK；无模型文件或关闭开关时零开销自动降级回纯 `librime`。
+- **隐私与降级**：个人模型本地热加载自 `<userDataDir>/models/hakka_nlm.bin`（约 1.36 MB），绝不进入 Git 或公开 APK；无模型文件或关闭开关时零开销自动降级回纯 `librime`。

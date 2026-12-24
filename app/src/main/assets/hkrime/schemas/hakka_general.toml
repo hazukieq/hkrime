@@ -33,5 +33,5 @@ user_dict = true
 sentence = true
 max_homophones = 24
 grammar_models = ["zh-hans.klm"]
-neural_model = "hkrime_zh_transformer_q4.bin"
+neural_model = "zh-hans_tlm.bin"
 neural_lang_id = 0

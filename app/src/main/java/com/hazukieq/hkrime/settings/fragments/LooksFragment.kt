@@ -27,7 +27,9 @@ class LooksFragment :
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.looks_preference)
         findPreference<ListPreference>("other__ui_mode")?.setOnPreferenceChangeListener { _, newValue ->
-            val uiMode = when (newValue) {
+            val mode = newValue?.toString() ?: "auto"
+            AppPrefs.defaultInstance().other.uiMode = mode
+            val uiMode = when (mode) {
                 "auto" -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
                 "light" -> AppCompatDelegate.MODE_NIGHT_NO
                 "dark" -> AppCompatDelegate.MODE_NIGHT_YES
@@ -69,6 +71,7 @@ class LooksFragment :
         val colorKey = AppPrefs.defaultInstance().looks.selectedColor
         val label = runCatching {
             val cfg = Config.get(ctx)
+            cfg.reloadUserThemes()
             val keys = cfg.colorKeys
             val names = cfg.getColorNames(keys)
             val idx = keys.indexOf(colorKey)

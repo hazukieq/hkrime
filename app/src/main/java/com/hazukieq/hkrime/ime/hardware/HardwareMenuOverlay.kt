@@ -490,6 +490,7 @@ class HardwareMenuOverlay(
             hintView?.text = "←→ / [ ] 切页 · ↑↓ 选 · Enter/1-9 开关 · Esc 关"
         } else if (activeTab == TAB_THEME) {
             val cfg = runCatching { Config.get(context) }.getOrNull()
+            runCatching { cfg?.reloadUserThemes() }
             val currentColor = runCatching { AppPrefs.defaultInstance().looks.selectedColor }.getOrNull().orEmpty()
             val keys = runCatching { cfg?.colorKeys }.getOrNull()?.also { it.sort() } ?: emptyArray()
             val names = runCatching { cfg?.getColorNames(keys) }.getOrNull() ?: emptyArray()

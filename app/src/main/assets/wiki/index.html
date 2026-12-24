@@ -201,7 +201,7 @@
 <h3>1. 数据目录结构</h3>
 <p>数据默认位于 <code>/sdcard/hkrime</code>，分为引擎数据与外观数据两类：</p>
 <p><strong>引擎数据（修改后在设置中点击「部署」生效）</strong></p>
-<ul><li><code>schemas/*.toml</code>：输入方案（支持 <code>[phonology]</code>、<code>[double_pinyin]</code>、<code>[table]</code>）</li><li><code>dicts/*.tsv</code>：纯文本词典（每行 <code>词条&lt;Tab&gt;读音/编码[&lt;Tab&gt;词频]</code>）</li><li><code>dicts/custom_phrase.tsv</code>：自定义短语（可在 <strong>设置 → 转换与联想 → 管理自定义短语</strong> 直接编辑）</li><li><code>conv/*.tsv</code> / <code>assoc/*.tsv</code>：繁简转换表与 Emoji / 颜文字联想表</li><li><code>models/*.klm</code> / <code>models/hkrime_bilingual_lm.bin</code>：KenLM 语法模型与可选端侧双语神经精排模型</li><li><code>userdb/*.hkudb</code> / <code>userdb/neural_cache.bin</code>：个人词频学习库与在线缓存（换机备份此目录即可）</li></ul>
+<ul><li><code>schemas/*.toml</code>：输入方案（支持 <code>[phonology]</code>、<code>[double_pinyin]</code>、<code>[table]</code>）</li><li><code>dicts/*.tsv</code>：纯文本词典（每行 <code>词条&lt;Tab&gt;读音/编码[&lt;Tab&gt;词频]</code>）</li><li><code>dicts/custom_phrase.tsv</code>：自定义短语（可在 <strong>设置 → 转换与联想 → 管理自定义短语</strong> 直接编辑）</li><li><code>conv/*.tsv</code> / <code>assoc/*.tsv</code>：繁简转换表与 Emoji / 颜文字联想表</li><li><code>models/*.klm</code> / <code>models/hakka_nlm.bin</code>：KenLM 语法模型与可选端侧双语神经精排模型</li><li><code>userdb/*.hkudb</code> / <code>userdb/neural_cache.bin</code>：个人词频学习库与在线缓存（换机备份此目录即可）</li></ul>
 <p><strong>外观与符号数据（切配色或重启输入法生效，无需部署）</strong></p>
 <ul><li><code>theme.json</code> / <code>themes/*.json</code>：尺寸、圆角、字号与 <code>#RRGGBB</code> 语义色板</li><li><code>symbols/*.txt</code>：符号/表情/颜文字分类词库（新增 <code>.txt</code> 自动增加标签页）</li></ul>
 <div class="callout callout-tip"><strong>外设物理键盘与桌面端</strong>：连接蓝牙/磁吸键盘或使用 Linux <code>hkrime-ibus</code> 时，支持全部 26 键方案及声明 <code>physic</code> 的方案。按 <code>Ctrl + Shift + /</code> 可实时切换方案、神经底座、横/竖排候选窗与每页候选数（横排 <code>←/→</code> 选词、<code>↑/↓</code> 翻页；竖排 <code>↑/↓</code> 选词、<code>←/→</code> 翻页）；中文模式下按 <code>/</code>、<code>\</code>、<code>[</code>、<code>]</code>、<code>~</code> 会弹出歧义中文标点候选菜单，未在方案中使用的字母（如客语 <code>w/y/x</code>）会原样进入预编辑并支持 <code>Enter</code> 直接上屏。Linux 桌面端按日日志位于 <code>~/.config/ibus/hkrime/logs/ibus-YYYYMMDD.log</code>。</div>
@@ -217,7 +217,7 @@
 <p>本指南介绍如何添加词条、编写 <code>schemas/&lt;id&gt;.toml</code> 输入方案与 <code>dicts/*.tsv</code> 词典，以及词典分层权重、语言模型加载与全部支持的参数说明。</p>
 <hr>
 <h2>一、文件分工</h2>
-<ul><li><strong>词典（<code>dicts/*.tsv</code>）</strong>：纯文本词条表，每行记录 <code>词条&lt;Tab&gt;读音/编码[&lt;Tab&gt;词频]</code>。</li><li><strong>方案（<code>schemas/*.toml</code>）</strong>：声明方案元数据、键盘适配、音系/双拼/码表规则及词典与语言模型。</li><li><strong>自定义短语（<code>dicts/custom_phrase.tsv</code>）</strong>：固定短语或快捷编码，匹配时优先置顶。</li><li><strong>语言模型（<code>models/*.klm</code>、<code>models/hkrime_bilingual_lm.bin</code>）</strong>：可选的 KenLM 统计语法模型与端侧神经精排模型。</li></ul>
+<ul><li><strong>词典（<code>dicts/*.tsv</code>）</strong>：纯文本词条表，每行记录 <code>词条&lt;Tab&gt;读音/编码[&lt;Tab&gt;词频]</code>。</li><li><strong>方案（<code>schemas/*.toml</code>）</strong>：声明方案元数据、键盘适配、音系/双拼/码表规则及词典与语言模型。</li><li><strong>自定义短语（<code>dicts/custom_phrase.tsv</code>）</strong>：固定短语或快捷编码，匹配时优先置顶。</li><li><strong>语言模型（<code>models/*.klm</code>、<code>models/hakka_nlm.bin</code>）</strong>：可选的 KenLM 统计语法模型与端侧神经精排模型。</li></ul>
 <hr>
 <h2>二、添加词条</h2>
 <h3>方法 A：添加常用短语 / 邮箱 / 固定句</h3>
@@ -278,8 +278,8 @@ sources = [
 <pre data-lang="toml"><code>[lexicon]
 grammar_models = [&quot;zh-hans.klm&quot;, &quot;hakka.klm&quot;]</code></pre>
 <ul><li><strong>顺序含义</strong>：最多同时挂载 2 个模型——<strong>第 1 个为基础通用模型（base）</strong>，<strong>第 2 个为方言/领域模型（domain）</strong>。单语方案只写 1 个即可（如 <code>[&quot;zh-hans.klm&quot;]</code>）。</li><li><strong>按需加载与自动降级</strong>：模型使用 <code>LAZY mmap</code> 按需映射，启动快、内存占用低；若 <code>models/</code> 下未安装对应 <code>.klm</code> 文件，引擎自动跳过并降级为纯词典 + 用户词库解码，不影响正常打字。</li><li><strong>双拼继承</strong>：<code>[double_pinyin]</code> 方案若未单独设置 <code>grammar_models</code> 或 <code>neural_lang_id</code>，会自动继承 <code>base_phonology</code> 所指向音码方案的对应配置。</li><li><strong>运行时开关</strong>：可在设置中随时关闭「整句语法模型」，或对双模型方言方案开启「使用普通话底座」（临时停用第 2 个领域模型）。</li></ul>
-<h3>2. 端侧神经精排模型（<code>hkrime_bilingual_lm.bin</code>）</h3>
-<ul><li><strong>自动热加载</strong>：引擎部署时会自动探测 <code>models/hkrime_bilingual_lm.bin</code>，<strong>无需在方案 <code>.toml</code> 中写路径</strong>；不存在时零开销自动降级。</li><li><strong>多语言分桶（<code>neural_lang_id</code>）</strong>：在 <code>[lexicon]</code> 中用 <code>neural_lang_id</code> 区分不同语言/方言的学习分桶：</li><li><code>0</code>（默认）：普通话 / 通用中文；</li><li><code>1</code>：方言 / 客语；</li><li>支持 <code>0~255</code> 整数，为自定义方言方案隔离独立的神经学习记忆。</li><li><strong>在线自适应与隐私隔离</strong>：个人在线偏移权重与上下文纠错缓存持久化在 <code>userdb/neural_cache.bin</code>。仅当方案开启整句（<code>sentence = true</code>）且允许神经精排时启用；切换至隐私/无痕模式时暂停读取与写入，不留痕迹。</li></ul>
+<h3>2. 端侧神经精排模型（<code>hakka_nlm.bin</code>）</h3>
+<ul><li><strong>自动热加载</strong>：引擎部署时会自动探测 <code>models/hakka_nlm.bin</code>，<strong>无需在方案 <code>.toml</code> 中写路径</strong>；不存在时零开销自动降级。</li><li><strong>多语言分桶（<code>neural_lang_id</code>）</strong>：在 <code>[lexicon]</code> 中用 <code>neural_lang_id</code> 区分不同语言/方言的学习分桶：</li><li><code>0</code>（默认）：普通话 / 通用中文；</li><li><code>1</code>：方言 / 客语；</li><li>支持 <code>0~255</code> 整数，为自定义方言方案隔离独立的神经学习记忆。</li><li><strong>在线自适应与隐私隔离</strong>：个人在线偏移权重与上下文纠错缓存持久化在 <code>userdb/neural_cache.bin</code>。仅当方案开启整句（<code>sentence = true</code>）且允许神经精排时启用；切换至隐私/无痕模式时暂停读取与写入，不留痕迹。</li></ul>
 <hr>
 <h2>六、方案全部支持参数一览表</h2>
 <p>以下表格覆盖引擎与前端解析的全部 TOML 参数（未列出的自定义键会被忽略）。</p>

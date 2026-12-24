@@ -25,7 +25,7 @@
 - `dicts/*.tsv`：纯文本词典（每行 `词条<Tab>读音/编码[<Tab>词频]`）
 - `dicts/custom_phrase.tsv`：自定义短语（可在 **设置 → 转换与联想 → 管理自定义短语** 直接编辑）
 - `conv/*.tsv` / `assoc/*.tsv`：繁简转换表与 Emoji / 颜文字联想表
-- `models/*.klm` / `models/hkrime_bilingual_lm.bin`：KenLM 语法模型与可选端侧双语神经精排模型
+- `models/*.klm` / `models/hakka_nlm.bin`：KenLM 语法模型与可选端侧双语神经精排模型
 - `userdb/*.hkudb` / `userdb/neural_cache.bin`：个人词频学习库与在线缓存（换机备份此目录即可）
 
 **外观与符号数据（切配色或重启输入法生效，无需部署）**

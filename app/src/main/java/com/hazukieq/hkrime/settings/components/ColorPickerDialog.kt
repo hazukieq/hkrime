@@ -27,6 +27,7 @@ class ColorPickerDialog(
     var onDismiss: (() -> Unit)? = null
 
     init {
+        config.reloadUserThemes()
         val colorScheme = prefs.looks.selectedColor
         colorKeys = config.colorKeys
         colorKeys.sort()

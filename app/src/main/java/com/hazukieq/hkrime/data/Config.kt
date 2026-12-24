@@ -606,6 +606,36 @@ class Config @JvmOverloads constructor(
         return scheme
     }
 
+    fun reloadUserThemes() {
+        val userDir = runCatching { Hkrime.get_user_data_dir() }.getOrNull()
+        val sharedDir = runCatching { Hkrime.get_shared_data_dir() }.getOrNull()
+        val bundle = ThemeJsonLoader.loadFromDirs(userDir, sharedDir)
+        themeBundle = bundle
+        if (bundle.warnings.isNotEmpty()) {
+            Timber.w("ThemeJsonLoader warnings: %s", bundle.warnings)
+        }
+        val m = bundle.metrics
+        val sysDark = isSystemNightMode()
+        val colorMap = LinkedHashMap<String, Map<String, String>>()
+        for ((key, value) in bundle.schemes) {
+            val scheme = if (key == "md3") {
+                ThemeTokens.resolveMd3Scheme(appContext, sysDark)
+            } else {
+                value
+            }
+            val compiled = ThemeTokens.compile(scheme, m)
+            val flat = LinkedHashMap<String, String>()
+            flat["name"] = scheme.name
+            flat["light_scheme"] = scheme.lightScheme
+            flat["dark_scheme"] = scheme.darkScheme
+            for ((ck, cv) in compiled.toLegacyColorMap()) {
+                flat[ck] = String.format("0x%08x", cv)
+            }
+            colorMap[key] = flat
+        }
+        presetColorSchemes = colorMap
+    }
+
     fun getCurrentColor(key: String): Int? = parseColor(getColorObject(key))
 
     val colorKeys: Array<String>
