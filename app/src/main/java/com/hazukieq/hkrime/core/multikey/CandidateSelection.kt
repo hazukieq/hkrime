@@ -1,0 +1,81 @@
+package com.hazukieq.hkrime.core.multikey
+
+import com.hazukieq.hkrime.core.panel.CONFIRM_COMBO_SEGMENT
+import com.hazukieq.hkrime.core.panel.INITIAL_CHAR_SEGMENT
+import com.hazukieq.hkrime.core.panel.InputCodeSpan
+
+import com.hazukieq.hkrime.core.panel.CandidateItem
+import com.hazukieq.hkrime.core.panel.PanelSnapshotCommon
+
+/** 候選構建時綁定原碼跨度；點擊時只驗證，不解析顯示文字。 */
+object CandidateSelection {
+    fun contextKey(nativeKey: String, engineVersion: Int, optionsVersion: Int): String =
+        nativeKey + "|v" + engineVersion + "|o" + optionsVersion
+
+    /** 多鍵拼音推進專用的上下文鍵：僅綁定剩餘原碼與已確認段數，不受後台異步 rawPreedit/engineVersion 抖動干擾。 */
+    fun phoneticContextKey(remaining: String, confirmedDepth: Int): String =
+        "$remaining#$confirmedDepth"
+
+    fun isCurrent(expected: String, actual: String): Boolean = expected.isNotEmpty() && expected == actual
+
+    fun consumedEnd(item: CandidateItem, code: String, origin: CompositionSession.Origin): Int? {
+        val span = item.inputSpan?.takeIf { it.matches(code) } ?: return null
+        if (origin == CompositionSession.Origin.FALLBACK && item.restCode != code) return null
+        return span.end
+    }
+
+    fun fallback(text: String, code: String): CandidateItem = CandidateItem(
+        text, "", -1, restCode = code, inputSpan = InputCodeSpan(code, code.length, ""),
+    )
+
+    fun bind(item: CandidateItem, code: String): CandidateItem = InputBinder(code).bind(item)
+
+    /** 一幀內同讀音/切法只解析一次，單字組不因字數重複計算。 */
+    class InputBinder(private val code: String, private val inputOffset: Int = 0) {
+        private data class Key(val reading: String, val segment: Int, val restCode: String)
+        private val spans = HashMap<Key, InputCodeSpan?>()
+        private val nativeSpans = HashMap<Pair<String, Int>, InputCodeSpan?>()
+        private val isCode = CompositionInput.isCodeString(code)
+        private val inputPlan by lazy(LazyThreadSafetyMode.NONE) { CandidateInputBoundary.InputPlan(code) }
+        fun bind(item: CandidateItem): CandidateItem {
+            if (item.text.isEmpty() || !isCode) return item.copy(inputSpan = null)
+            item.engineSpan?.let { native ->
+                if (item.index < 0 || native.start != inputOffset) return item.copy(inputSpan = null)
+                val cacheKey = native.sourceComment to native.end
+                val span = nativeSpans.getOrPut(cacheKey) {
+                    val rawEnd = native.end - inputOffset
+                    val reading = PanelSnapshotCommon.cleanComment(native.sourceComment)
+                    val tokens = PanelSnapshotCommon.parseComment(reading)
+                    val knownReading = reading.takeIf { !tokens.isNullOrEmpty() &&
+                        tokens.all { token -> MultiKeyProfile.active.isKnownSyllable(token) } }.orEmpty()
+                    // 原生跨度是實際按鍵邊界；讀音只能用於學習，不能重新編碼後縮短跨度。
+                    if (rawEnd in 1..code.length) InputCodeSpan(code, rawEnd, knownReading) else null
+                }
+                return item.copy(inputSpan = span)
+            }
+            val key = Key(item.comment, item.segment, item.restCode)
+            if (key !in spans) {
+                spans[key] = resolveEnd(item, code, inputPlan)?.let { InputCodeSpan(code, it, item.comment) }
+            }
+            return item.copy(inputSpan = spans[key])
+        }
+    }
+
+    private fun resolveEnd(item: CandidateItem, code: String,
+        inputPlan: CandidateInputBoundary.InputPlan): Int? {
+        if (code.isEmpty() || item.text.isEmpty()) return null
+        if (item.segment == INITIAL_CHAR_SEGMENT || item.segment == CONFIRM_COMBO_SEGMENT) {
+            // 首段漢字 / 已確認多音節可組合推薦：跨度由剩餘碼反推，且剩餘碼必須是真後綴。
+            if (!code.endsWith(item.restCode)) return null
+            return (code.length - item.restCode.length).takeIf { it > 0 }
+        }
+        if (item.index < 0 && item.segment == 0) {
+            // 字典段組保留明確切法；不可改用另一條引擎候選的邊界。
+            return (code.length - item.restCode.length).takeIf { end ->
+                end > 0 && code.endsWith(item.restCode) &&
+                    MultiKeyProfile.active.matchDictionarySplit(code, item.restCode, item.comment)
+            }
+        }
+        return CandidateInputBoundary.selectedInputEnd(item.comment, inputPlan)
+    }
+}
