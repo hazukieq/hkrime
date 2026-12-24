@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>开源软件库</title>
+    <style>
+        :root {
+            --text: #1C1C1E;
+            --sub: #6E6E73;
+            --card: #F2F2F7;
+            --badge-bg: #E5E5EA;
+            --badge-text: #3A3A3C;
+            --link: #007AFF;
+            --divider: #E5E5EA;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --text: #F2F2F7;
+                --sub: #98989D;
+                --card: #2C2C2E;
+                --badge-bg: #3A3A3C;
+                --badge-text: #E5E5EA;
+                --link: #0A84FF;
+                --divider: #38383A;
+            }
+        }
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            margin: 0;
+            padding: 2px 2px 12px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans CJK SC", sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text);
+            background: transparent;
+        }
+        .intro {
+            margin: 0 0 12px;
+            color: var(--sub);
+            font-size: 12.5px;
+        }
+        h2 {
+            margin: 14px 0 8px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--sub);
+            text-transform: uppercase;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+        .row {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        .badge {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            white-space: nowrap;
+        }
+        .desc {
+            margin: 4px 0 3px;
+            font-size: 12.5px;
+            color: var(--sub);
+        }
+        .meta {
+            font-size: 11.5px;
+            color: var(--sub);
+            word-break: break-all;
+        }
+        a {
+            color: var(--link);
+            text-decoration: none;
+        }
+        details {
+            margin-top: 6px;
+            border-top: 1px solid var(--divider);
+            padding-top: 6px;
+        }
+        summary {
+            font-size: 12px;
+            color: var(--link);
+            cursor: pointer;
+            outline: none;
+        }
+        pre {
+            margin: 6px 0 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.45;
+            color: var(--sub);
+        }
+    </style>
+</head>
+<body>
+    <p class="intro">
+        客语输入法（Hkrime）基于开源社区构建，核心解码引擎为纯 C++17 原生实现 <code>hkrime-core</code>。谨向以下上游项目、内嵌原生组件与开源库致谢。
+    </p>
+
+    <h2>上游项目与原生引擎组件</h2>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">Trime（同文输入法）</span>
+            <span class="badge">GPL-3.0</span>
+        </div>
+        <div class="desc">Android 输入法客户端 UI 与框架基础（本项目基于 v3.2.7 演进）</div>
+        <div class="meta">Copyright © 2015-present osfans · <a href="https://github.com/osfans/trime">github.com/osfans/trime</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">KenLM</span>
+            <span class="badge">LGPL-2.1</span>
+        </div>
+        <div class="desc">内嵌精简查询子集：高性能量化 Trie n-gram 语言模型与零复制 mmap 查询（用于 hakka.klm / zh-hans.klm）</div>
+        <div class="meta">Copyright © Kenneth Heafield · <a href="https://github.com/kpu/kenlm">github.com/kpu/kenlm</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">toml++ (toml.hpp)</span>
+            <span class="badge">MIT</span>
+        </div>
+        <div class="desc">单头文件 C++17 TOML 解析库（用于 hkrime-core 原生 schemas/*.toml 方案解析）</div>
+        <div class="meta">Copyright © Mark Gillard · <a href="https://github.com/marzer/tomlplusplus">github.com/marzer/tomlplusplus</a></div>
+    </div>
+
+    <h2>词库与历史参考致谢</h2>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">雾凇拼音（rime-ice）</span>
+            <span class="badge">GPL-3.0</span>
+        </div>
+        <div class="desc">现代汉语拼音基础字词库来源（已转为极简 TSV 词典）</div>
+        <div class="meta"><a href="https://github.com/iDvel/rime-ice">github.com/iDvel/rime-ice</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">OpenCC（开放中文转换）</span>
+            <span class="badge">Apache-2.0</span>
+        </div>
+        <div class="desc">简繁中文转换词表来源参考（已转为原生 conv/*.tsv 由 hkrime-core 直接加载）</div>
+        <div class="meta">Copyright © Carbo Kuo (BYVoid) · <a href="https://github.com/BYVoid/OpenCC">github.com/BYVoid/OpenCC</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">Rime / librime</span>
+            <span class="badge">BSD-3-Clause</span>
+        </div>
+        <div class="desc">输入法方案与状态机设计历史架构参考</div>
+        <div class="meta">Copyright © Rime Developers · <a href="https://github.com/rime/librime">github.com/rime/librime</a></div>
+    </div>
+
+    <h2>Android 与 Kotlin 依赖库</h2>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">AndroidX &amp; Material Components</span>
+            <span class="badge">Apache-2.0</span>
+        </div>
+        <div class="desc">Core KTX、AppCompat、Preference KTX、ConstraintLayout、ViewPager2、Fragment KTX、ProfileInstaller、Material Design Components</div>
+        <div class="meta">Copyright © The Android Open Source Project · <a href="https://developer.android.com/jetpack/androidx">developer.android.com/jetpack/androidx</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">Kotlin &amp; KotlinX Coroutines</span>
+            <span class="badge">Apache-2.0</span>
+        </div>
+        <div class="desc">Kotlin 标准库与协程异步框架</div>
+        <div class="meta">Copyright © JetBrains s.r.o. · <a href="https://kotlinlang.org/">kotlinlang.org</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">FlexboxLayout</span>
+            <span class="badge">Apache-2.0</span>
+        </div>
+        <div class="desc">流式候选与标签弹性布局</div>
+        <div class="meta">Copyright © Google Inc. · <a href="https://github.com/google/flexbox-layout">github.com/google/flexbox-layout</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">Gson</span>
+            <span class="badge">Apache-2.0</span>
+        </div>
+        <div class="desc">主题与自定义键盘 JSON 序列化解析</div>
+        <div class="meta">Copyright © Google Inc. · <a href="https://github.com/google/gson">github.com/google/gson</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">Timber</span>
+            <span class="badge">Apache-2.0</span>
+        </div>
+        <div class="desc">Android 日志封装库</div>
+        <div class="meta">Copyright © Jake Wharton · <a href="https://github.com/JakeWharton/timber">github.com/JakeWharton/timber</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">AndroidUtilCode (utilcodex)</span>
+            <span class="badge">Apache-2.0</span>
+        </div>
+        <div class="desc">Android 常用系统工具集合</div>
+        <div class="meta">Copyright © Blankj · <a href="https://github.com/Blankj/AndroidUtilCode">github.com/Blankj/AndroidUtilCode</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">PermissionX</span>
+            <span class="badge">Apache-2.0</span>
+        </div>
+        <div class="desc">运行时存储权限请求封装</div>
+        <div class="meta">Copyright © guolindev · <a href="https://github.com/guolindev/PermissionX">github.com/guolindev/PermissionX</a></div>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">JUnit 4</span>
+            <span class="badge">EPL-1.0</span>
+        </div>
+        <div class="desc">JVM 与回归单元测试框架</div>
+        <div class="meta"><a href="https://junit.org/junit4/">junit.org/junit4</a></div>
+    </div>
+
+    <h2>常见许可证声明</h2>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">Apache License 2.0</span>
+            <span class="badge">Apache-2.0</span>
+        </div>
+        <details>
+            <summary>查看条款摘要</summary>
+            <pre>Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.</pre>
+        </details>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">BSD 3-Clause License</span>
+            <span class="badge">BSD-3-Clause</span>
+        </div>
+        <details>
+            <summary>查看条款摘要</summary>
+            <pre>Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES ARE DISCLAIMED.</pre>
+        </details>
+    </div>
+
+    <div class="card">
+        <div class="row">
+            <span class="name">MIT License</span>
+            <span class="badge">MIT</span>
+        </div>
+        <details>
+            <summary>查看条款摘要</summary>
+            <pre>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.</pre>
+        </details>
+    </div>
+</body>
+</html>
