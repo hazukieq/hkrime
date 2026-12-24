@@ -1,0 +1,200 @@
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+android {
+    compileSdkVersion 33
+    ndkVersion "24.0.8215888"
+
+    defaultConfig {
+        applicationId "com.hazukieq.hkrime"
+        minSdkVersion 21
+        targetSdkVersion 33
+        versionCode 20220701
+        versionName "3.2.7"
+        setProperty("archivesBaseName", "trime-$versionName")
+        resValue "string", "trime_url", getGitUrl()
+        buildConfigField 'String', 'BUILD_INFO' , '"' + getBuildInfo() + '"'
+        buildConfigField 'String', 'BUILD_VERSION' , '"' + "$versionName" + '-g'+ getGitVersion()+ '-' + getBuildDate()  +  '"'
+
+        ndk {
+            //noinspection ChromeOsAbiSupport
+            abiFilters "arm64-v8a" // ,"armeabi-v7a"
+        }
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        release {
+        }
+    }
+
+    // 真实语料帧（40k 词典 + 30k 用户词库，含引擎原码跨度）单文件 70MB 量级，
+    // 默认测试堆会在 RealCorpusTest 里 OOM；固定 2g。
+    testOptions {
+        unitTests.all {
+            maxHeapSize = "2g"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            debuggable false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-android.txt'
+            // 注意：signingConfig 在文件末尾按「是否找到 keystore」条件赋值，
+            // 不能无条件设置，否则没有密钥时会报
+            // `SigningConfig "release" is missing required property "storeFile"`。
+        }
+        debug{
+            minifyEnabled false
+            debuggable true
+            ndk {
+                abiFilters "arm64-v8a", "x86_64"
+            }
+        }
+    }
+
+    // 发布签名配置（密钥不随仓库分发）。查找顺序：
+    //   1) 仓库根 release.properties（已 gitignore，本地开发用；见 release.properties.example）
+    //   2) ~/.android-keys/hkrime-release.properties（推荐：密钥文件不在仓库内）
+    //   3) 环境变量 HKREME_STORE_FILE / HKREME_STORE_PASSWORD / HKREME_KEY_ALIAS / HKREME_KEY_PASSWORD
+    // 都找不到时 release 构建不签名（可用 apksigner 后置签名）。
+    def signingProps = new Properties()
+    def propsFile = [rootProject.file('release.properties'),
+                     new File(System.getProperty('user.home'), '.android-keys/hkrime-release.properties')].find { it.exists() }
+    if (propsFile != null) {
+        propsFile.withInputStream { signingProps.load(it) }
+        logger.lifecycle("release 签名配置: ${propsFile}")
+    }
+    def keyStorePath = signingProps.getProperty('storeFile') ?: System.getenv('HKREME_STORE_FILE')
+    if (keyStorePath != null && !keyStorePath.trim().isEmpty()) {
+        def ksFile = new File(keyStorePath.trim())
+        if (!ksFile.isAbsolute()) ksFile = rootProject.file(keyStorePath.trim())
+        if (ksFile.exists()) {
+            android.signingConfigs.release.storeFile = ksFile
+            android.signingConfigs.release.storePassword = signingProps.getProperty('storePassword') ?: System.getenv('HKREME_STORE_PASSWORD')
+            android.signingConfigs.release.keyAlias = signingProps.getProperty('keyAlias') ?: System.getenv('HKREME_KEY_ALIAS') ?: 'hkrime'
+            android.signingConfigs.release.keyPassword = signingProps.getProperty('keyPassword') ?: System.getenv('HKREME_KEY_PASSWORD')
+            android.buildTypes.release.signingConfig = android.signingConfigs.release
+            logger.lifecycle("release 签名 keystore: ${ksFile}")
+        } else {
+            logger.warn("release 签名跳过：keystore 不存在 -> ${ksFile}")
+        }
+    } else {
+        logger.lifecycle('release 签名未配置（release.properties / ~/.android-keys / 环境变量均缺失），release APK 不签名')
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs = ['libs']
+        }
+    }
+    namespace 'com.hazukieq.hkrime'
+}
+
+dependencies {
+    implementation "com.blankj:utilcodex:1.31.1"
+    implementation "com.jakewharton.timber:timber:5.0.1"
+    implementation "androidx.core:core-ktx:1.9.0"
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation "androidx.preference:preference-ktx:1.2.0"
+    implementation "androidx.constraintlayout:constraintlayout:2.1.4"
+    implementation "androidx.viewpager2:viewpager2:1.0.0"
+    implementation 'androidx.fragment:fragment-ktx:1.5.6'
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:$kotlin_coroutines_version"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:$kotlin_coroutines_version"
+    implementation "com.google.android.flexbox:flexbox:3.0.0"
+    //PermissionX
+    implementation 'com.guolindev.permissionx:permissionx:1.7.1'
+
+    // 純 JVM 單元測試（算法/資源數據校驗，不依賴 Android 框架）
+    testImplementation 'junit:junit:4.13.2'
+    // 强类型 JSON 解析（主题 theme.json、自定义布局 keyboards/*.json 及单测 golden）
+    implementation 'com.google.code.gson:gson:2.8.9'
+    implementation 'com.google.android.material:material:1.8.0'
+    // Baseline Profile 靜態安裝器：新安裝/升級後由 ART 預編譯冷啟動與首幀繪製熱路徑
+    implementation 'androidx.profileinstaller:profileinstaller:1.3.1'
+
+    // 仪器测试（部署 / OpenCC 功能验证）
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test:runner:1.5.2'
+
+    // 吐司框架：https://github.com/getActivity/Toaster
+    //implementation 'com.github.getActivity:Toaster:12.0'
+}
+repositories {
+    mavenCentral()
+}
+
+def getBuildInfo(){
+    def info =  'Build: ' + getGitUser()+ ' \\nDate: ' + getLocalBuildTime()+ ' \\nCommit: '+getCommitInfo()+ ' \\nBranch: '+ getGitBranch()+ ' \\nRepository: '+ getGitUrl()
+    println( info)
+    return info
+}
+
+static def getBuildDate() {
+    return new Date().format("yyyyMMdd", TimeZone.getTimeZone("UTC"))
+}
+
+static def getBuildTime() {
+    return new Date().format("yyyy-MM-dd HH:mm", TimeZone.getTimeZone("UTC"))
+}
+
+/** 本次编译的本地时间（关于页显示用；UTC 的 getBuildTime 仍给 BUILD_VERSION 的日期用）。 */
+static def getLocalBuildTime() {
+    return new Date().format("yyyy-MM-dd HH:mm:ss Z")
+}
+
+static def getCommitInfo(){
+    def sha = 'git rev-parse --short HEAD'.execute().text.trim()
+    def date = 'git show -s --format=%ci HEAD'.execute().text.trim()
+    def dirty = 'git status --porcelain'.execute().text.trim()
+    def suffix = dirty.isEmpty() ? '' : ' (dirty)'
+    return sha + suffix + '  ' + date
+}
+
+static def getGitBranch(){
+    def text = 'git symbolic-ref --short -q HEAD'.execute().text.trim()
+    if(text.length()<1)
+        return System.getenv("CI_BRANCH")
+    return text
+}
+
+static def getGitVersion() {
+    return 'git rev-parse --short HEAD'.execute().text.trim()
+}
+
+static def gitGitVersionCode() {
+    try {
+        return 'git rev-list HEAD --first-parent --count'.execute().text.trim().toInteger()
+    }
+    catch (ignored) {
+        return 1
+    }
+}
+
+static def getGitUser() {
+    def name = 'git config user.name'.execute().text.trim()
+    if(name.length()<1)
+        return System.getenv("CI_NAME")
+    return name
+}
+
+static def getGitUrl() {
+    def raw = 'git remote get-url origin'.execute().text.trim().replaceFirst("\\.git\$", "")
+    return raw.replace("hazukieq/trime-without-CMake", "hazukieq/Hkrime")
+}
+
+
+// 「关于」页的编译信息必须是**本次编译**的：BuildConfig 默认会被 up-to-date 跳过，
+// 增量构建时会显示上一次的 commit/时间。这里强制每次 build 重新生成。
+tasks.configureEach { t ->
+    if (t.name.startsWith("generate") && t.name.endsWith("BuildConfig")) {
+        t.outputs.upToDateWhen { false }
+    }
+}
