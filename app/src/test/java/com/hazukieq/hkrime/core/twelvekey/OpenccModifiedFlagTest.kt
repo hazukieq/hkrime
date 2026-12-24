@@ -1,0 +1,63 @@
+package com.hazukieq.hkrime.core.twelvekey
+
+import com.hazukieq.hkrime.core.panel.CandidateItem
+
+import com.hazukieq.hkrime.core.PackedCandidates
+import com.hazukieq.hkrime.core.panel.DirectPanelSnapshotBuilder
+import com.hazukieq.hkrime.ime.hardware.HardwareEnginePage
+import com.hazukieq.hkrime.ime.text.Candidate
+import com.hazukieq.hkrime.ime.text.CandidatePanelAdapter
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class OpenccModifiedFlagTest {
+    @Test
+    fun packedRecordsAndSnapshotModelsPreserveOpenccModifiedFlag() {
+        val rows = PackedCandidates.parse(
+            "其实吧\u0001ki sit ba\u00010\u00017\u0001ki sit ba\u00010\u00010\u0002" +
+                "其係实吧\u0001ki sit ba\u00010\u00017\u0001ki sit ba\u00011\u00011\u0002",
+        )
+        assertEquals(2, rows.size)
+        assertEquals("0", rows[0][6])
+        assertEquals("1", rows[1][6])
+
+        val local = TwelveKeySnapshotBuilder.Local(
+            input = "kisitba",
+            consumedEnd = 0,
+            remaining = "kisitba",
+            segmentsKey = "",
+            rawPreedit = "ki sit ba",
+        )
+        val snap = DirectPanelSnapshotBuilder.build(
+            local = local,
+            candidatesOverride = listOf(
+                CandidateItem("其实吧", "ki sit ba", 0, openccModified = false),
+                CandidateItem("其係实吧", "ki sit ba", 1, openccModified = true),
+            ),
+        )
+        assertFalse(snap.barEntries[0].openccModified)
+        assertTrue(snap.barEntries[1].openccModified)
+        assertFalse(snap.recommend[0].openccModified)
+        assertTrue(snap.recommend[1].openccModified)
+
+        assertFalse(Candidate.BarEntry("其实吧", "ki sit ba").openccModified)
+        assertTrue(Candidate.BarEntry("其係实吧", "ki sit ba", true).openccModified)
+        assertFalse(CandidatePanelAdapter.Item("其实吧", "ki sit ba", 0).openccModified)
+        assertTrue(CandidatePanelAdapter.Item("其係实吧", "ki sit ba", 1, openccModified = true).openccModified)
+        assertFalse(HardwareEnginePage.Item("其实吧", "ki sit ba").openccModified)
+        assertTrue(HardwareEnginePage.Item("其係实吧", "ki sit ba", openccModified = true).openccModified)
+    }
+
+    @Test
+    fun candidatePanelUsesFourTierResponsiveSpans() {
+        assertEquals(3, CandidatePanelAdapter.computeSpanSize("开", "koi", false))
+        assertEquals(3, CandidatePanelAdapter.computeSpanSize("开心", "koi thim", false))
+        assertEquals(4, CandidatePanelAdapter.computeSpanSize("开心果", "koi thim go", false))
+        assertEquals(6, CandidatePanelAdapter.computeSpanSize("哈哈哈哈哈", "ha ha ha ha ha", false))
+        assertEquals(6, CandidatePanelAdapter.computeSpanSize("哈哈哈哈哈哈哈", "ha ha ha ha ha ha ha", false))
+        assertEquals(12, CandidatePanelAdapter.computeSpanSize("我不喜欢这种对话框形式", "nga but", false))
+        assertEquals(12, CandidatePanelAdapter.computeSpanSize("全部", "", true))
+    }
+}
