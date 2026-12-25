@@ -30,6 +30,7 @@ sources = [
   { file = "hakka_general.tsv", tier = "ext" },
 ]
 user_dict = true
+user_dict_name = "hakka"
 sentence = true
 max_homophones = 24
 grammar_models = ["zh-hans.klm"]
