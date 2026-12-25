@@ -154,11 +154,27 @@ internal object HkCoreEngineAdapter {
         sessionPtr = ptr
         pageNo = 0
         if (!initialId.isNullOrEmpty()) currentSchemaId = initialId
+        val cfg = runCatching { com.hazukieq.hkrime.data.PeripheralConfigStore.load() }.getOrNull()
+        val ov = cfg?.schemaOverrides?.get(currentSchemaId)
+        val effToneMode = ov?.toneDisplayMode ?: cfg?.toneDisplayMode.orEmpty()
+        val effToneTrig = ov?.toneTrigger ?: cfg?.toneTrigger.orEmpty()
+        val showToneFlag = if (effToneMode != "off" && cfg?.showTone != false) HkCoreNative.FLAG_SHOW_TONE else 0
         HkCoreNative.sessionSetFlags(
             ptr,
-            HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS,
-            HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS,
+            HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS or HkCoreNative.FLAG_SHOW_TONE,
+            HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS or showToneFlag,
         )
+        if (effToneMode.isNotEmpty()) {
+            runCatching { HkCoreNative.sessionSetToneDisplayMode(ptr, effToneMode) }
+        }
+        val trigCh = when {
+            effToneTrig.equals("tab", ignoreCase = true) -> '\t'.code
+            effToneTrig.length == 1 -> effToneTrig[0].code
+            else -> 0
+        }
+        if (trigCh != 0) {
+            runCatching { HkCoreNative.sessionSetToneTrigger(ptr, trigCh) }
+        }
         if (activeFuzzyRules.isNotEmpty()) {
             runCatching { HkCoreNative.sessionSetFuzzyRules(ptr, activeFuzzyRules) }
         }
@@ -290,6 +306,7 @@ internal object HkCoreEngineAdapter {
         "kaomoji", "global_ywz",
         "custom_phrase", "global_custom_phrase",
         "english_mix", "global_english_mix",
+        "show_tone",
         "hkrime_grammar_off", "neural_lm", "neural_learning", "hkrime_neural_mandarin", "private_mode",
         -> true
         else -> false
@@ -319,6 +336,7 @@ internal object HkCoreEngineAdapter {
                 setFlag(sess, HkCoreNative.FLAG_CUSTOM_PHRASE, value)
             "english_mix", "global_english_mix" ->
                 setFlag(sess, HkCoreNative.FLAG_ENGLISH_MIX, value)
+            "show_tone" -> setFlag(sess, HkCoreNative.FLAG_SHOW_TONE, value)
             "hkrime_grammar_off" -> setFlag(sess, HkCoreNative.FLAG_GRAMMAR, !value)
             "neural_lm" -> setFlag(sess, HkCoreNative.FLAG_NEURAL_LM, value)
             "neural_learning" -> {
@@ -354,6 +372,7 @@ internal object HkCoreEngineAdapter {
                 (flags and HkCoreNative.FLAG_CUSTOM_PHRASE) != 0
             "english_mix", "global_english_mix" ->
                 (flags and HkCoreNative.FLAG_ENGLISH_MIX) != 0
+            "show_tone" -> (flags and HkCoreNative.FLAG_SHOW_TONE) != 0
             "hkrime_grammar_off" -> (flags and HkCoreNative.FLAG_GRAMMAR) == 0
             "neural_lm" -> (flags and HkCoreNative.FLAG_NEURAL_LM) != 0
             "neural_learning" -> (flags and HkCoreNative.FLAG_NEURAL_LEARNING) != 0
@@ -916,6 +935,30 @@ internal object HkCoreEngineAdapter {
                 Hkrime.handleNotification("option", "fuzzy_rules")
             }
         }
+    }
+
+    fun setToneTrigger(trigger: String) {
+        val sess = sessionPtr
+        if (sess == 0L) return
+        val ch = when {
+            trigger.equals("tab", ignoreCase = true) -> '\t'.code
+            trigger.length == 1 -> trigger[0].code
+            else -> 0
+        }
+        runCatching { HkCoreNative.sessionSetToneTrigger(sess, ch) }
+    }
+
+    fun setToneDisplayMode(mode: String) {
+        val sess = sessionPtr
+        if (sess == 0L) return
+        runCatching { HkCoreNative.sessionSetToneDisplayMode(sess, mode.trim()) }
+        refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
+    }
+
+    fun isAwaitingTone(): Boolean {
+        val sess = sessionPtr
+        if (sess == 0L) return false
+        return runCatching { HkCoreNative.sessionIsAwaitingTone(sess) }.getOrDefault(false)
     }
 
     fun setTableOptions(maxLength: Int, autoSelect: Int, completion: Int): Boolean {

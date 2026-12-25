@@ -18,6 +18,8 @@ object PeripheralConfigStore {
         val maxCodeLength: Int? = null,
         val autoSelect: Boolean? = null,
         val completion: Boolean? = null,
+        val toneDisplayMode: String? = null,
+        val toneTrigger: String? = null,
     )
 
     data class ConfigData(
@@ -27,6 +29,9 @@ object PeripheralConfigStore {
         val kaomoji: Boolean = true,
         val customPhrase: Boolean = true,
         val englishMix: Boolean = true,
+        val showTone: Boolean = true,
+        val toneDisplayMode: String = "",
+        val toneTrigger: String = "",
         val grammar: Boolean = true,
         val neuralLm: Boolean = true,
         val fuzzyMn: Boolean = false,
@@ -159,6 +164,13 @@ object PeripheralConfigStore {
         appendLine("kaomoji = ${cfg.kaomoji}")
         appendLine("custom_phrase = ${cfg.customPhrase}")
         appendLine("english_mix = ${cfg.englishMix}")
+        appendLine("show_tone = ${cfg.showTone}")
+        if (cfg.toneDisplayMode.isNotEmpty()) {
+            appendLine("tone_display_mode = \"${escapeToml(cfg.toneDisplayMode)}\"")
+        }
+        if (cfg.toneTrigger.isNotEmpty()) {
+            appendLine("tone_trigger = \"${escapeToml(cfg.toneTrigger)}\"")
+        }
         appendLine("grammar = ${cfg.grammar}")
         appendLine("neural_lm = ${cfg.neuralLm}")
         appendLine("fuzzy_mn = ${cfg.fuzzyMn}")
@@ -172,7 +184,8 @@ object PeripheralConfigStore {
         val sortedOverrides = TreeMap(cfg.schemaOverrides)
         for ((id, ov) in sortedOverrides) {
             if (ov.grammar == null && ov.maxCodeLength == null &&
-                ov.autoSelect == null && ov.completion == null
+                ov.autoSelect == null && ov.completion == null &&
+                ov.toneDisplayMode == null && ov.toneTrigger == null
             ) {
                 continue
             }
@@ -182,6 +195,8 @@ object PeripheralConfigStore {
             ov.maxCodeLength?.let { appendLine("max_code_length = $it") }
             ov.autoSelect?.let { appendLine("auto_select = $it") }
             ov.completion?.let { appendLine("completion = $it") }
+            ov.toneDisplayMode?.let { appendLine("tone_display_mode = \"${escapeToml(it)}\"") }
+            ov.toneTrigger?.let { appendLine("tone_trigger = \"${escapeToml(it)}\"") }
         }
         appendLine()
         appendLine("[peripheral]")
@@ -219,6 +234,9 @@ object PeripheralConfigStore {
         var kaomoji = true
         var customPhrase = true
         var englishMix = true
+        var showTone = true
+        var toneDisplayMode = ""
+        var toneTrigger = ""
         var grammar = true
         var neuralLm = true
         var fuzzyMn = false
@@ -259,6 +277,9 @@ object PeripheralConfigStore {
                     "kaomoji" -> parseBool(rawVal)?.let { kaomoji = it }
                     "custom_phrase" -> parseBool(rawVal)?.let { customPhrase = it }
                     "english_mix" -> parseBool(rawVal)?.let { englishMix = it }
+                    "show_tone" -> parseBool(rawVal)?.let { showTone = it }
+                    "tone_display_mode" -> parseString(rawVal)?.let { toneDisplayMode = it.trim() }
+                    "tone_trigger" -> parseString(rawVal)?.let { toneTrigger = it.trim() }
                     "grammar" -> parseBool(rawVal)?.let { grammar = it }
                     "neural_lm" -> parseBool(rawVal)?.let { neuralLm = it }
                     "fuzzy_mn" -> parseBool(rawVal)?.let { fuzzyMn = it }
@@ -278,6 +299,8 @@ object PeripheralConfigStore {
                             "max_code_length" -> rawVal.toIntOrNull()?.let { cur.copy(maxCodeLength = it) } ?: cur
                             "auto_select" -> parseBool(rawVal)?.let { cur.copy(autoSelect = it) } ?: cur
                             "completion" -> parseBool(rawVal)?.let { cur.copy(completion = it) } ?: cur
+                            "tone_display_mode" -> parseString(rawVal)?.let { cur.copy(toneDisplayMode = it.trim()) } ?: cur
+                            "tone_trigger" -> parseString(rawVal)?.let { cur.copy(toneTrigger = it.trim()) } ?: cur
                             else -> cur
                         }
                         overrides[sid] = next
@@ -305,6 +328,9 @@ object PeripheralConfigStore {
             kaomoji = kaomoji,
             customPhrase = customPhrase,
             englishMix = englishMix,
+            showTone = showTone,
+            toneDisplayMode = toneDisplayMode,
+            toneTrigger = toneTrigger,
             grammar = grammar,
             neuralLm = neuralLm,
             fuzzyMn = fuzzyMn,

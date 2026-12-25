@@ -226,6 +226,9 @@ class UnifiedHardwareCandidateSource : HardwareCandidateSource() {
         if (event.isShiftPressed) {
             return KeyAction.PASS_THROUGH
         }
+        if (Hkrime.isAwaitingTone()) {
+            return KeyAction.PASS_THROUGH
+        }
         ensureSynced(forceLoadAll = false)
         if (cachedItems.isEmpty()) return KeyAction.PASS_THROUGH
 

@@ -504,6 +504,11 @@ object Hkrime {
     }
 
     @JvmStatic
+    fun isAwaitingTone(): Boolean = synchronized(ENGINE_LOCK) {
+        HkCoreEngineAdapter.isAwaitingTone()
+    }
+
+    @JvmStatic
     fun setTableOptions(maxLength: Int, autoSelect: Int, completion: Int): Boolean {
         synchronized(ENGINE_LOCK) {
             if (!isEngineReady()) return false
