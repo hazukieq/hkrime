@@ -72,6 +72,7 @@ object HkCoreNative {
     @JvmStatic external fun engineDestroy(enginePtr: Long)
     @JvmStatic external fun engineDeploy(enginePtr: Long, forceRebuild: Boolean): Boolean
     @JvmStatic external fun engineFlush(enginePtr: Long): Boolean
+    @JvmStatic external fun engineSyncDir(enginePtr: Long, syncDir: String, deviceId: String): Boolean
     @JvmStatic external fun engineListSchemas(enginePtr: Long): Array<String>
 
     @JvmStatic external fun sessionCreate(enginePtr: Long, schemaId: String?): Long

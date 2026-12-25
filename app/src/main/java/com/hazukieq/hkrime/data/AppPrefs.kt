@@ -437,6 +437,7 @@ class AppPrefs(
         companion object {
             const val SHARED_DATA_DIR = "conf__shared_data_dir"
             const val USER_DATA_DIR = "conf__user_data_dir"
+            const val SYNC_DIR = "conf__sync_dir"
 
             /**
              * 默認數據目錄名。
@@ -465,6 +466,9 @@ class AppPrefs(
         var sharedDataDir: String
             get() = dirPref(SHARED_DATA_DIR, "/sdcard/$DEFAULT_DIR_NAME")
             set(v) = prefs.setPref(SHARED_DATA_DIR, v)
+        var syncDir: String
+            get() = prefs.getPref(SYNC_DIR, "/sdcard/$DEFAULT_DIR_NAME/sync")
+            set(v) = prefs.setPref(SYNC_DIR, v)
         /**
          * 用戶目錄可配置，默認與 shared 相同。
          */

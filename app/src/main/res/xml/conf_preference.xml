@@ -9,6 +9,12 @@
         android:title="@string/conf__synchronize_title"
         android:summary="@string/conf__synchronize_summary"/>
 
+    <com.hazukieq.hkrime.settings.components.ModernEditTextPreference android:key="conf__sync_dir"
+        app:iconSpaceReserved="false"
+        android:title="跨设备同步目录"
+        android:defaultValue="/sdcard/hkrime/sync"
+        app:useSimpleSummaryProvider="true"/>
+
     <SwitchPreferenceCompat
         android:defaultValue="true"
         android:key="keyboard__record_sentences"

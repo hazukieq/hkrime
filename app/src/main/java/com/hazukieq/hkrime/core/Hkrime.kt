@@ -969,7 +969,15 @@ object Hkrime {
     @JvmStatic fun start_maintenance(full_check: Boolean): Boolean = HkCoreEngineAdapter.deploy(full_check)
     @JvmStatic fun is_maintenance_mode(): Boolean = false
     @JvmStatic fun join_maintenance_thread() {}
-    @JvmStatic fun sync_user_data(): Boolean = HkCoreEngineAdapter.flush()
+    @JvmStatic fun sync_user_data(): Boolean {
+        val syncDir = runCatching { AppPrefs.defaultInstance().conf.syncDir.trim() }.getOrNull().orEmpty()
+        val userDir = runCatching { HkCoreEngineAdapter.userDataDir().trim() }.getOrNull().orEmpty()
+        if (syncDir.isNotEmpty() && syncDir != userDir) {
+            val dev = "android-${android.os.Build.MODEL ?: "device"}"
+            return HkCoreEngineAdapter.syncDir(syncDir, dev)
+        }
+        return HkCoreEngineAdapter.flush()
+    }
 
     // session management
     @JvmStatic fun create_session(): Int = if (HkCoreEngineAdapter.createSession()) 1 else 0

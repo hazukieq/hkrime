@@ -131,6 +131,14 @@ internal object HkCoreEngineAdapter {
         return runCatching { HkCoreNative.engineFlush(eng) }.getOrDefault(false)
     }
 
+    fun syncDir(syncDir: String, deviceId: String): Boolean {
+        val eng = enginePtr
+        if (eng == 0L || syncDir.isBlank()) return false
+        return runCatching { HkCoreNative.engineSyncDir(eng, syncDir, deviceId) }
+            .onFailure { Timber.e(it, "HkCoreEngineAdapter: engineSyncDir failed") }
+            .getOrDefault(false)
+    }
+
     fun createSession(schemaId: String? = null): Boolean {
         val eng = enginePtr
         if (eng == 0L) return false
