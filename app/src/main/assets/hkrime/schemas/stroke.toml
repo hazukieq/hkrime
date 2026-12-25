@@ -1,0 +1,22 @@
+[schema]
+id = "stroke"
+name = "五笔画"
+version = "2.0.0"
+description = "横竖撇捺折五笔画输入方案"
+script = "hans"
+paradigm = "table"
+layouts = ["stroke", "physic"]
+
+[table]
+alphabet = "hspnz"
+max_code_length = 0
+auto_select = false
+completion = true
+ignore_unused_alpha = true
+display_map = { "h" = "⼀", "s" = "⼁", "p" = "⼃", "n" = "⼂", "z" = "⼄" }
+
+[lexicon]
+sources = [{ file = "stroke.tsv", tier = "core" }]
+user_dict = true
+sentence = true
+max_homophones = 16

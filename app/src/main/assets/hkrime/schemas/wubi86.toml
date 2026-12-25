@@ -1,0 +1,21 @@
+[schema]
+id = "wubi86"
+name = "五笔86"
+version = "2.0.0"
+description = "经典 86 版五笔字型码表方案"
+script = "hans"
+paradigm = "table"
+layouts = ["wubi", "qwerty", "physic"]
+
+[table]
+alphabet = "abcdefghijklmnopqrstuvwxy"
+max_code_length = 4
+auto_select = true
+completion = true
+ignore_unused_alpha = true
+
+[lexicon]
+sources = [{ file = "wubi86.tsv", tier = "core" }]
+user_dict = true
+sentence = false
+max_homophones = 16

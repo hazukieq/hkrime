@@ -1,0 +1,21 @@
+[schema]
+id = "ipa_yunlong"
+name = "雲龍國際音標"
+version = "2.0.0"
+description = "国际音标（IPA）输入方案"
+script = "hans"
+paradigm = "table"
+layouts = ["qwerty", "physic"]
+
+[table]
+alphabet = "!'()+-./0123456789:<=>?HL[\\]^`abcdefghijklmnopqrstuvwxyz|~"
+max_code_length = 0
+auto_select = true
+completion = true
+ignore_unused_alpha = true
+
+[lexicon]
+sources = [{ file = "ipa_yunlong.tsv", tier = "core" }]
+user_dict = false
+sentence = false
+max_homophones = 16
