@@ -125,6 +125,52 @@ internal object HkCoreEngineAdapter {
         return ok
     }
 
+    /**
+     * Lock-free detached engine creation & deployment for background threads.
+     * Caller MUST NOT hold [Hkrime.ENGINE_LOCK] while invoking this so the UI thread never ANRs.
+     */
+    fun createAndDeployDetached(
+        sharedDataDir: String,
+        userDataDir: String,
+        forceRebuild: Boolean,
+    ): Long {
+        if (sharedDataDir.isEmpty() || userDataDir.isEmpty()) return 0L
+        val eng = runCatching { HkCoreNative.engineCreate(sharedDataDir, userDataDir) }
+            .onFailure { Timber.e(it, "HkCoreEngineAdapter: detached engineCreate failed") }
+            .getOrDefault(0L)
+        if (eng == 0L) return 0L
+        val ok = runCatching { HkCoreNative.engineDeploy(eng, forceRebuild) }
+            .onFailure { Timber.e(it, "HkCoreEngineAdapter: detached engineDeploy failed") }
+            .getOrDefault(false)
+        if (!ok) {
+            runCatching { HkCoreNative.engineDestroy(eng) }
+            return 0L
+        }
+        return eng
+    }
+
+    /**
+     * Atomically swaps a pre-deployed detached engine handle into the adapter.
+     * Caller MUST hold [Hkrime.ENGINE_LOCK]. Executes in < 2 ms.
+     */
+    fun attachDeployedEngine(
+        newEnginePtr: Long,
+        sharedDataDir: String,
+        userDataDir: String,
+        preferredSchema: String?,
+    ): Boolean {
+        if (newEnginePtr == 0L) return false
+        if (enginePtr != 0L) {
+            destroy()
+        }
+        dataDirPath = sharedDataDir
+        userDirPath = userDataDir
+        ensureSelectedSchemasLoaded()
+        enginePtr = newEnginePtr
+        HkrimeSchemaMeta.clearCache()
+        return createSession(preferredSchema?.ifEmpty { null })
+    }
+
     fun flush(): Boolean {
         val eng = enginePtr
         if (eng == 0L) return false

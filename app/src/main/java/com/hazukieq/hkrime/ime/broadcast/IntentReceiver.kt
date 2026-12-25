@@ -38,9 +38,11 @@ class IntentReceiver : BroadcastReceiver(), CoroutineScope by MainScope() {
         val command = intent.action ?: return
         Timber.d("Received Command = %s", command)
         when (command) {
-            COMMAND_DEPLOY -> launch {
-                // 廣播部署是開發/排查用的「強制全量重建」，普通 UI 路徑走增量部署
-                deploy(context, full = true)
+            COMMAND_DEPLOY -> launch(Dispatchers.IO) {
+                // 廣播部署默認強制全量重建（可通過 --ez full false 走增量），
+                // 已改為鎖外後台構建 + 系統通知欄進度提示，主線程零阻塞。
+                val full = intent.getBooleanExtra("full", true)
+                deploy(context.applicationContext, full = full)
             }
             COMMAND_SYNC -> async {
                 sync(context)
@@ -70,7 +72,9 @@ class IntentReceiver : BroadcastReceiver(), CoroutineScope by MainScope() {
                 // 測試/性能門禁：adb shell am broadcast -a com.hazukieq.hkrime.debug.perfgate
                 com.hazukieq.hkrime.core.twelvekey.PerfGate.run()
             }
-            Intent.ACTION_SHUTDOWN -> Hkrime.destroy()
+            Intent.ACTION_SHUTDOWN -> launch(Dispatchers.IO) {
+                Hkrime.destroy()
+            }
             else -> return
         }
     }

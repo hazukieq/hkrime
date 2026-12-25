@@ -200,6 +200,10 @@ internal object HkrimeLifecycle {
         }
     }
 
+    internal fun scheduleKeyboardRebind() {
+        mainHandler.post { rebindKeyboardWhenServiceReady(0) }
+    }
+
     private fun rebindKeyboardWhenServiceReady(attempt: Int) {
         if (attempt > 40) {
             Timber.w("Hkrime: give up rebinding keyboard (service not ready)")
