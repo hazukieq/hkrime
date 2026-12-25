@@ -31,7 +31,7 @@ internal object HkCoreEngineAdapter {
     const val MOD_RELEASE = 1 shl 30
 
     private const val DEFAULT_SNAPSHOT_LIMIT = 64
-    private const val DEFAULT_PAGE_SIZE = 9
+    private const val DEFAULT_PAGE_SIZE = 5
     private const val HANDLE_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
     @Volatile private var enginePtr: Long = 0L
@@ -84,7 +84,7 @@ internal object HkCoreEngineAdapter {
     fun syncDir(): String = if (userDirPath.isNotEmpty()) "$userDirPath/sync" else ""
 
     fun setPageSize(size: Int) {
-        pageSize = size.coerceIn(5, 10)
+        pageSize = size.coerceIn(3, 9)
         pageNo = 0
     }
 
@@ -797,14 +797,16 @@ internal object HkCoreEngineAdapter {
                 opencc_modified = isAssoc
             }
         }
+        val effectivePageSize = pageSize.coerceIn(3, 9)
+        out.select_labels = Array(effectivePageSize) { i -> (i + 1).toString() }
         out.menu = Hkrime.HkrimeMenu().apply {
-            page_size = pageSize
+            page_size = effectivePageSize
             page_no = pageNo
             is_last_page = (end >= snap.size) && !snap.hasMore
             highlighted_candidate_index = 0
             num_candidates = pageCount
             candidates = cands
-            select_keys = "1234567890"
+            select_keys = "123456789".take(effectivePageSize)
         }
         return true
     }

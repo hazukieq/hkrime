@@ -19,7 +19,7 @@
 
 ### 1. 数据目录结构
 
-数据默认位于 `/sdcard/hkrime`，分为引擎数据与外观数据两类：
+数据默认位于 `/sdcard/hkrime`（Linux 桌面为 `~/.config/ibus/hkrime`，Windows 桌面为 `%APPDATA%\hkrime`，桌面端均支持在设置中更换目录），分为引擎数据与外观数据两类：
 
 **引擎数据（修改后在设置中点击「部署」生效）**
 - `schemas/*.toml`：输入方案（支持 `[phonology]`、`[double_pinyin]`、`[table]`）
@@ -34,7 +34,7 @@
 - `symbols/*.txt`：符号/表情/颜文字分类词库（新增 `.txt` 自动增加标签页）
 
 > [!TIP]
-> **外设物理键盘与桌面端**：连接蓝牙/磁吸键盘或使用 Linux `hkrime-ibus` 时，支持全部 26 键方案及声明 `physic` 的方案。按 `Ctrl + Shift + /` 可实时切换方案、神经底座、横/竖排候选窗与每页候选数（横排 `←/→` 选词、`↑/↓` 翻页；竖排 `↑/↓` 选词、`←/→` 翻页）；中文模式下按 `/`、`\`、`[`、`]`、`~` 会弹出歧义中文标点候选菜单，未在方案中使用的字母（如客语 `w/y/x`）会原样进入预编辑并支持 `Enter` 直接上屏。Linux 桌面端按日日志位于 `~/.config/ibus/hkrime/logs/ibus-YYYYMMDD.log`。
+> **外设物理键盘与桌面端**：连接蓝牙/磁吸键盘或使用 Linux `hkrime-ibus` / Windows `hkrime-win` 时，支持全部 26 键方案及声明 `physic` 的方案。按快捷键（Android/Windows `Ctrl + Shift + /`，Linux `Ctrl + Alt + /` 或 `F4`）可实时切换方案、神经底座、横/竖排候选窗与每页候选数（横排 `←/→` 选词、`↑/↓` 翻页；竖排 `↑/↓` 选词、`←/→` 翻页）；中文模式下按 `/`、`\`、`[`、`]`、`~` 会弹出歧义中文标点候选菜单，未在方案中使用的字母（如客语 `w/y/x`）会原样进入预编辑并支持 `Enter` 直接上屏。桌面端按日日志位于 `~/.config/ibus/hkrime/logs/ibus-YYYYMMDD.log`（Linux）或 `%APPDATA%\hkrime\logs\`（Windows）。
 
 ### 2. 编辑方式
 

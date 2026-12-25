@@ -467,8 +467,13 @@ class AppPrefs(
             get() = dirPref(SHARED_DATA_DIR, "/sdcard/$DEFAULT_DIR_NAME")
             set(v) = prefs.setPref(SHARED_DATA_DIR, v)
         var syncDir: String
-            get() = prefs.getPref(SYNC_DIR, "/sdcard/$DEFAULT_DIR_NAME/sync")
-            set(v) = prefs.setPref(SYNC_DIR, v)
+            get() = PeripheralConfigStore.load().syncDir.takeIf { it.isNotBlank() }
+                ?: prefs.getPref(SYNC_DIR, "/sdcard/$DEFAULT_DIR_NAME/sync")
+            set(v) {
+                val clean = v.trim()
+                prefs.setPref(SYNC_DIR, clean)
+                PeripheralConfigStore.update { it.copy(syncDir = clean) }
+            }
         /**
          * 用戶目錄可配置，默認與 shared 相同。
          */

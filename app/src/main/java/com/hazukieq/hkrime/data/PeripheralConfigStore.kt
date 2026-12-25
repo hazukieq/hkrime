@@ -44,6 +44,9 @@ object PeripheralConfigStore {
         val inlinePreedit: Boolean = true,
         val preeditStyle: String = "composition",
         val commentMode: String = "auto",
+        // [sync]
+        val syncDir: String = "",
+        val syncDeviceId: String = "",
     )
 
     private val lock = Any()
@@ -198,6 +201,16 @@ object PeripheralConfigStore {
             else -> "auto"
         }
         appendLine("comment_mode = \"$cmtMode\"")
+        if (cfg.syncDir.isNotBlank() || cfg.syncDeviceId.isNotBlank()) {
+            appendLine()
+            appendLine("[sync]")
+            if (cfg.syncDir.isNotBlank()) {
+                appendLine("dir = \"${escapeToml(cfg.syncDir.trim())}\"")
+            }
+            if (cfg.syncDeviceId.isNotBlank()) {
+                appendLine("device_id = \"${escapeToml(cfg.syncDeviceId.trim())}\"")
+            }
+        }
     }
 
     internal fun parseConfigToml(content: String): ConfigData {
@@ -223,6 +236,8 @@ object PeripheralConfigStore {
         var inlinePreedit = true
         var preeditStyle = "composition"
         var commentMode = "auto"
+        var syncDir = ""
+        var syncDeviceId = ""
 
         var section = ""
         for (rawLine in content.lineSequence()) {
@@ -277,6 +292,10 @@ object PeripheralConfigStore {
                     "preedit_style" -> parseString(rawVal)?.takeIf { it in setOf("composition", "preview") }?.let { preeditStyle = it }
                     "comment_mode" -> parseString(rawVal)?.takeIf { it in setOf("auto", "off", "show") }?.let { commentMode = it }
                 }
+                section == "sync" -> when (key) {
+                    "dir" -> parseString(rawVal)?.let { syncDir = it.trim() }
+                    "device_id" -> parseString(rawVal)?.let { syncDeviceId = it.trim() }
+                }
             }
         }
 
@@ -301,6 +320,8 @@ object PeripheralConfigStore {
             inlinePreedit = inlinePreedit,
             preeditStyle = preeditStyle,
             commentMode = commentMode,
+            syncDir = syncDir,
+            syncDeviceId = syncDeviceId,
         )
     }
 

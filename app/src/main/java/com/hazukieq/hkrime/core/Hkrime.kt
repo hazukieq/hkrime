@@ -973,7 +973,9 @@ object Hkrime {
         val syncDir = runCatching { AppPrefs.defaultInstance().conf.syncDir.trim() }.getOrNull().orEmpty()
         val userDir = runCatching { HkCoreEngineAdapter.userDataDir().trim() }.getOrNull().orEmpty()
         if (syncDir.isNotEmpty() && syncDir != userDir) {
-            val dev = "android-${android.os.Build.MODEL ?: "device"}"
+            val dev = runCatching { com.hazukieq.hkrime.data.PeripheralConfigStore.load().syncDeviceId.trim() }
+                .getOrNull()?.takeIf { it.isNotEmpty() }
+                ?: "android-${android.os.Build.MODEL ?: "device"}"
             return HkCoreEngineAdapter.syncDir(syncDir, dev)
         }
         return HkCoreEngineAdapter.flush()
