@@ -42,6 +42,7 @@ object HkCoreNative {
     const val FLAG_NEURAL_LEARNING = 1 shl 8
     const val FLAG_NEURAL_MANDARIN = 1 shl 9
     const val FLAG_PERSONAL_CORPUS = 1 shl 10
+    const val FLAG_ENGLISH_MIX = 1 shl 11
 
     const val CAND_SENTENCE: Byte = 0
     const val CAND_PHRASE: Byte = 1

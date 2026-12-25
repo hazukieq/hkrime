@@ -11,7 +11,6 @@ import com.blankj.utilcode.util.ToastUtils
 import com.hazukieq.hkrime.R
 import com.hazukieq.hkrime.data.AppPrefs
 import com.hazukieq.hkrime.ime.core.HkrimeService
-import com.hazukieq.hkrime.settings.components.ResetAssetsDialog
 import com.hazukieq.hkrime.settings.tunePreferenceList
 import com.hazukieq.hkrime.util.HkrimeUtils
 import com.hazukieq.hkrime.util.createLoadingDialog
@@ -97,10 +96,6 @@ class ConfFragment :
                         progressDialog.dismiss()
                     }
                 }
-                true
-            }
-            "conf__reset" -> {
-                ResetAssetsDialog(requireContext()).show()
                 true
             }
             else -> super.onPreferenceTreeClick(preference)

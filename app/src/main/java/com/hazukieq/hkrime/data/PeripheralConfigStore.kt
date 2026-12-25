@@ -26,6 +26,7 @@ object PeripheralConfigStore {
         val emoji: Boolean = true,
         val kaomoji: Boolean = true,
         val customPhrase: Boolean = true,
+        val englishMix: Boolean = true,
         val grammar: Boolean = true,
         val neuralLm: Boolean = true,
         val fuzzyMn: Boolean = false,
@@ -154,6 +155,7 @@ object PeripheralConfigStore {
         appendLine("emoji = ${cfg.emoji}")
         appendLine("kaomoji = ${cfg.kaomoji}")
         appendLine("custom_phrase = ${cfg.customPhrase}")
+        appendLine("english_mix = ${cfg.englishMix}")
         appendLine("grammar = ${cfg.grammar}")
         appendLine("neural_lm = ${cfg.neuralLm}")
         appendLine("fuzzy_mn = ${cfg.fuzzyMn}")
@@ -203,6 +205,7 @@ object PeripheralConfigStore {
         var emoji = true
         var kaomoji = true
         var customPhrase = true
+        var englishMix = true
         var grammar = true
         var neuralLm = true
         var fuzzyMn = false
@@ -240,6 +243,7 @@ object PeripheralConfigStore {
                     "emoji" -> parseBool(rawVal)?.let { emoji = it }
                     "kaomoji" -> parseBool(rawVal)?.let { kaomoji = it }
                     "custom_phrase" -> parseBool(rawVal)?.let { customPhrase = it }
+                    "english_mix" -> parseBool(rawVal)?.let { englishMix = it }
                     "grammar" -> parseBool(rawVal)?.let { grammar = it }
                     "neural_lm" -> parseBool(rawVal)?.let { neuralLm = it }
                     "fuzzy_mn" -> parseBool(rawVal)?.let { fuzzyMn = it }
@@ -281,6 +285,7 @@ object PeripheralConfigStore {
             emoji = emoji,
             kaomoji = kaomoji,
             customPhrase = customPhrase,
+            englishMix = englishMix,
             grammar = grammar,
             neuralLm = neuralLm,
             fuzzyMn = fuzzyMn,

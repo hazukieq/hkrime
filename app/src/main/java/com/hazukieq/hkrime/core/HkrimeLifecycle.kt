@@ -117,6 +117,7 @@ internal object HkrimeLifecycle {
             setOptionIfChanged("global_emoji", kb.globalEmojiEnabled)
             setOptionIfChanged("global_ywz", kb.globalYwzEnabled)
             setOptionIfChanged("global_custom_phrase", kb.globalCustomPhraseEnabled)
+            setOptionIfChanged("global_english_mix", kb.globalEnglishMixEnabled)
             setOptionIfChanged("hkrime_grammar_off", schema == null || !kb.isSchemaGrammarEnabled(schemaId))
             val neuralOn = kb.neuralRerankerEnabled
             setOptionIfChanged("neural_lm", neuralOn)

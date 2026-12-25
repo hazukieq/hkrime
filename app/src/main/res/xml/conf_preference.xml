@@ -29,5 +29,6 @@
     <Preference android:key="conf__reset"
         app:iconSpaceReserved="false"
         android:title="@string/conf__reset_title"
-        android:summary="@string/conf__reset_summary"/>
+        android:summary="@string/conf__reset_summary"
+        android:fragment="com.hazukieq.hkrime.settings.fragments.ResetAssetsFragment"/>
 </PreferenceScreen>

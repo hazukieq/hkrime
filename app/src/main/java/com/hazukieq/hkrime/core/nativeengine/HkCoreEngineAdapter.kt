@@ -281,6 +281,7 @@ internal object HkCoreEngineAdapter {
         "emoji_suggestion", "emoji", "global_emoji",
         "kaomoji", "global_ywz",
         "custom_phrase", "global_custom_phrase",
+        "english_mix", "global_english_mix",
         "hkrime_grammar_off", "neural_lm", "neural_learning", "hkrime_neural_mandarin", "private_mode",
         -> true
         else -> false
@@ -308,6 +309,8 @@ internal object HkCoreEngineAdapter {
             "kaomoji", "global_ywz" -> setFlag(sess, HkCoreNative.FLAG_KAOMOJI, value)
             "custom_phrase", "global_custom_phrase" ->
                 setFlag(sess, HkCoreNative.FLAG_CUSTOM_PHRASE, value)
+            "english_mix", "global_english_mix" ->
+                setFlag(sess, HkCoreNative.FLAG_ENGLISH_MIX, value)
             "hkrime_grammar_off" -> setFlag(sess, HkCoreNative.FLAG_GRAMMAR, !value)
             "neural_lm" -> setFlag(sess, HkCoreNative.FLAG_NEURAL_LM, value)
             "neural_learning" -> {
@@ -341,6 +344,8 @@ internal object HkCoreEngineAdapter {
             "kaomoji", "global_ywz" -> (flags and HkCoreNative.FLAG_KAOMOJI) != 0
             "custom_phrase", "global_custom_phrase" ->
                 (flags and HkCoreNative.FLAG_CUSTOM_PHRASE) != 0
+            "english_mix", "global_english_mix" ->
+                (flags and HkCoreNative.FLAG_ENGLISH_MIX) != 0
             "hkrime_grammar_off" -> (flags and HkCoreNative.FLAG_GRAMMAR) == 0
             "neural_lm" -> (flags and HkCoreNative.FLAG_NEURAL_LM) != 0
             "neural_learning" -> (flags and HkCoreNative.FLAG_NEURAL_LEARNING) != 0
