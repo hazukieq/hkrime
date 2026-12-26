@@ -163,6 +163,7 @@ class HkrimeService : LifecycleInputMethodService() {
         isWindowShown = false
         MultiKeyController.noteWindowHidden()
         hardwareKeyboardController?.onHostWindowHidden()
+        com.hazukieq.hkrime.deploy.IdleEvictionScheduler.onKeyboardHidden()
     }
 
     fun loadConfig() {
@@ -436,6 +437,7 @@ class HkrimeService : LifecycleInputMethodService() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        com.hazukieq.hkrime.deploy.IdleEvictionScheduler.onTrimMemory(level)
         if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
             val aggressive = level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
                 level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
@@ -742,6 +744,7 @@ class HkrimeService : LifecycleInputMethodService() {
         windowHelper.resetNoticeGate()
         SentenceCorpusRecorder.onEditorBoundary()
         Hkrime.flushAsync()
+        com.hazukieq.hkrime.deploy.IdleEvictionScheduler.onKeyboardHidden()
         LogFileTree.flushNow()
         if (isHardwareKeyboardModeActive) {
             super.onFinishInputView(finishingInput)

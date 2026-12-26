@@ -155,7 +155,7 @@ class SchemasFragment : PreferenceFragmentCompat() {
 
         val activeId = runCatching { Hkrime.getSchemaId().orEmpty() }.getOrDefault("")
         if (!wantEnable && activeId == schemaId && currentIds.isNotEmpty()) {
-            runCatching { Hkrime.selectSchema(currentIds.first()) }
+            runCatching { Hkrime.selectSchemaAsync(currentIds.first()) }
         }
         runCatching { HkrimeService.getServiceOrNull()?.initKeyboard() }
             .onFailure { Timber.e(it, "SchemasFragment: initKeyboard after toggle failed") }

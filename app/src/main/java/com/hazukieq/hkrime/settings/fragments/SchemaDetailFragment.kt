@@ -155,9 +155,11 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(actBadge)
             setOnClickListener {
-                if (switchToSchema(schemaId)) {
-                    ToastUtils.showShort("已切换到：$schemaName")
-                    refreshActionCard(ctx, accent, accentSoft, ink2)
+                switchToSchemaAsync(schemaId) { ok ->
+                    if (ok && isAdded) {
+                        ToastUtils.showShort("已切换到：$schemaName")
+                        refreshActionCard(ctx, accent, accentSoft, ink2)
+                    }
                 }
             }
         }
@@ -706,16 +708,19 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
         }
     }
 
-    private fun switchToSchema(targetId: String): Boolean = runCatching {
-        val list = Hkrime.get_selected_schema_list()
-        val idx = list.indexOfFirst { it["schema_id"] == targetId }
-        if (idx < 0) return false
-        val ok = Hkrime.selectSchema(idx)
-        if (ok) {
-            HkrimeService.getServiceOrNull()?.initKeyboard()
+    private fun switchToSchemaAsync(targetId: String, onDone: (Boolean) -> Unit) {
+        val list = runCatching { Hkrime.get_selected_schema_list() }.getOrNull().orEmpty()
+        if (list.none { it["schema_id"] == targetId }) {
+            onDone(false)
+            return
         }
-        ok
-    }.getOrDefault(false)
+        Hkrime.selectSchemaAsync(targetId) { ok ->
+            if (ok) {
+                HkrimeService.getServiceOrNull()?.initKeyboard()
+            }
+            onDone(ok)
+        }
+    }
 
     private fun toggleSchemaEnabled(
         ctx: Context,

@@ -406,8 +406,8 @@ class QuickSheetPanelController(
                 subtitle = formatCompatKeyboards(id),
                 selected = isCurrent,
                 onClick = {
-                    if (!isCurrent) {
-                        synchronized(Hkrime.ENGINE_LOCK) { Hkrime.selectSchema(idx) }
+                    if (!isCurrent && id.isNotEmpty()) {
+                        Hkrime.selectSchemaAsync(id)
                     }
                     hide()
                 },

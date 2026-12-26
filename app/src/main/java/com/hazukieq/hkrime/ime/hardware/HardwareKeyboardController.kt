@@ -931,15 +931,21 @@ class HardwareKeyboardController(
         val desiredPageSize = AppPrefs.defaultInstance().keyboard.hwCandidateCount
         // 切換方案可能加載 17MB 大詞庫與重建 ONCT，一律放到 HkrimeEngineExecutor 後台執行，防止主線程 ANR
         com.hazukieq.hkrime.core.HkrimeEngineExecutor.post {
-            val changed = synchronized(Hkrime.ENGINE_LOCK) {
+            val needSwitch = synchronized(Hkrime.ENGINE_LOCK) {
                 if (Hkrime.getSchemaId() == schemaId) return@synchronized false
                 val selected = runCatching { Hkrime.get_selected_schema_list() }.getOrNull().orEmpty()
-                val idx = selected.indexOfFirst { it["schema_id"]?.toString() == schemaId }
-                val ok = if (idx >= 0) Hkrime.selectSchema(idx) else false
+                selected.any { it["schema_id"]?.toString() == schemaId }
+            }
+            val changed = if (needSwitch) {
+                val ok = Hkrime.selectSchema(schemaId)
                 if (ok) {
-                    Hkrime.setOption("_horizontal", horizontal)
+                    synchronized(Hkrime.ENGINE_LOCK) {
+                        Hkrime.setOption("_horizontal", horizontal)
+                    }
                 }
                 ok
+            } else {
+                false
             }
             if (changed) {
                 Hkrime.applyHardwarePageSize(desiredPageSize)

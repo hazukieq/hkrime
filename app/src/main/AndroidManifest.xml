@@ -41,6 +41,10 @@
                 android:name="android.view.im"
                 android:resource="@xml/method" />
         </service>
+        <service
+            android:name=".deploy.DictionaryBuildService"
+            android:process=":dict_builder"
+            android:exported="false" />
         <!-- Settings activity -->
         <activity
             android:name=".settings.PrefMainActivity"

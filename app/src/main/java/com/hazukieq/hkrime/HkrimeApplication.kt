@@ -1,9 +1,10 @@
 package com.hazukieq.hkrime
 
 import android.app.Application
-import android.content.Context
+import android.os.Build
 import android.util.Log
 import com.hazukieq.hkrime.data.AppPrefs
+import java.io.File
 import timber.log.Timber
 
 /**
@@ -18,11 +19,31 @@ class HkrimeApplication : Application() {
         fun getInstance() =
             instance ?: throw IllegalStateException("HkrimeService application is not created!")
 
+        private fun resolveCurrentProcessName(): String {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                return Application.getProcessName().orEmpty()
+            }
+            return runCatching {
+                File("/proc/self/cmdline").readBytes()
+                    .takeWhile { it != 0.toByte() }
+                    .toByteArray()
+                    .toString(Charsets.UTF_8)
+                    .trim()
+            }.getOrDefault("")
+        }
     }
 
     override fun onCreate() {
         super.onCreate()
         instance = this
+        val procName = resolveCurrentProcessName()
+        if (procName.endsWith(":dict_builder")) {
+            if (BuildConfig.DEBUG) {
+                Timber.plant(Timber.DebugTree())
+            }
+            Log.i("HkrimeApplication", "dict_builder process initialized (skipping IME prefs/logs)")
+            return
+        }
         try {
             if (BuildConfig.DEBUG) {
                 // 每次進程啟動清空診斷檔。

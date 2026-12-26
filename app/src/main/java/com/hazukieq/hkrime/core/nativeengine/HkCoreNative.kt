@@ -72,6 +72,29 @@ object HkCoreNative {
     @JvmStatic external fun engineCreate(dataDir: String, userDir: String): Long
     @JvmStatic external fun engineDestroy(enginePtr: Long)
     @JvmStatic external fun engineDeploy(enginePtr: Long, forceRebuild: Boolean): Boolean
+    @JvmStatic external fun prepareDictionaries(
+        dataDir: String,
+        userDir: String,
+        forceRebuild: Boolean,
+    ): Boolean
+    @JvmStatic external fun engineOpenPrepared(enginePtr: Long, initialSchema: String?): Boolean
+    @JvmStatic external fun engineSetIdleEviction(
+        enginePtr: Long,
+        enabled: Boolean,
+        maxIdleSchemas: Int,
+        idleTtlMs: Long,
+    )
+    @JvmStatic external fun engineTrimIdle(enginePtr: Long, forceAll: Boolean): LongArray
+    @JvmStatic external fun engineResourceStats(enginePtr: Long): LongArray
+    @JvmStatic external fun engineIsSchemaWarm(enginePtr: Long, schemaId: String): Boolean
+    @JvmStatic external fun prepareSchemaReadOnly(
+        dataDir: String,
+        userDir: String,
+        schemaId: String,
+    ): Long
+    @JvmStatic external fun preparedSchemaDestroy(prepPtr: Long)
+    @JvmStatic external fun sessionCreatePrepared(enginePtr: Long, prepPtr: Long): Long
+    @JvmStatic external fun sessionSelectPrepared(sessionPtr: Long, prepPtr: Long): Boolean
     @JvmStatic external fun engineFlush(enginePtr: Long): Boolean
     @JvmStatic external fun engineSyncDir(enginePtr: Long, syncDir: String, deviceId: String): Boolean
     @JvmStatic external fun engineListSchemas(enginePtr: Long): Array<String>

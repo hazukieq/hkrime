@@ -106,7 +106,7 @@ object HkrimeUtils {
             ongoing = true,
         )
         try {
-            ok = Hkrime.deployOffLock(full)
+            ok = Hkrime.deployOffLock(full = full, context = context.applicationContext)
             val elapsedMs = (System.nanoTime() - t0) / 1_000_000
             Timber.i("deployOffLock: full=%b ok=%b total=%dms", full, ok, elapsedMs)
             val secStr = String.format("%.1fs", elapsedMs / 1000.0)
@@ -147,23 +147,25 @@ object HkrimeUtils {
      * @return 同步任務是否成功排隊執行
      */
     suspend fun sync(context: Context): Boolean = withContext(Dispatchers.IO) {
-        Hkrime.get(context, false)          // 冷啟動時先按 App 的 shared/user dir 初始化
-        val scheduled = Hkrime.sync_user_data()
-        val syncDir = runCatching { Hkrime.get_sync_dir() }.getOrNull()
-        Timber.i("sync: scheduled=%b syncDir=%s", scheduled, syncDir ?: "(null)")
-        // 無論 scheduled 真假都 join：可能是別的 maintenance 正在跑，等它收尾；
-        // 沒有線程時 join 是 no-op。
-        Hkrime.join_maintenance_thread()
-        val files = syncDir?.let { dir ->
-            runCatching {
-                File(dir).walkTopDown().filter { it.isFile }.take(20).map { it.name }.toList()
-            }.getOrNull()
-        } ?: emptyList()
-        Timber.i(
-            "sync: finished dir=%s exists=%b files(%d)=%s",
-            syncDir ?: "(null)", syncDir?.let { File(it).isDirectory } == true, files.size, files,
-        )
-        Hkrime.deployOffLock(full = false, context = context)
-        scheduled
+        com.hazukieq.hkrime.deploy.AndroidDeployCoordinator.withSyncInFlight {
+            Hkrime.get(context, false)          // 冷啟動時先按 App 的 shared/user dir 初始化
+            val scheduled = Hkrime.sync_user_data()
+            val syncDir = runCatching { Hkrime.get_sync_dir() }.getOrNull()
+            Timber.i("sync: scheduled=%b syncDir=%s", scheduled, syncDir ?: "(null)")
+            // 無論 scheduled 真假都 join：可能是別的 maintenance 正在跑，等它收尾；
+            // 沒有線程時 join 是 no-op。
+            Hkrime.join_maintenance_thread()
+            val files = syncDir?.let { dir ->
+                runCatching {
+                    File(dir).walkTopDown().filter { it.isFile }.take(20).map { it.name }.toList()
+                }.getOrNull()
+            } ?: emptyList()
+            Timber.i(
+                "sync: finished dir=%s exists=%b files(%d)=%s",
+                syncDir ?: "(null)", syncDir?.let { File(it).isDirectory } == true, files.size, files,
+            )
+            Hkrime.deployOffLock(full = false, context = context.applicationContext)
+            scheduled
+        }
     }
 }

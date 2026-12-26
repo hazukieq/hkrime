@@ -7,6 +7,8 @@ import com.hazukieq.hkrime.core.AppSchemaConfig
 import com.hazukieq.hkrime.core.Hkrime
 import com.hazukieq.hkrime.core.HkrimeSchemaMeta
 import com.hazukieq.hkrime.data.AppPrefs
+import com.hazukieq.hkrime.deploy.DeployFeatureFlags
+import java.util.concurrent.atomic.AtomicLong
 import timber.log.Timber
 
 /**
@@ -34,6 +36,38 @@ internal object HkCoreEngineAdapter {
     private const val DEFAULT_PAGE_SIZE = 5
     private const val HANDLE_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
+    data class TrimResultData(
+        val releasedCacheRefs: Long,
+        val unmappedDicts: Long,
+        val unloadedModels: Long,
+        val stillReferenced: Long,
+        val remainingIdle: Long,
+        val nextTrimDelayMs: Long,
+    )
+
+    data class ResourceStatsData(
+        val catalogSchemas: Long,
+        val activeSchemas: Long,
+        val idleCachedSchemas: Long,
+        val liveRuntimes: Long,
+        val liveDictReaders: Long,
+        val uniqueDictMaps: Long,
+        val uniqueKenlmModels: Long,
+        val dictMappedBytes: Long,
+        val kenlmMappedBytes: Long,
+        val nextTrimDelayMs: Long,
+    )
+
+    sealed class PublishOutcome {
+        data class Success(
+            val oldEnginePtr: Long,
+            val oldSessionPtr: Long,
+            val activeSchemaId: String,
+        ) : PublishOutcome()
+        object FlushFailed : PublishOutcome()
+        object SessionFailed : PublishOutcome()
+    }
+
     @Volatile private var enginePtr: Long = 0L
     @Volatile private var sessionPtr: Long = 0L
     @Volatile private var dataDirPath: String = ""
@@ -44,6 +78,16 @@ internal object HkCoreEngineAdapter {
     @Volatile private var pageNo: Int = 0
     @Volatile private var pageSize: Int = DEFAULT_PAGE_SIZE
     @Volatile private var activeFuzzyRules: String = ""
+    @Volatile private var tableMaxLen: Int = -1
+    @Volatile private var tableAutoSelect: Int = -1
+    @Volatile private var tableCompletion: Int = -1
+    private val engineGeneration = AtomicLong(0L)
+    private val learningVersion = AtomicLong(0L)
+
+    fun engineGeneration(): Long = engineGeneration.get()
+    fun learningVersion(): Long = learningVersion.get()
+    fun isComposing(): Boolean = tokenHandles.isNotEmpty() || (lastSnapshot?.isComposing == true)
+    fun hasPendingCommit(): Boolean = pendingCommit.isNotEmpty()
 
     @VisibleForTesting
     internal var mainThreadCheckOverride: (() -> Boolean)? = null
@@ -167,8 +211,166 @@ internal object HkCoreEngineAdapter {
         userDirPath = userDataDir
         ensureSelectedSchemasLoaded()
         enginePtr = newEnginePtr
+        engineGeneration.incrementAndGet()
+        runCatching {
+            HkCoreNative.engineSetIdleEviction(
+                newEnginePtr,
+                DeployFeatureFlags.idleSchemaEvictionEnabled,
+                1,
+                60_000L,
+            )
+        }
         HkrimeSchemaMeta.clearCache()
         return createSession(preferredSchema?.ifEmpty { null })
+    }
+
+    /**
+     * Transactional publication of a prepared candidate engine + read-only prewarmed schema.
+     * Caller MUST hold [Hkrime.ENGINE_LOCK]. Flushes the old engine BEFORE creating the new
+     * session (so `userdb` & `neural_cache` inherit the latest writes) and leaves the old
+     * engine/session untouched if flush or candidate session/snapshot validation fails.
+     * Caller destroys returned `oldSessionPtr` / `oldEnginePtr` OUTSIDE [Hkrime.ENGINE_LOCK].
+     */
+    fun publishPreparedEngine(
+        candEnginePtr: Long,
+        prepPtr: Long,
+        targetSchemaId: String,
+        sharedDataDir: String,
+        userDataDir: String,
+        idleEvictionEnabled: Boolean,
+    ): PublishOutcome {
+        if (candEnginePtr == 0L || prepPtr == 0L) return PublishOutcome.SessionFailed
+        val oldEng = enginePtr
+        val oldSess = sessionPtr
+
+        // Step 1: final flush of old engine MUST succeed before touching candidate userdb.
+        if (oldEng != 0L) {
+            val flushOk = runCatching { HkCoreNative.engineFlush(oldEng) }
+                .onFailure { Timber.e(it, "HkCoreEngineAdapter: final flush failed") }
+                .getOrDefault(false)
+            if (!flushOk) return PublishOutcome.FlushFailed
+        }
+
+        // Capture live session state to restore onto the candidate session.
+        val prevFlags = if (oldSess != 0L) {
+            runCatching { HkCoreNative.sessionGetFlags(oldSess) }.getOrDefault(0)
+        } else {
+            0
+        }
+        val prevFuzzy = activeFuzzyRules
+        val prevMaxLen = tableMaxLen
+        val prevAutoSel = tableAutoSelect
+        val prevComp = tableCompletion
+
+        // Step 2: create candidate session from read-only prewarmed schema (binds user_db after flush).
+        val candSess = runCatching { HkCoreNative.sessionCreatePrepared(candEnginePtr, prepPtr) }
+            .onFailure { Timber.e(it, "HkCoreEngineAdapter: sessionCreatePrepared failed") }
+            .getOrDefault(0L)
+        if (candSess == 0L) return PublishOutcome.SessionFailed
+
+        // Step 3: restore flags, tone preferences, fuzzy rules, and table options.
+        val baseLearn = HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS
+        if (oldSess != 0L) {
+            val preserveMask = HkCoreNative.FLAG_ASCII_MODE or
+                HkCoreNative.FLAG_TRADITIONAL or
+                HkCoreNative.FLAG_EMOJI or
+                HkCoreNative.FLAG_KAOMOJI or
+                HkCoreNative.FLAG_CUSTOM_PHRASE or
+                HkCoreNative.FLAG_GRAMMAR or
+                HkCoreNative.FLAG_NEURAL_LM or
+                HkCoreNative.FLAG_PRIVATE_MODE or
+                HkCoreNative.FLAG_NEURAL_LEARNING or
+                HkCoreNative.FLAG_NEURAL_MANDARIN or
+                HkCoreNative.FLAG_PERSONAL_CORPUS or
+                HkCoreNative.FLAG_ENGLISH_MIX or
+                HkCoreNative.FLAG_SHOW_TONE
+            runCatching { HkCoreNative.sessionSetFlags(candSess, preserveMask, prevFlags) }
+        } else {
+            runCatching { HkCoreNative.sessionSetFlags(candSess, baseLearn, baseLearn) }
+        }
+        applyTonePrefsForSchema(candSess, targetSchemaId)
+        if (prevFuzzy.isNotEmpty()) {
+            runCatching { HkCoreNative.sessionSetFuzzyRules(candSess, prevFuzzy) }
+        }
+        if (prevMaxLen >= 0 || prevAutoSel >= 0 || prevComp >= 0) {
+            runCatching { HkCoreNative.sessionSetTableOptions(candSess, prevMaxLen, prevAutoSel, prevComp) }
+        }
+
+        // Step 4: verify initial snapshot before replacing old generation.
+        val candSnap = runCatching { HkCoreNative.sessionSnapshot(candSess, DEFAULT_SNAPSHOT_LIMIT) }
+            .onFailure { Timber.e(it, "HkCoreEngineAdapter: candidate sessionSnapshot failed") }
+            .getOrNull()
+        if (candSnap == null) {
+            runCatching { HkCoreNative.sessionDestroy(candSess) }
+            return PublishOutcome.SessionFailed
+        }
+
+        runCatching {
+            HkCoreNative.engineSetIdleEviction(candEnginePtr, idleEvictionEnabled, 1, 60_000L)
+        }
+
+        // Step 5: atomic handle swap; never leak stale pending commits across generations.
+        dataDirPath = sharedDataDir
+        userDirPath = userDataDir
+        ensureSelectedSchemasLoaded()
+        enginePtr = candEnginePtr
+        sessionPtr = candSess
+        clearTokenState()
+        pendingCommit = ""
+        lastSnapshot = candSnap
+        val resolvedId = candSnap.schemaId.ifEmpty { targetSchemaId }
+        currentSchemaId = resolvedId
+        HkrimeSchemaMeta.clearCache()
+        engineGeneration.incrementAndGet()
+        return PublishOutcome.Success(oldEng, oldSess, resolvedId)
+    }
+
+    fun isSchemaWarm(schemaId: String): Boolean {
+        val eng = enginePtr
+        if (eng == 0L || schemaId.isEmpty()) return false
+        return runCatching { HkCoreNative.engineIsSchemaWarm(eng, schemaId) }.getOrDefault(false)
+    }
+
+    fun setIdleEviction(enabled: Boolean, maxIdle: Int = 1, ttlMs: Long = 60_000L) {
+        val eng = enginePtr
+        if (eng == 0L) return
+        runCatching { HkCoreNative.engineSetIdleEviction(eng, enabled, maxIdle, ttlMs) }
+    }
+
+    fun trimIdle(forceAll: Boolean): TrimResultData? {
+        val eng = enginePtr
+        if (eng == 0L) return null
+        val arr = runCatching { HkCoreNative.engineTrimIdle(eng, forceAll) }.getOrNull()
+            ?: return null
+        if (arr.size < 6) return null
+        return TrimResultData(
+            releasedCacheRefs = arr[0],
+            unmappedDicts = arr[1],
+            unloadedModels = arr[2],
+            stillReferenced = arr[3],
+            remainingIdle = arr[4],
+            nextTrimDelayMs = arr[5],
+        )
+    }
+
+    fun resourceStats(): ResourceStatsData? {
+        val eng = enginePtr
+        if (eng == 0L) return null
+        val arr = runCatching { HkCoreNative.engineResourceStats(eng) }.getOrNull()
+            ?: return null
+        if (arr.size < 10) return null
+        return ResourceStatsData(
+            catalogSchemas = arr[0],
+            activeSchemas = arr[1],
+            idleCachedSchemas = arr[2],
+            liveRuntimes = arr[3],
+            liveDictReaders = arr[4],
+            uniqueDictMaps = arr[5],
+            uniqueKenlmModels = arr[6],
+            dictMappedBytes = arr[7],
+            kenlmMappedBytes = arr[8],
+            nextTrimDelayMs = arr[9],
+        )
     }
 
     fun flush(): Boolean {
@@ -249,6 +451,7 @@ internal object HkCoreEngineAdapter {
         destroySession()
         val eng = enginePtr
         enginePtr = 0L
+        engineGeneration.incrementAndGet()
         if (eng != 0L) {
             runCatching {
                 HkCoreNative.engineFlush(eng)
@@ -259,6 +462,9 @@ internal object HkCoreEngineAdapter {
         atomsToHandle.clear()
         handleToAtoms.clear()
         currentSchemaId = ""
+        tableMaxLen = -1
+        tableAutoSelect = -1
+        tableCompletion = -1
     }
 
     private fun clearTokenState() {
@@ -283,8 +489,7 @@ internal object HkCoreEngineAdapter {
         selectedSchemaIds.addAll(AppSchemaConfig.loadSelectedSchemaIds())
     }
 
-    fun listSchemas(): List<Map<String?, String?>> {
-        val eng = enginePtr
+    fun listSchemasForEngine(eng: Long): List<Map<String?, String?>> {
         if (eng == 0L) return emptyList()
         val raw = runCatching { HkCoreNative.engineListSchemas(eng) }.getOrNull() ?: return emptyList()
         val out = ArrayList<Map<String?, String?>>(raw.size)
@@ -298,6 +503,8 @@ internal object HkCoreEngineAdapter {
         }
         return out
     }
+
+    fun listSchemas(): List<Map<String?, String?>> = listSchemasForEngine(enginePtr)
 
     fun selectedSchemas(): List<Map<String?, String?>> {
         ensureSelectedSchemasLoaded()
@@ -336,6 +543,27 @@ internal object HkCoreEngineAdapter {
         if (ok) {
             clearTokenState()
             currentSchemaId = schemaId
+            tableMaxLen = -1
+            tableAutoSelect = -1
+            tableCompletion = -1
+            applyTonePrefsForSchema(sess, schemaId)
+            val snap = refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
+            val name = snap?.schemaName?.takeIf { it.isNotEmpty() } ?: schemaId
+            Hkrime.handleNotification("schema", "$schemaId/$name")
+        }
+        return ok
+    }
+
+    fun selectPreparedSchema(prepPtr: Long, schemaId: String): Boolean {
+        val sess = sessionPtr
+        if (sess == 0L || prepPtr == 0L || schemaId.isEmpty()) return false
+        val ok = runCatching { HkCoreNative.sessionSelectPrepared(sess, prepPtr) }.getOrDefault(false)
+        if (ok) {
+            clearTokenState()
+            currentSchemaId = schemaId
+            tableMaxLen = -1
+            tableAutoSelect = -1
+            tableCompletion = -1
             applyTonePrefsForSchema(sess, schemaId)
             val snap = refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
             val name = snap?.schemaName?.takeIf { it.isNotEmpty() } ?: schemaId
@@ -479,6 +707,7 @@ internal object HkCoreEngineAdapter {
         val consumed = runCatching { HkCoreNative.sessionKeyEvent(sess, keycode, mask) }
             .getOrDefault(false)
         if (consumed) {
+            learningVersion.incrementAndGet()
             pageNo = 0
             if (hadTokenHandles) {
                 when (keycode) {
@@ -676,6 +905,7 @@ internal object HkCoreEngineAdapter {
         val ok = runCatching { HkCoreNative.sessionSelectCandidate(sess, globalIndex) }
             .getOrDefault(false)
         if (ok) {
+            learningVersion.incrementAndGet()
             pageNo = 0
             if (tokenHandles.isNotEmpty() && consumed > 0) {
                 if (consumed >= tokenHandles.length) {
@@ -729,6 +959,7 @@ internal object HkCoreEngineAdapter {
         } else {
             HkCoreNative.sessionKeyEvent(sess, HkCoreNative.KEY_RETURN, 0)
         }
+        if (ok) learningVersion.incrementAndGet()
         clearTokenState()
         refreshSnapshot(1)
         return ok
@@ -957,18 +1188,21 @@ internal object HkCoreEngineAdapter {
     fun recordCommit(rawText: String, reading: String) {
         val sess = sessionPtr
         if (sess == 0L || rawText.isEmpty()) return
+        learningVersion.incrementAndGet()
         runCatching { HkCoreNative.sessionRecordCommit(sess, rawText, reading) }
     }
 
     fun learnPhrase(rawText: String, reading: String) {
         val sess = sessionPtr
         if (sess == 0L || rawText.isEmpty() || reading.isBlank()) return
+        learningVersion.incrementAndGet()
         runCatching { HkCoreNative.sessionLearnPhrase(sess, rawText, reading) }
     }
 
     fun recordCorrection(winnerText: String, loserText: String) {
         val sess = sessionPtr
         if (sess == 0L || winnerText.isEmpty() || loserText.isEmpty() || winnerText == loserText) return
+        learningVersion.incrementAndGet()
         runCatching { HkCoreNative.sessionRecordCorrection(sess, winnerText, loserText) }
     }
 
@@ -1016,7 +1250,12 @@ internal object HkCoreEngineAdapter {
         if (sess == 0L) return false
         val ok = runCatching { HkCoreNative.sessionSetTableOptions(sess, maxLength, autoSelect, completion) }
             .getOrDefault(false)
-        if (ok) refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
+        if (ok) {
+            tableMaxLen = maxLength
+            tableAutoSelect = autoSelect
+            tableCompletion = completion
+            refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
+        }
         return ok
     }
 
