@@ -192,6 +192,21 @@ grammar_models = ["zh-hans.klm", "hakka.klm"]
 | `abbrev_mode` | `"initial"` / `"none"`（默认 `"initial"`） | 简拼模式：`"initial"` 开启声母简拼，`"none"` 仅允许全拼 |
 | `abbrev_include_zero_vowels` | `bool`（引擎默认 `true`，建议显式填写） | 是否允许零声母元音单字母作为简拼（普通话通常 `true`，客语通常 `false`） |
 | `ignore_unused_alpha` | `bool`（默认 `true`） | 编码中按键若不在音系字母表内（如客语里的 `w/x/y`），是否吸收忽略而非中断上屏 |
+| `display_map` | 键值表（`"字母" = "显示串"`） | 预编辑与左栏音节展示映射（如普通话 `{ "v" = "ü" }`） |
+| `tones` | `string[]`（默认 `[]`） | 可选原生声调标识列表（如 `["1", "2", "3", "4"]`）；非空即启用 `.hkdict v4` 标调存储、声调展示与 26 键引导筛调 |
+| `tone_optional` | `bool`（默认 `true`） | 不敲声调时是否全声调召回（仍展示带调拼音）；设为 `false` 则强制输入声调 |
+| `tone_default_trigger` | `string`（默认 `";"`） | 26 键引导筛调默认触发键（三端支持按方案覆盖为 `;` / `Tab` / `\` / `/`；连按两次直接输出原符号） |
+| `tone_mark_mode` | `"diacritic"` / `"suffix"` / `"off"`（默认 `"suffix"`） | 声调展示样式：`"diacritic"` 元音变音符（`ā á ǎ à`，入声标前元音如 `āp`）、`"suffix"` 数字上标（`¹ ² ³ ⁴`）、`"off"` 关闭 |
+| `tone_vowel_priority` | `string[]`（默认 `["a","o","e","i","u","v"]`） | `diacritic` 模式下元音标调优先级 |
+| `tone_iu_ui_mark_last` | `bool`（默认 `true`） | `iu` / `ui` 复韵母是否按拼音规范标在后一个元音上 |
+| `tone_syllabic_mark` | `"first"` / `"last"`（默认 `"first"`） | 成音节辅音（如 `mh` / `nh` / `ngh`）的标调位置 |
+| `tone_diacritics` | 键值表（`"调号" = "组合符"`） | `diacritic` 模式各声调对应的 Unicode 组合变音符（如 `"1" = "\u0304"`、`"2" = "\u0301"`、`"3" = "\u030C"`、`"4" = "\u0300"`） |
+| `tone_display` | 键值表（`"调号" = "上标串"`） | `suffix` 模式各声调的显示字符（如 `"1" = "¹"`、`"2" = "²"`、`"3" = "³"`、`"4" = "⁴"`） |
+
+> **声调方案与三端交互约定**：
+> - **一库两用**：`.tsv` 词典只需在读音末尾附带调号（如 `你\tni3\t50000`），词组词典可保持无调；引擎解码时精确带调词永远优先于无调回退词，不污染原有统计与用户学习权重。
+> - **26 键引导筛调与多键展示**：26 键 / 物理键盘支持「音节 + 引导键 + 调号」（如 `nihau;3`）精准筛调；12 键 / 9 键等触屏多键布局不占用引导键，直接展示带调预编辑与候选注音。
+> - **分方案设置与总开关优先级**：Android、Linux、Windows 均按方案独立保存声调显示样式与引导键，且受「候选拼音提示（Comment）总开关」约束——关闭候选提示时候选栏绝对不显示拼音，预编辑栏仍按配置显示声调。
 
 ### 3. `[double_pinyin]` 双拼规则
 
@@ -279,7 +294,52 @@ grammar_models = ["zh-hans.klm", "hakka.klm"]
 neural_lang_id = 1
 ```
 
-### 模板 2：双拼方案（以小鹤双拼为例）
+### 模板 2：带声调音码方案（如带调客语 / 声调拼音）
+
+```toml
+[schema]
+id = "hakka_tone"
+name = "高峰客语·带调"
+version = "1.0.0"
+author = ["你的名字"]
+description = "支持元音变音符与 26 键引导筛调的客语方案"
+script = "hans"
+paradigm = "phonology"
+layouts = ["12key", "qwerty", "physic"]
+
+[phonology]
+multigraph_initials = ["th", "nz", "ng"]
+initial_only_tokens = ["th", "nz", "ng"]
+single_initials = ["b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p", "q", "s", "t", "v", "z"]
+zero_vowels = ["a", "e", "i", "o", "u"]
+vowels = ["a", "e", "i", "o", "u"]
+syllabic_consonants = ["m", "ng", "mh", "nh", "ngh"]
+codas = ["m", "n", "ng", "p", "t", "k"]
+suffix_only = ["r"]
+delimiter = "'"
+abbrev_mode = "initial"
+abbrev_include_zero_vowels = false
+ignore_unused_alpha = true
+tones = ["1", "2", "3", "4"]
+tone_optional = true
+tone_default_trigger = ";"
+tone_mark_mode = "diacritic"
+tone_vowel_priority = ["a", "o", "e", "i", "u"]
+tone_iu_ui_mark_last = true
+tone_syllabic_mark = "first"
+tone_diacritics = { "1" = "\u0304", "2" = "\u0301", "3" = "\u030C", "4" = "\u0300" }
+tone_display = { "1" = "¹", "2" = "²", "3" = "³", "4" = "⁴" }
+
+[lexicon]
+sources = [
+  { file = "hakka_tone_chars.tsv", tier = "core" },
+  { file = "hakka_words.tsv", tier = "dialect" },
+]
+user_dict = true
+sentence = true
+```
+
+### 模板 3：双拼方案（以小鹤双拼为例）
 
 通过 `base_phonology` 直接复用已有音码词库与模型：
 
