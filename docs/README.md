@@ -40,3 +40,7 @@
 
 常见任务：App 改动读 01/03；推荐与面板架构先读 21，细节读 12/14/17/18/19；Native 改动读 02/11 及 `../../hkrime-core/README.md`；
 主题与网页工坊读 08 与 [wiki/theme-guide.md](wiki/theme-guide.md)；卡顿先跑 13，候选问题按 06 的顺序定位。
+
+## 待实施的设计提案
+
+- [REC-0003 · Android 独立词典编译与方案按需激活](REC-0003-android-deployment.md)
