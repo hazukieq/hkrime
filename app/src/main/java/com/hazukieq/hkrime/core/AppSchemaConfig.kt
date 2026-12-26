@@ -72,6 +72,15 @@ internal object AppSchemaConfig {
     private fun toJsonArray(items: List<String>): String =
         items.joinToString(prefix = "[", postfix = "]") { "\"$it\"" }
 
+    /** Returns true when `<schemaId>.toml` defines `[phonology].tones`. */
+    fun schemaHasTones(schemaId: String, userDir: String = "", sharedDir: String = ""): Boolean {
+        if (schemaId.isEmpty() || schemaId == ".default") return false
+        val dirs = resolveDataDirs(userDir, sharedDir)
+        val toml = readFile(dirs, "schemas/$schemaId.toml") ?: return false
+        val ph = extractSection(toml, "phonology")
+        return ph.isNotBlank() && extractStringList(ph, "tones").isNotEmpty()
+    }
+
     /** Exports `[phonology]` from `<schemaId>.toml` as flat JSON for [com.hazukieq.hkrime.core.multikey.PhonologySpec]. */
     fun phonologySpecJson(schemaId: String, userDir: String = "", sharedDir: String = ""): String {
         if (schemaId.isEmpty() || schemaId == ".default") return ""

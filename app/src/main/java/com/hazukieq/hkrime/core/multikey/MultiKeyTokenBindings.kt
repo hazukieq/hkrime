@@ -52,6 +52,13 @@ object MultiKeyTokenBindings {
 
     fun isActive(): Boolean = activeBindings.isNotEmpty()
 
+    /** 方案切換導致 `initialOnlyTokens` 變化時清空編碼快取，避免沿用舊方案的切分結果。 */
+    fun clearEncodeCache() {
+        if (rawCodeCache.isNotEmpty()) {
+            rawCodeCache = ConcurrentHashMap()
+        }
+    }
+
     fun snapshot(): Map<Char, List<String>> = activeBindings
 
     fun isBoundHandle(c: Char): Boolean = c in activeBindings

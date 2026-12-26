@@ -200,32 +200,35 @@ internal object HkCoreEngineAdapter {
         sessionPtr = ptr
         pageNo = 0
         if (!initialId.isNullOrEmpty()) currentSchemaId = initialId
-        val cfg = runCatching { com.hazukieq.hkrime.data.PeripheralConfigStore.load() }.getOrNull()
-        val ov = cfg?.schemaOverrides?.get(currentSchemaId)
-        val effToneMode = ov?.toneDisplayMode ?: cfg?.toneDisplayMode.orEmpty()
-        val effToneTrig = ov?.toneTrigger ?: cfg?.toneTrigger.orEmpty()
-        val showToneFlag = if (effToneMode != "off" && cfg?.showTone != false) HkCoreNative.FLAG_SHOW_TONE else 0
         HkCoreNative.sessionSetFlags(
             ptr,
-            HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS or HkCoreNative.FLAG_SHOW_TONE,
-            HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS or showToneFlag,
+            HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS,
+            HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS,
         )
-        if (effToneMode.isNotEmpty()) {
-            runCatching { HkCoreNative.sessionSetToneDisplayMode(ptr, effToneMode) }
-        }
-        val trigCh = when {
-            effToneTrig.equals("tab", ignoreCase = true) -> '\t'.code
-            effToneTrig.length == 1 -> effToneTrig[0].code
-            else -> 0
-        }
-        if (trigCh != 0) {
-            runCatching { HkCoreNative.sessionSetToneTrigger(ptr, trigCh) }
-        }
+        applyTonePrefsForSchema(ptr, currentSchemaId)
         if (activeFuzzyRules.isNotEmpty()) {
             runCatching { HkCoreNative.sessionSetFuzzyRules(ptr, activeFuzzyRules) }
         }
         refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
         return true
+    }
+
+    private fun applyTonePrefsForSchema(sess: Long, schemaId: String) {
+        val cfg = runCatching { com.hazukieq.hkrime.data.PeripheralConfigStore.load() }.getOrNull()
+        val ov = cfg?.schemaOverrides?.get(schemaId)
+        val effToneMode = ov?.toneDisplayMode ?: cfg?.toneDisplayMode.orEmpty()
+        val effToneTrig = ov?.toneTrigger ?: cfg?.toneTrigger.orEmpty()
+        val showToneFlag = if (effToneMode != "off" && cfg?.showTone != false) HkCoreNative.FLAG_SHOW_TONE else 0
+        runCatching {
+            HkCoreNative.sessionSetFlags(sess, HkCoreNative.FLAG_SHOW_TONE, showToneFlag)
+            HkCoreNative.sessionSetToneDisplayMode(sess, effToneMode)
+            val trigCh = when {
+                effToneTrig.equals("tab", ignoreCase = true) -> '\t'.code
+                effToneTrig.length == 1 -> effToneTrig[0].code
+                else -> 0
+            }
+            HkCoreNative.sessionSetToneTrigger(sess, trigCh)
+        }
     }
 
     fun hasSession(): Boolean = sessionPtr != 0L
@@ -333,6 +336,7 @@ internal object HkCoreEngineAdapter {
         if (ok) {
             clearTokenState()
             currentSchemaId = schemaId
+            applyTonePrefsForSchema(sess, schemaId)
             val snap = refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
             val name = snap?.schemaName?.takeIf { it.isNotEmpty() } ?: schemaId
             Hkrime.handleNotification("schema", "$schemaId/$name")

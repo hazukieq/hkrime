@@ -546,101 +546,279 @@ sealed interface MultiKeyProfile {
     }
 
     /**
-     * 數據驅動通用 N 鍵配置（供主題 YAML 聲明 `atoms` 的 14 鍵 / 16 鍵 / 18 鍵等任意非標布局動態生成）：
-     * - 內置預設（[Hakka12Key] / [Mandarin9Key]）優先；非內置布局只要按鍵帶 `atoms` 即自動命中此類；
-     * - 鍵位映射完全從 librime 0011 原生 `tokenBindings`（及鍵盤 `atomSets`）讀取，不寫死具體鍵數；
-     * - 音節集兼容普通話、客語及任意雙拼/方言讀音，直接複用通用多鍵確認與左列推進管線。
+     * 100% 純 Schema 驅動的統一多鍵配置（9 鍵 / 12 鍵 / 14～18 鍵任意音碼方案運行時唯一入口）：
+     * - 鍵位映射完全來自運行時 [MultiKeyTokenBindings]（由鍵盤 `atoms` 經引擎註冊）；
+     * - 語音學規則（`multigraphs`、`initialOnlyTokens`、`singles`、`zeroVowels`、`syllabicConsonants`、
+     *   `suffixOnly`、`abbrevIncludeZeroVowels`）完全來自 [PhonologySpec]（由引擎 `getPhonologySpecJson()` 導出）；
+     * - 零方言靜態詞表、零普通話 414 音節表、零硬編碼鍵數或字母集合。
      */
-    class Dynamic(
+    class SchemaDriven(
         override val id: String,
-        val atomSets: List<List<String>>,
-        private val multigraphInitials: List<String> = emptyList(),
+        private val specProvider: () -> PhonologySpec = { PhonologySpec.active },
     ) : MultiKeyProfile {
         override val codeKeys: String = "'"
         override val allowLongCodeSynthesis: Boolean = false
-
-        private val allAtoms: Set<String> = atomSets.flatten().map { it.lowercase() }.toSet()
-        private val sortedMultigraphs: List<String> =
-            multigraphInitials.filter { it.length > 1 }.sortedByDescending { it.length }
 
         override fun isCodeChar(c: Char): Boolean = c == '\'' || MultiKeyTokenBindings.isBoundHandle(c)
 
         override fun isCodeString(input: String): Boolean =
             input.isNotEmpty() && input.all { isCodeChar(it) || it.isWhitespace() }
 
-        override fun keyLetters(c: Char): String {
-            val bound = MultiKeyTokenBindings.snapshot()[c]
-            return bound?.joinToString("").orEmpty()
-        }
+        override fun keyLetters(c: Char): String =
+            MultiKeyTokenBindings.snapshot()[c]?.joinToString("").orEmpty()
 
         override fun codeOf(syllable: String): String {
             if (syllable.isEmpty()) return ""
-            return MultiKeyTokenBindings.encodeRaw(syllable.lowercase())
+            val spec = specProvider()
+            return MultiKeyTokenBindings.encodeRaw(syllable.lowercase()) { tok ->
+                spec.isInitialOnlyToken(tok)
+            }
         }
+
+        private fun isBoundMultiCharToken(tok: String): Boolean =
+            MultiKeyTokenBindings.snapshot().values.any { list ->
+                list.any { it.equals(tok, ignoreCase = true) }
+            }
 
         override fun initialUnit(syllable: String): String {
             val lower = syllable.lowercase()
-            for (mg in sortedMultigraphs) {
-                if (lower.startsWith(mg)) return mg
+            if (lower.isEmpty()) return ""
+            val spec = specProvider()
+            if (spec.multigraphs.isNotEmpty()) {
+                val atomicMultigraphs = spec.multigraphs
+                    .filter { it.length > 1 && (it in spec.initialOnlyTokens || isBoundMultiCharToken(it)) }
+                    .sortedByDescending { it.length }
+                for (mg in atomicMultigraphs) {
+                    if (lower.startsWith(mg)) return mg
+                }
             }
-            return lower.firstOrNull()?.toString().orEmpty()
+            return lower.first().toString()
         }
 
         override fun keyInitialUnits(codeChar: Char, isLast: Boolean): List<String> {
-            val tokens = MultiKeyTokenBindings.snapshot()[codeChar]
-            if (!tokens.isNullOrEmpty()) return tokens.map { it.lowercase() }.distinct().sorted()
-            return emptyList()
+            val tokens = MultiKeyTokenBindings.snapshot()[codeChar] ?: return emptyList()
+            val spec = specProvider()
+            if (!spec.present || (spec.singles.isEmpty() && spec.multigraphs.isEmpty())) {
+                return tokens.map { it.lowercase() }.distinct().sorted()
+            }
+            return tokens.asSequence()
+                .map { it.lowercase() }
+                .filter { tok ->
+                    tok in spec.multigraphs ||
+                        tok in spec.singles ||
+                        tok in spec.syllabicConsonants ||
+                        (spec.abbrevIncludeZeroVowels && tok in spec.zeroVowels) ||
+                        (isLast && tok in spec.suffixOnly)
+                }
+                .distinct()
+                .sorted()
+                .toList()
         }
 
         override fun isKnownSyllable(syllable: String): Boolean {
             val lower = syllable.lowercase()
-            return lower.isNotEmpty() &&
-                (Mandarin9Key.isKnownSyllable(lower) || lower in allAtoms)
+            return lower.isNotEmpty() && lower.all { it in 'a'..'z' }
         }
 
-        override fun exactSyllables(code: String): List<String> =
-            Mandarin9Key.exactSyllables(code)
+        override fun exactSyllables(code: String): List<String> = emptyList()
 
-        override fun syllablesCompletingPrefix(pending: String): List<String> =
-            Mandarin9Key.syllablesCompletingPrefix(pending)
+        override fun syllablesCompletingPrefix(pending: String): List<String> = emptyList()
 
-        override fun syllablesByInitials(initials: List<String>): List<String> =
-            Mandarin9Key.syllablesByInitials(initials)
+        override fun syllablesByInitials(initials: List<String>): List<String> = emptyList()
 
-        override fun isSuffixOnlySyllable(syllable: String): Boolean = false
+        override fun isSuffixOnlySyllable(syllable: String): Boolean =
+            specProvider().isSuffixOnly(syllable.lowercase())
 
         override fun isSpellingAlias(a: String, b: String): Boolean =
             a.equals(b, ignoreCase = true)
 
-        override fun allowsAbbrevInitial(letter: Char): Boolean = letter.lowercaseChar() in 'a'..'z'
+        override fun allowsAbbrevInitial(letter: Char): Boolean {
+            val lc = letter.lowercaseChar()
+            if (lc !in 'a'..'z') return false
+            val spec = specProvider()
+            if (!spec.present || (spec.singles.isEmpty() && spec.zeroVowels.isEmpty())) return true
+            val s = lc.toString()
+            return s in spec.singles ||
+                s in spec.syllabicConsonants ||
+                (spec.abbrevIncludeZeroVowels && s in spec.zeroVowels)
+        }
 
-        override fun hasFullSyllable(code: String): Boolean =
-            Mandarin9Key.hasFullSyllable(code)
+        override fun hasFullSyllable(code: String): Boolean = false
 
-        override fun decodeSpans(code: String): List<Pair<String, String>>? =
-            Mandarin9Key.decodeSpans(code)
+        override fun decodeSpans(code: String): List<Pair<String, String>>? = null
 
-        override fun resolveExactCodeLength(reading: String, effectiveCode: String): Int? =
-            Mandarin9Key.resolveExactCodeLength(reading, effectiveCode)
+        override fun resolveExactCodeLength(reading: String, effectiveCode: String): Int? {
+            val target = reading.lowercase()
+            if (target.isEmpty() || effectiveCode.isEmpty()) return null
+            val bindings = MultiKeyTokenBindings.snapshot()
+            if (bindings.isEmpty()) return null
+            val spec = specProvider()
+            val clean = effectiveCode.filter { isCodeChar(it) && it != '\'' }
+            if (clean.isEmpty()) return null
+
+            fun matchForward(codeIdx: Int, strPos: Int): Int? {
+                if (strPos == target.length) return codeIdx
+                if (codeIdx >= clean.length) return null
+                val toks = bindings[clean[codeIdx]] ?: return null
+                val ordered = if (toks.size > 1) toks.sortedByDescending { it.length } else toks
+                for (tok in ordered) {
+                    if (tok.isEmpty()) continue
+                    if (strPos > 0 && spec.isInitialOnlyToken(tok)) continue
+                    if (target.startsWith(tok, strPos)) {
+                        matchForward(codeIdx + 1, strPos + tok.length)?.let { return it }
+                    }
+                }
+                return null
+            }
+
+            val matchedCleanLen = matchForward(0, 0) ?: return null
+            if (matchedCleanLen <= 0) return null
+            var matched = 0
+            for (i in effectiveCode.indices) {
+                val ch = effectiveCode[i]
+                if (isCodeChar(ch) && ch != '\'') {
+                    matched++
+                    if (matched == matchedCleanLen) return i + 1
+                }
+            }
+            return null
+        }
 
         override fun rewritePreedit(
             raw: String,
             firstText: String?,
             firstComment: String?,
             rawInput: String,
-        ): String? = Mandarin9Key.rewritePreedit(raw, firstText, firstComment, rawInput)
-
-        override fun fallbackLetter(codeChar: Char): String {
-            val bound = MultiKeyTokenBindings.snapshot()[codeChar]
-            return bound?.firstOrNull() ?: codeChar.toString()
+        ): String? {
+            val cleanRaw = raw.replace("\u2038", "")
+            val separated = separateTrailingHandles(cleanRaw)
+            val comment = firstComment?.trim().orEmpty()
+            val base = if (comment.isEmpty()) {
+                separated
+            } else {
+                PreeditPresentation.materializeSegmentedPreedit(separated, comment)
+            }
+            val decoded = decodeRemainingHandles(base)
+            return com.hazukieq.hkrime.core.panel.PanelSnapshotCommon.restoreDelimiters(decoded, rawInput)
         }
+
+        private fun separateTrailingHandles(text: String): String {
+            var needsSplit = false
+            for (i in 1 until text.length) {
+                val prev = text[i - 1]
+                if (MultiKeyTokenBindings.isBoundHandle(text[i]) &&
+                    !MultiKeyTokenBindings.isBoundHandle(prev) &&
+                    prev != ' ' && prev != '\''
+                ) {
+                    needsSplit = true
+                    break
+                }
+            }
+            if (!needsSplit) return text
+            val out = StringBuilder(text.length + 4)
+            for (i in text.indices) {
+                val ch = text[i]
+                if (i > 0 && MultiKeyTokenBindings.isBoundHandle(ch)) {
+                    val prev = text[i - 1]
+                    if (!MultiKeyTokenBindings.isBoundHandle(prev) && prev != ' ' && prev != '\'') {
+                        out.append(' ')
+                    }
+                }
+                out.append(ch)
+            }
+            return out.toString()
+        }
+
+        private fun decodeRemainingHandles(text: String): String {
+            if (text.none { MultiKeyTokenBindings.isBoundHandle(it) }) return text
+            val out = StringBuilder(text.length + 8)
+            var i = 0
+            while (i < text.length) {
+                val ch = text[i]
+                if (!MultiKeyTokenBindings.isBoundHandle(ch)) {
+                    out.append(ch)
+                    i++
+                    continue
+                }
+                if (i > 0 && text[i - 1] != ' ' && text[i - 1] != '\'' && out.isNotEmpty() && out.last() != ' ') {
+                    out.append(' ')
+                }
+                val isLast = i == text.lastIndex
+                val piece = keyInitialUnits(ch, isLast = isLast).firstOrNull() ?: fallbackLetter(ch)
+                out.append(piece)
+                i++
+                if (i < text.length && MultiKeyTokenBindings.isBoundHandle(text[i])) {
+                    out.append(' ')
+                }
+            }
+            return out.toString()
+        }
+
+        override fun fallbackLetter(codeChar: Char): String =
+            MultiKeyTokenBindings.fallbackLetter(codeChar)
+    }
+
+    /**
+     * 數據驅動通用 N 鍵配置（供離線單測與帶 `atoms` 的自定義布局兼容保留；
+     * 內部完全委託 [SchemaDriven]，不再依賴普通話 414 音節表）。
+     */
+    class Dynamic(
+        override val id: String,
+        val atomSets: List<List<String>>,
+        private val multigraphInitials: List<String> = emptyList(),
+    ) : MultiKeyProfile {
+        private val delegate = SchemaDriven(id) {
+            val activeSpec = PhonologySpec.active
+            if (activeSpec.present) {
+                activeSpec
+            } else {
+                val mgs = multigraphInitials.filter { it.length > 1 }.toSet()
+                PhonologySpec(
+                    present = mgs.isNotEmpty(),
+                    multigraphs = mgs,
+                    initialOnlyTokens = mgs,
+                )
+            }
+        }
+
+        override val codeKeys: String = delegate.codeKeys
+        override val allowLongCodeSynthesis: Boolean = delegate.allowLongCodeSynthesis
+
+        override fun isCodeChar(c: Char): Boolean = delegate.isCodeChar(c)
+        override fun isCodeString(input: String): Boolean = delegate.isCodeString(input)
+        override fun keyLetters(c: Char): String = delegate.keyLetters(c)
+        override fun codeOf(syllable: String): String = delegate.codeOf(syllable)
+        override fun initialUnit(syllable: String): String = delegate.initialUnit(syllable)
+        override fun keyInitialUnits(codeChar: Char, isLast: Boolean): List<String> =
+            delegate.keyInitialUnits(codeChar, isLast)
+        override fun isKnownSyllable(syllable: String): Boolean = delegate.isKnownSyllable(syllable)
+        override fun exactSyllables(code: String): List<String> = delegate.exactSyllables(code)
+        override fun syllablesCompletingPrefix(pending: String): List<String> =
+            delegate.syllablesCompletingPrefix(pending)
+        override fun syllablesByInitials(initials: List<String>): List<String> =
+            delegate.syllablesByInitials(initials)
+        override fun isSuffixOnlySyllable(syllable: String): Boolean = delegate.isSuffixOnlySyllable(syllable)
+        override fun isSpellingAlias(a: String, b: String): Boolean = delegate.isSpellingAlias(a, b)
+        override fun allowsAbbrevInitial(letter: Char): Boolean = delegate.allowsAbbrevInitial(letter)
+        override fun hasFullSyllable(code: String): Boolean = delegate.hasFullSyllable(code)
+        override fun decodeSpans(code: String): List<Pair<String, String>>? = delegate.decodeSpans(code)
+        override fun resolveExactCodeLength(reading: String, effectiveCode: String): Int? =
+            delegate.resolveExactCodeLength(reading, effectiveCode)
+        override fun rewritePreedit(
+            raw: String,
+            firstText: String?,
+            firstComment: String?,
+            rawInput: String,
+        ): String? = delegate.rewritePreedit(raw, firstText, firstComment, rawInput)
+        override fun fallbackLetter(codeChar: Char): String = delegate.fallbackLetter(codeChar)
     }
 
     companion object {
-        /** 當前活躍的多鍵方案配置（由 TextInputManager 按鍵盤類型與 YAML atoms 自動切換）。 */
+        /** 當前活躍的多鍵方案配置（由 TextInputManager 按鍵盤類型與 schema 自動切換）。 */
         @Volatile
         var active: MultiKeyProfile = Hakka12Key
 
+        private val schemaDrivenCache = java.util.concurrent.ConcurrentHashMap<String, SchemaDriven>()
         private val dynamicCache = java.util.concurrent.ConcurrentHashMap<String, Dynamic>()
 
         @Volatile
@@ -650,6 +828,12 @@ sealed interface MultiKeyProfile {
             syllableSortModeOverrideForTest ?: runCatching {
                 com.hazukieq.hkrime.data.AppPrefs.defaultInstance().keyboard.leftRailSyllableSort
             }.getOrDefault("weight")
+
+        /** 獲取並緩存純 Schema 驅動的統一多鍵配置（9 鍵 / 12 鍵 / 任意 N 鍵共用）。 */
+        fun forSchemaDriven(layoutId: String): SchemaDriven {
+            val key = layoutId.ifBlank { "multikey" }
+            return schemaDrivenCache.getOrPut(key) { SchemaDriven(id = "schema:$key") }
+        }
 
         /** 根據主題 YAML 鍵盤按鍵的 `atoms` 列表構建並緩存動態 N 鍵配置（如 14 鍵 / 16 鍵 / 18 鍵）。 */
         fun forDynamicKeyboard(

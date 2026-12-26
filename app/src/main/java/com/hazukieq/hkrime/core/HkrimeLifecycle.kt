@@ -77,7 +77,7 @@ internal object HkrimeLifecycle {
             }
         }
         if (!Hkrime.isHardwareModeActive()) {
-            TwelveKeyPreedit.updatePhonology(PhonologySpec.fromJson(Hkrime.get_phonology_spec()))
+            PhonologySpec.updateActive(PhonologySpec.fromJson(Hkrime.get_phonology_spec()))
         }
         if (Hkrime.isOnMessage()) {
             // 正在 librime Service::Notify 回調內（持有非遞歸 Service::mutex_）：

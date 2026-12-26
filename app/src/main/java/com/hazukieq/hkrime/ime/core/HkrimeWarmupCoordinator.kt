@@ -68,7 +68,7 @@ internal class HkrimeWarmupCoordinator(
     ) {
         if (!Hkrime.isInitialized()) return
         if (!Hkrime.isEmpty()) {
-            TwelveKeyPreedit.updatePhonology(PhonologySpec.fromJson(Hkrime.getPhonologySpecJson()))
+            PhonologySpec.updateActive(PhonologySpec.fromJson(Hkrime.getPhonologySpecJson()))
         }
         if (trime.isHardwareKeyboardModeActive) {
             onHardwareReady()

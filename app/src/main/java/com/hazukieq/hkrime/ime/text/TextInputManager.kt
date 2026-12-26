@@ -84,17 +84,18 @@ class TextInputManager private constructor() :
 
     /** 12 鍵/9 鍵統一多鍵快照控制器：一次按鍵 = 一個不可變快照，候選條與面板都只讀它。 */
     private var multiKeyController: MultiKeyController? = null
+    /** 本輪分段拼詞開始前的整串首候選，供多段拼完上屏時閉環回報整串糾錯。 */
+    private var initialFullSpanTop1: String? = null
 
-    private val syncHakkaTokenBindings: (Map<Char, List<String>>) -> Unit = { bindings ->
-        if (MultiKeyProfile.active == MultiKeyProfile.Hakka12Key) {
-            TwelveKeyPreedit.updateTokenBindings(bindings)
+    private val syncTokenBindings: (Map<Char, List<String>>) -> Unit = { _ -> }
+
+    private fun activePipelineLogTag(): String {
+        val active = MultiKeyProfile.active
+        return when {
+            active == MultiKeyProfile.Hakka12Key || active.id == "schema:12key" -> "hakka12"
+            active == MultiKeyProfile.Mandarin9Key || active.id == "schema:9key" -> "p9key"
+            else -> "multikey"
         }
-    }
-
-    private fun activePipelineLogTag(): String = when (MultiKeyProfile.active) {
-        MultiKeyProfile.Hakka12Key -> "hakka12"
-        MultiKeyProfile.Mandarin9Key -> "p9key"
-        else -> "multikey"
     }
     private var stubCandidatePanel: android.view.ViewStub? = null
     private var stubSymbolPanel: android.view.ViewStub? = null
@@ -223,7 +224,7 @@ class TextInputManager private constructor() :
         multiKeyController = MultiKeyController(
             scope = this,
             onSnapshot = { snapshot -> onMultiKeySnapshot(snapshot) },
-            onTokenBindingsSynced = syncHakkaTokenBindings,
+            onTokenBindingsSynced = syncTokenBindings,
         )
     }
 
@@ -466,76 +467,60 @@ class TextInputManager private constructor() :
     // ---------- 候選展開面板 ----------
 
     /**
-     * 解析當前鍵盤/方案對應的多鍵配置（優先級：內置預設 12 鍵 / 9 鍵 → 主題 YAML `atoms` 動態擴展 N 鍵 → null 走直出）。
-     * 不再以方案默認 `keyboard/type` 鎖死，同一方案在 12 鍵 / 9 鍵 / 26 鍵 / 14 鍵間自由切換即時生效。
+     * 解析當前鍵盤對應的純 Schema 驅動多鍵配置與管線類型：
+     * 所有非 26 鍵布局（12 鍵 / 9 鍵 / 14～18 鍵自定義 `atoms` 布局）統一使用 [MultiKeyProfile.SchemaDriven]，
+     * 運行時鍵位映射與語音學規則 100% 由 `MultiKeyTokenBindings` + `PhonologySpec` 驅動，零方言/布局硬編碼。
      */
-    private fun activeMultiKeyProfile(): com.hazukieq.hkrime.core.multikey.MultiKeyProfile? = runCatching {
+    private fun resolveActiveMultiKey(): Pair<com.hazukieq.hkrime.core.multikey.MultiKeyProfile, com.hazukieq.hkrime.core.panel.InputPipeline>? = runCatching {
         // 外設物理鍵盤模式未構建觸屏 keyboardSwitcher，直接返回 null（走直出），絕不誤觸發觸屏鏈路初始化。
         val switcher = trime.keyboardSwitcher ?: return@runCatching null
         val keyboard = switcher.getCurrentKeyboardName()
         val cfg = Config.get(trime)
-        // 1. 內置預設優先（開箱即用，按實際當前鍵盤類型判定）
-        when {
+        val pipeline = when {
             cfg.isKeyboardLayoutOfType(keyboard, com.hazukieq.hkrime.data.KeyboardLayoutResolver.TYPE_12KEY) ->
-                return@runCatching com.hazukieq.hkrime.core.multikey.MultiKeyProfile.Hakka12Key
+                com.hazukieq.hkrime.core.panel.InputPipeline.HAKKA_12KEY
             cfg.isKeyboardLayoutOfType(keyboard, com.hazukieq.hkrime.data.KeyboardLayoutResolver.TYPE_9KEY) ->
-                return@runCatching com.hazukieq.hkrime.core.multikey.MultiKeyProfile.Mandarin9Key
+                com.hazukieq.hkrime.core.panel.InputPipeline.MULTI_KEY_9
+            else -> {
+                val hasAtoms = switcher.currentKeyboard.keys
+                    ?.any { key -> key.click?.hasAtoms() == true } == true
+                if (!hasAtoms) return@runCatching null
+                com.hazukieq.hkrime.core.panel.InputPipeline.MULTI_KEY_DYNAMIC
+            }
         }
-        // 2. 主題 YAML 動態多鍵兜底（14 鍵 / 16 鍵 / 18 鍵等任意帶 `atoms` 的自定義布局）
-        val atomSets = switcher.currentKeyboard.keys
-            ?.mapNotNull { key -> key.click?.takeIf { it.hasAtoms() }?.atoms?.toList() }
-            ?.filter { it.isNotEmpty() }
-            .orEmpty()
-        if (atomSets.isNotEmpty()) {
-            val multigraphs = runCatching {
-                com.hazukieq.hkrime.core.multikey.PhonologySpec.fromJson(Hkrime.getPhonologySpecJson()).multigraphs.toList()
-            }.getOrDefault(emptyList())
-            return@runCatching com.hazukieq.hkrime.core.multikey.MultiKeyProfile.forDynamicKeyboard(
-                keyboardId = keyboard.ifEmpty { "dynamic" },
-                atomSets = atomSets,
-                multigraphInitials = multigraphs,
+        val layoutId = when (pipeline) {
+            com.hazukieq.hkrime.core.panel.InputPipeline.HAKKA_12KEY -> "12key"
+            com.hazukieq.hkrime.core.panel.InputPipeline.MULTI_KEY_9 -> "9key"
+            else -> keyboard.ifEmpty { "dynamic" }
+        }
+        if (!com.hazukieq.hkrime.core.multikey.PhonologySpec.active.present &&
+            Hkrime.isInitialized() && !Hkrime.isEmpty()
+        ) {
+            com.hazukieq.hkrime.core.multikey.PhonologySpec.updateActive(
+                com.hazukieq.hkrime.core.multikey.PhonologySpec.fromJson(Hkrime.getPhonologySpecJson()),
             )
         }
-        null
+        com.hazukieq.hkrime.core.multikey.MultiKeyProfile.forSchemaDriven(layoutId) to pipeline
     }.getOrNull()
 
     /**
      * 統一輸入管線解析（全應用單一真相來源）：
-     * - `12key` → `HAKKA_12KEY`（內置客語 12 鍵）
-     * - `9key` → `MULTI_KEY_9`（內置 9 鍵拼音）
-     * - 任意帶 `atoms` 的主題 YAML 布局（如 14 鍵雙拼）→ `MULTI_KEY_DYNAMIC`
-     * - 26 鍵 / 碼表直出 → 按方案 YAML 聲明顯式分發 `PHONETIC_QWERTY` / `DOUBLE_PINYIN` / `TABLE` / `GENERIC_DIRECT`
+     * - 任意非 26 鍵音碼布局（12 鍵 / 9 鍵 / 動態 `atoms` 布局）→ 統一 `MultiKeyProfile.SchemaDriven`
+     * - 26 鍵 / 碼表直出 → 按方案聲明顯式分發 `PHONETIC_QWERTY` / `DOUBLE_PINYIN` / `TABLE` / `GENERIC_DIRECT`
      */
     fun activeInputPipeline(): com.hazukieq.hkrime.core.panel.InputPipeline {
         val prevProfile = com.hazukieq.hkrime.core.multikey.MultiKeyProfile.active
-        val profile = activeMultiKeyProfile()
-        val pipeline = when (profile) {
-            com.hazukieq.hkrime.core.multikey.MultiKeyProfile.Hakka12Key -> {
-                com.hazukieq.hkrime.core.multikey.MultiKeyProfile.active = profile
-                com.hazukieq.hkrime.core.panel.InputPipeline.HAKKA_12KEY
+        val resolved = resolveActiveMultiKey()
+        val pipeline = if (resolved != null) {
+            val (profile, multiPipeline) = resolved
+            com.hazukieq.hkrime.core.multikey.MultiKeyProfile.active = profile
+            if (profile != prevProfile) {
+                MultiKeyTokenBindings.update(Hkrime.getTokenBindings())
             }
-            com.hazukieq.hkrime.core.multikey.MultiKeyProfile.Mandarin9Key -> {
-                com.hazukieq.hkrime.core.multikey.MultiKeyProfile.active = profile
-                com.hazukieq.hkrime.core.panel.InputPipeline.MULTI_KEY_9
-            }
-            is com.hazukieq.hkrime.core.multikey.MultiKeyProfile.Dynamic -> {
-                com.hazukieq.hkrime.core.multikey.MultiKeyProfile.active = profile
-                com.hazukieq.hkrime.core.panel.InputPipeline.MULTI_KEY_DYNAMIC
-            }
-            null -> {
-                MultiKeyTokenBindings.update(emptyMap())
-                if (prevProfile == MultiKeyProfile.Hakka12Key) {
-                    TwelveKeyPreedit.updateTokenBindings(emptyMap())
-                }
-                com.hazukieq.hkrime.core.panel.InputPipeline.fromLoadedDirectSchema(Hkrime.getSchemaId())
-            }
-        }
-        if (profile != null && profile != prevProfile) {
-            val bindings = Hkrime.getTokenBindings()
-            MultiKeyTokenBindings.update(bindings)
-            if (profile == MultiKeyProfile.Hakka12Key) {
-                TwelveKeyPreedit.updateTokenBindings(bindings)
-            }
+            multiPipeline
+        } else {
+            MultiKeyTokenBindings.update(emptyMap())
+            com.hazukieq.hkrime.core.panel.InputPipeline.fromLoadedDirectSchema(Hkrime.getSchemaId())
         }
         Hkrime.setActiveMultiKeyKeyboard(pipeline.isMultiKey)
         return pipeline
@@ -1070,6 +1055,14 @@ class TextInputManager private constructor() :
             )
             // 預先捕獲當前候選條首項（在 invalidateForEngine 之前），供未走原生 select_candidate 時補報糾錯。
             val topBarBeforePick = multiKeyController?.snapshot?.barEntries?.firstOrNull()
+            if (composition.picks.isEmpty()) {
+                val topEnd = topBarBeforePick?.inputSpan?.end ?: topBarBeforePick?.engineSpan?.end
+                initialFullSpanTop1 = if (topBarBeforePick != null && topEnd == local.remaining.length) {
+                    topBarBeforePick.text
+                } else {
+                    null
+                }
+            }
             // 原生部分選中不應與 App 日誌並存；保留原碼，退格仍可交引擎撤回。
             if (local.consumedEnd != 0) { refreshTwelveKey(); return@withEngineLock }
             composition.input(local.remaining)
@@ -1108,7 +1101,15 @@ class TextInputManager private constructor() :
                             Hkrime.recordCorrection(item.text, topBarBeforePick.text)
                         }
                     }
+                    // 多段拼詞上屏（如逐字/逐詞拼出組合）若結果不同於本輪初始整串首候選，補報整串糾錯閉環。
+                    val initTop1 = initialFullSpanTop1
+                    if (composition.picks.size >= 2 && !initTop1.isNullOrEmpty() &&
+                        composition.selectedText != initTop1
+                    ) {
+                        Hkrime.recordCorrection(composition.selectedText, initTop1)
+                    }
                 }
+                initialFullSpanTop1 = null
                 Hkrime.clearComposition()
                 commitCompletedSelection(nativeSelectedLastPick = nativeSelected)
             }
@@ -1210,7 +1211,7 @@ class TextInputManager private constructor() :
         multiKeyController?.phonetics = composition.phonetics
         Hkrime.setProperty(com.hazukieq.hkrime.core.multikey.InitialDisambiguation.PROPERTY,
             com.hazukieq.hkrime.core.multikey.PhoneticSelection.constraint(composition.phonetics))
-        MultiKeyController.replayEngineCodeLocked(code, syncHakkaTokenBindings)
+        MultiKeyController.replayEngineCodeLocked(code, syncTokenBindings)
     }
 
     /** 原生 buffer 不等同於使用者完成選擇。拒絕意外提交並還原待選碼。 */
@@ -1992,9 +1993,6 @@ class TextInputManager private constructor() :
             val t1 = System.nanoTime()
             val bindings = Hkrime.getTokenBindings()
             MultiKeyTokenBindings.update(bindings)
-            if (MultiKeyProfile.active == MultiKeyProfile.Hakka12Key) {
-                TwelveKeyPreedit.updateTokenBindings(bindings)
-            }
             val actual = Hkrime.getInput().orEmpty()
             rawEngineCommitAllowed = false
             composition.input(actual)
