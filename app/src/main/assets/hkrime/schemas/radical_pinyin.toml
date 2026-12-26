@@ -1,0 +1,21 @@
+[schema]
+id = "radical_pinyin"
+name = "部件拆字"
+version = "2.0.0"
+description = "按汉字部件拼音拆分查字与输入方案"
+script = "hans"
+paradigm = "table"
+layouts = ["qwerty", "physic"]
+
+[table]
+alphabet = "abcdefghijklmnopqrstuvwxyz'"
+max_code_length = 0
+auto_select = false
+completion = true
+ignore_unused_alpha = true
+
+[lexicon]
+sources = [{ file = "radical_pinyin.tsv", tier = "core" }]
+user_dict = false
+sentence = false
+max_homophones = 16

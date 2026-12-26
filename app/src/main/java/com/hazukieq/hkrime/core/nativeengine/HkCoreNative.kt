@@ -42,6 +42,8 @@ object HkCoreNative {
     const val FLAG_NEURAL_LEARNING = 1 shl 8
     const val FLAG_NEURAL_MANDARIN = 1 shl 9
     const val FLAG_PERSONAL_CORPUS = 1 shl 10
+    const val FLAG_ENGLISH_MIX = 1 shl 11
+    const val FLAG_SHOW_TONE = 1 shl 12
 
     const val CAND_SENTENCE: Byte = 0
     const val CAND_PHRASE: Byte = 1
@@ -71,6 +73,7 @@ object HkCoreNative {
     @JvmStatic external fun engineDestroy(enginePtr: Long)
     @JvmStatic external fun engineDeploy(enginePtr: Long, forceRebuild: Boolean): Boolean
     @JvmStatic external fun engineFlush(enginePtr: Long): Boolean
+    @JvmStatic external fun engineSyncDir(enginePtr: Long, syncDir: String, deviceId: String): Boolean
     @JvmStatic external fun engineListSchemas(enginePtr: Long): Array<String>
 
     @JvmStatic external fun sessionCreate(enginePtr: Long, schemaId: String?): Long
@@ -121,6 +124,9 @@ object HkCoreNative {
         loserText: String,
     )
     @JvmStatic external fun sessionSetFuzzyRules(sessionPtr: Long, spec: String)
+    @JvmStatic external fun sessionSetToneTrigger(sessionPtr: Long, triggerChar: Int)
+    @JvmStatic external fun sessionSetToneDisplayMode(sessionPtr: Long, mode: String)
+    @JvmStatic external fun sessionIsAwaitingTone(sessionPtr: Long): Boolean
     @JvmStatic external fun sessionQueryTextReading(sessionPtr: Long, utf8Text: String): String
     @JvmStatic external fun sessionScoreText(sessionPtr: Long, utf8Text: String): Float
 

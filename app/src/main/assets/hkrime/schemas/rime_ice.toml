@@ -24,8 +24,8 @@ display_map = { "v" = "ü" }
 
 [lexicon]
 sources = [
-  { file = "cn_dicts/chars.tsv", tier = "core", mix = 0.52 },
-  { file = "cn_dicts/words.tsv", tier = "ext", mix = 0.48 },
+  { file = "cn_dicts/chars.tsv", tier = "core" },
+  { file = "cn_dicts/words.tsv", tier = "ext" },
 ]
 user_dict = true
 sentence = true

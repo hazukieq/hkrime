@@ -5579,7 +5579,7 @@ A	jen r	25000
 Q	ma r	25000
 K	kin	25000
 J	ngeu	25000
-哔哩哔哩	bi li bi li	25000
+哔哩哔哩	bi li bi li	150000
 哔哩哔哩	bi li	25000
 QQ	kiu kiu	25000
 i管家	qai gon ga	25000
@@ -5628,7 +5628,6 @@ claude code	ke lau keu de	25000
 code	keu de	25000
 Linux	li nak si	25000
 linux	li nak si	25000
-哔哩哔哩	bi li bi li	150000
 微信扫码	mi thin thau ma	150000
 微信扫码	mui thin thau ma	150000
 QQ登录	kiu kiu den luk	150000
@@ -5640,5 +5639,4 @@ QQ好友	kiu kiu hau jiu	150000
 酷狗音乐	ku geu jim lok	25000
 酷狗音乐	kuk geu jim lok	25000
 穿越火线	con nziap fo then	25000
-穿越火线	con jet fo then	25000
 穿越火线	con jet fo then	150000

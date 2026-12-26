@@ -7,6 +7,7 @@ import com.hazukieq.hkrime.core.panel.DirectPanelSnapshotBuilder
 import com.hazukieq.hkrime.core.panel.EngineLocalState
 import com.hazukieq.hkrime.core.panel.InputPipeline
 import com.hazukieq.hkrime.core.panel.PanelTuning
+import com.hazukieq.hkrime.data.AppPrefs
 
 /**
  * 物理鍵盤候選浮窗的數據源基類：
@@ -225,6 +226,9 @@ class UnifiedHardwareCandidateSource : HardwareCandidateSource() {
         if (event.isShiftPressed) {
             return KeyAction.PASS_THROUGH
         }
+        if (Hkrime.isAwaitingTone()) {
+            return KeyAction.PASS_THROUGH
+        }
         ensureSynced(forceLoadAll = false)
         if (cachedItems.isEmpty()) return KeyAction.PASS_THROUGH
 
@@ -275,15 +279,22 @@ class UnifiedHardwareCandidateSource : HardwareCandidateSource() {
             return
         }
         val schemaId = runCatching { Hkrime.getSchemaId() }.getOrNull().orEmpty()
+        val rawLabels = runCatching { Hkrime.getSelectLabels()?.toList() }.getOrNull()
+            ?.takeIf { it.isNotEmpty() }
+        val desiredPageSize = runCatching { AppPrefs.defaultInstance().keyboard.hwCandidateCount }
+            .getOrNull()?.takeIf { it in 3..9 }
+            ?: rawLabels?.size?.coerceIn(3, 9)
+            ?: DEFAULT_PAGE_SIZE
         val sameContext = local.contextKey == cachedContextKey && schemaId == cachedSchemaId
-        if (sameContext && (!forceLoadAll || loadedAll)) {
+        if (sameContext && desiredPageSize == pageSize && (!forceLoadAll || loadedAll)) {
             return
         }
-        val labels = runCatching { Hkrime.getSelectLabels()?.toList() }.getOrNull()
-            ?.takeIf { it.isNotEmpty() }
-            ?: DEFAULT_LABELS
-        selectLabels = labels
-        pageSize = labels.size.coerceIn(1, 9)
+        pageSize = desiredPageSize
+        selectLabels = if (rawLabels != null && rawLabels.size >= desiredPageSize) {
+            rawLabels.take(desiredPageSize)
+        } else {
+            List(desiredPageSize) { i -> (i + 1).toString() }
+        }
 
         val limit = if (forceLoadAll) PanelTuning.CONFIRM_ALL_LIMIT else PanelTuning.CONFIRM_RECOMMEND_LIMIT
         val linear = DirectPanelSnapshotBuilder.buildLinear(

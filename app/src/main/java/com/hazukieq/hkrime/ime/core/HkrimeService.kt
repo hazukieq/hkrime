@@ -595,7 +595,7 @@ class HkrimeService : LifecycleInputMethodService() {
     private fun createTouchInputView(): View {
         showingHardwareCanvas = false
         if (Hkrime.isInitialized() && !Hkrime.isEmpty()) {
-            TwelveKeyPreedit.updatePhonology(PhonologySpec.fromJson(Hkrime.getPhonologySpecJson()))
+            PhonologySpec.updateActive(PhonologySpec.fromJson(Hkrime.getPhonologySpecJson()))
         }
         ensureKeyboardSwitcher()
         val mwcontext = windowHelper.obtainWindowContext()
@@ -635,9 +635,7 @@ class HkrimeService : LifecycleInputMethodService() {
                 switcher.newOrReset()
             }
         }
-        val waitUnknownFirstSchema =
-            Hkrime.isMaintenancePending() && prefs.general.lastActiveLayoutId.isEmpty()
-        mainKeyboardView?.visibility = if (waitUnknownFirstSchema) View.INVISIBLE else View.VISIBLE
+        mainKeyboardView?.visibility = View.VISIBLE
         Timber.i("onCreateInputView() finish")
         return binding.inputRoot
     }

@@ -25,9 +25,9 @@ ignore_unused_alpha = true
 
 [lexicon]
 sources = [
-  { file = "hakka_chars.tsv", tier = "core", mix = 0.50 },
-  { file = "hakka_words.tsv", tier = "dialect", mix = 0.32 },
-  { file = "hakka_general.tsv", tier = "ext", mix = 0.18 },
+  { file = "hakka_chars.tsv", tier = "core" },
+  { file = "hakka_words.tsv", tier = "dialect" },
+  { file = "hakka_general.tsv", tier = "ext" },
 ]
 user_dict = true
 sentence = true

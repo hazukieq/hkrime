@@ -24,12 +24,14 @@ abbrev_include_zero_vowels = false
 ignore_unused_alpha = true
 
 [lexicon]
+dict_name = "hakka"
 sources = [
   { file = "hakka_chars.tsv", tier = "core" },
-  { file = "hakka_words_eq.tsv", tier = "ext" },
+  { file = "hakka_words.tsv", tier = "dialect" },
   { file = "hakka_general.tsv", tier = "ext" },
 ]
 user_dict = true
+user_dict_name = "hakka"
 sentence = true
 max_homophones = 24
 grammar_models = ["zh-hans.klm"]

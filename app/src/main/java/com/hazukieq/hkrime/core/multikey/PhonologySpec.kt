@@ -33,6 +33,18 @@ data class PhonologySpec(
     companion object {
         val EMPTY = PhonologySpec(present = false)
 
+        /** 當前運行時活躍方案的語音學規格（單一事實源，由引擎加載/切換方案時同步更新）。 */
+        @Volatile
+        var active: PhonologySpec = EMPTY
+            private set
+
+        @JvmStatic
+        fun updateActive(spec: PhonologySpec) {
+            if (active == spec) return
+            active = spec
+            MultiKeyTokenBindings.clearEncodeCache()
+        }
+
         /** 離線 JVM 單測或引擎尚未就緒時的客語默認規格。 */
         val DEFAULT_HAKKA = PhonologySpec(
             present = true,

@@ -50,7 +50,7 @@
     <string name="conf__reset_title">恢复默认配置</string>
     <string name="conf__reset_summary">用内置文件恢复默认方案与配置</string>
     <string name="settings__input_enhance_title">转换与联想</string>
-    <string name="settings__input_enhance_summary">繁简转换、表情颜文字、自定义短语与模糊音</string>
+    <string name="settings__input_enhance_summary">繁简、联想、中英混输与模糊音</string>
     <string name="settings__keyboard_preferences_title">候选与键盘</string>
     <string name="settings__keyboard_preferences_summary">候选提示、高亮样式、预编辑与按键反馈</string>
     <string name="keyboard__key_sound_title">按键音</string>
@@ -61,7 +61,7 @@
     <string name="keyboard__show_window_title">悬浮编码条</string>
     <string name="keyboard__show_window_summary">在键盘上方显示正在输入的拼音</string>
     <string name="pref_keyboard__hardware">物理键盘</string>
-    <string name="pref_keyboard__hardware_entry_summary">外接键盘悬浮候选窗与快捷键（支持 26 键及 physic 方案）</string>
+    <string name="pref_keyboard__hardware_entry_summary">外接键盘悬浮候选窗与快捷键</string>
     <string name="keyboard__hw_manual_title">使用说明</string>
     <string name="keyboard__hw_manual_summary">查看外接键盘操作与快捷键</string>
     <string name="keyboard__hw_manual_close">知道了</string>
@@ -118,9 +118,9 @@
         <item name="dark">深色</item>
     </string-array>
     <string name="looks__show_candidate_comment_title">拼音/编码提示</string>
-    <string name="looks__show_candidate_comment_summary">在候选词中显示拼音、读音或形码编码</string>
+    <string name="looks__show_candidate_comment_summary">显示拼音或形码注释</string>
     <string name="looks__rewrite_badge_enabled_title">转换提示高亮</string>
-    <string name="looks__rewrite_badge_enabled_summary">为表情、颜文字及手写固定拼接候选显示主题色提示</string>
+    <string name="looks__rewrite_badge_enabled_summary">主题色高亮表情与颜文字候选</string>
     <string name="looks__rewrite_badge_style_title">转换提示样式</string>
     <string-array name="looks__rewrite_badge_style_entries">
         <item>主题圆点</item>

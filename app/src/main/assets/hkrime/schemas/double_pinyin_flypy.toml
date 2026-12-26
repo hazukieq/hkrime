@@ -1,0 +1,64 @@
+[schema]
+id = "double_pinyin_flypy"
+name = "小鹤双拼"
+version = "2.0.0"
+author = ["Dvel", "flypy"]
+description = "小鹤双拼方案（与雾凇拼音共用词库与用户词库）"
+script = "hans"
+paradigm = "double_pinyin"
+layouts = ["qwerty", "physic"]
+
+[double_pinyin]
+base_phonology = "rime_ice"
+zero_initial_rule = "self"
+ignore_unused_alpha = true
+
+[double_pinyin.initials]
+"zh" = "v"
+"ch" = "i"
+"sh" = "u"
+
+[double_pinyin.finals]
+"iu" = "q"
+"ei" = "w"
+"e" = "e"
+"uan" = "r"
+"ue" = "t"
+"ve" = "t"
+"un" = "y"
+"u" = "u"
+"i" = "i"
+"uo" = "o"
+"o" = "o"
+"ie" = "p"
+"a" = "a"
+"ong" = "s"
+"iong" = "s"
+"ai" = "d"
+"en" = "f"
+"eng" = "g"
+"ang" = "h"
+"an" = "j"
+"ing" = "k"
+"uai" = "k"
+"iang" = "l"
+"uang" = "l"
+"ou" = "z"
+"ia" = "x"
+"ua" = "x"
+"ao" = "c"
+"ui" = "v"
+"v" = "v"
+"in" = "b"
+"iao" = "n"
+"ian" = "m"
+
+[lexicon]
+dict_name = "rime_ice"
+user_dict = true
+user_dict_name = "rime_ice"
+sentence = true
+max_homophones = 7
+grammar_models = ["zh-hans.klm"]
+neural_model = "zh-hans_tlm.bin"
+neural_lang_id = 0

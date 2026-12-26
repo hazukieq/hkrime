@@ -31,7 +31,7 @@ internal object HkCoreEngineAdapter {
     const val MOD_RELEASE = 1 shl 30
 
     private const val DEFAULT_SNAPSHOT_LIMIT = 64
-    private const val DEFAULT_PAGE_SIZE = 9
+    private const val DEFAULT_PAGE_SIZE = 5
     private const val HANDLE_POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
     @Volatile private var enginePtr: Long = 0L
@@ -84,7 +84,7 @@ internal object HkCoreEngineAdapter {
     fun syncDir(): String = if (userDirPath.isNotEmpty()) "$userDirPath/sync" else ""
 
     fun setPageSize(size: Int) {
-        pageSize = size.coerceIn(5, 10)
+        pageSize = size.coerceIn(3, 9)
         pageNo = 0
     }
 
@@ -125,10 +125,64 @@ internal object HkCoreEngineAdapter {
         return ok
     }
 
+    /**
+     * Lock-free detached engine creation & deployment for background threads.
+     * Caller MUST NOT hold [Hkrime.ENGINE_LOCK] while invoking this so the UI thread never ANRs.
+     */
+    fun createAndDeployDetached(
+        sharedDataDir: String,
+        userDataDir: String,
+        forceRebuild: Boolean,
+    ): Long {
+        if (sharedDataDir.isEmpty() || userDataDir.isEmpty()) return 0L
+        val eng = runCatching { HkCoreNative.engineCreate(sharedDataDir, userDataDir) }
+            .onFailure { Timber.e(it, "HkCoreEngineAdapter: detached engineCreate failed") }
+            .getOrDefault(0L)
+        if (eng == 0L) return 0L
+        val ok = runCatching { HkCoreNative.engineDeploy(eng, forceRebuild) }
+            .onFailure { Timber.e(it, "HkCoreEngineAdapter: detached engineDeploy failed") }
+            .getOrDefault(false)
+        if (!ok) {
+            runCatching { HkCoreNative.engineDestroy(eng) }
+            return 0L
+        }
+        return eng
+    }
+
+    /**
+     * Atomically swaps a pre-deployed detached engine handle into the adapter.
+     * Caller MUST hold [Hkrime.ENGINE_LOCK]. Executes in < 2 ms.
+     */
+    fun attachDeployedEngine(
+        newEnginePtr: Long,
+        sharedDataDir: String,
+        userDataDir: String,
+        preferredSchema: String?,
+    ): Boolean {
+        if (newEnginePtr == 0L) return false
+        if (enginePtr != 0L) {
+            destroy()
+        }
+        dataDirPath = sharedDataDir
+        userDirPath = userDataDir
+        ensureSelectedSchemasLoaded()
+        enginePtr = newEnginePtr
+        HkrimeSchemaMeta.clearCache()
+        return createSession(preferredSchema?.ifEmpty { null })
+    }
+
     fun flush(): Boolean {
         val eng = enginePtr
         if (eng == 0L) return false
         return runCatching { HkCoreNative.engineFlush(eng) }.getOrDefault(false)
+    }
+
+    fun syncDir(syncDir: String, deviceId: String): Boolean {
+        val eng = enginePtr
+        if (eng == 0L || syncDir.isBlank()) return false
+        return runCatching { HkCoreNative.engineSyncDir(eng, syncDir, deviceId) }
+            .onFailure { Timber.e(it, "HkCoreEngineAdapter: engineSyncDir failed") }
+            .getOrDefault(false)
     }
 
     fun createSession(schemaId: String? = null): Boolean {
@@ -151,11 +205,30 @@ internal object HkCoreEngineAdapter {
             HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS,
             HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS,
         )
+        applyTonePrefsForSchema(ptr, currentSchemaId)
         if (activeFuzzyRules.isNotEmpty()) {
             runCatching { HkCoreNative.sessionSetFuzzyRules(ptr, activeFuzzyRules) }
         }
         refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
         return true
+    }
+
+    private fun applyTonePrefsForSchema(sess: Long, schemaId: String) {
+        val cfg = runCatching { com.hazukieq.hkrime.data.PeripheralConfigStore.load() }.getOrNull()
+        val ov = cfg?.schemaOverrides?.get(schemaId)
+        val effToneMode = ov?.toneDisplayMode ?: cfg?.toneDisplayMode.orEmpty()
+        val effToneTrig = ov?.toneTrigger ?: cfg?.toneTrigger.orEmpty()
+        val showToneFlag = if (effToneMode != "off" && cfg?.showTone != false) HkCoreNative.FLAG_SHOW_TONE else 0
+        runCatching {
+            HkCoreNative.sessionSetFlags(sess, HkCoreNative.FLAG_SHOW_TONE, showToneFlag)
+            HkCoreNative.sessionSetToneDisplayMode(sess, effToneMode)
+            val trigCh = when {
+                effToneTrig.equals("tab", ignoreCase = true) -> '\t'.code
+                effToneTrig.length == 1 -> effToneTrig[0].code
+                else -> 0
+            }
+            HkCoreNative.sessionSetToneTrigger(sess, trigCh)
+        }
     }
 
     fun hasSession(): Boolean = sessionPtr != 0L
@@ -263,6 +336,7 @@ internal object HkCoreEngineAdapter {
         if (ok) {
             clearTokenState()
             currentSchemaId = schemaId
+            applyTonePrefsForSchema(sess, schemaId)
             val snap = refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
             val name = snap?.schemaName?.takeIf { it.isNotEmpty() } ?: schemaId
             Hkrime.handleNotification("schema", "$schemaId/$name")
@@ -281,6 +355,8 @@ internal object HkCoreEngineAdapter {
         "emoji_suggestion", "emoji", "global_emoji",
         "kaomoji", "global_ywz",
         "custom_phrase", "global_custom_phrase",
+        "english_mix", "global_english_mix",
+        "show_tone",
         "hkrime_grammar_off", "neural_lm", "neural_learning", "hkrime_neural_mandarin", "private_mode",
         -> true
         else -> false
@@ -308,6 +384,9 @@ internal object HkCoreEngineAdapter {
             "kaomoji", "global_ywz" -> setFlag(sess, HkCoreNative.FLAG_KAOMOJI, value)
             "custom_phrase", "global_custom_phrase" ->
                 setFlag(sess, HkCoreNative.FLAG_CUSTOM_PHRASE, value)
+            "english_mix", "global_english_mix" ->
+                setFlag(sess, HkCoreNative.FLAG_ENGLISH_MIX, value)
+            "show_tone" -> setFlag(sess, HkCoreNative.FLAG_SHOW_TONE, value)
             "hkrime_grammar_off" -> setFlag(sess, HkCoreNative.FLAG_GRAMMAR, !value)
             "neural_lm" -> setFlag(sess, HkCoreNative.FLAG_NEURAL_LM, value)
             "neural_learning" -> {
@@ -341,6 +420,9 @@ internal object HkCoreEngineAdapter {
             "kaomoji", "global_ywz" -> (flags and HkCoreNative.FLAG_KAOMOJI) != 0
             "custom_phrase", "global_custom_phrase" ->
                 (flags and HkCoreNative.FLAG_CUSTOM_PHRASE) != 0
+            "english_mix", "global_english_mix" ->
+                (flags and HkCoreNative.FLAG_ENGLISH_MIX) != 0
+            "show_tone" -> (flags and HkCoreNative.FLAG_SHOW_TONE) != 0
             "hkrime_grammar_off" -> (flags and HkCoreNative.FLAG_GRAMMAR) == 0
             "neural_lm" -> (flags and HkCoreNative.FLAG_NEURAL_LM) != 0
             "neural_learning" -> (flags and HkCoreNative.FLAG_NEURAL_LEARNING) != 0
@@ -784,14 +866,16 @@ internal object HkCoreEngineAdapter {
                 opencc_modified = isAssoc
             }
         }
+        val effectivePageSize = pageSize.coerceIn(3, 9)
+        out.select_labels = Array(effectivePageSize) { i -> (i + 1).toString() }
         out.menu = Hkrime.HkrimeMenu().apply {
-            page_size = pageSize
+            page_size = effectivePageSize
             page_no = pageNo
             is_last_page = (end >= snap.size) && !snap.hasMore
             highlighted_candidate_index = 0
             num_candidates = pageCount
             candidates = cands
-            select_keys = "1234567890"
+            select_keys = "123456789".take(effectivePageSize)
         }
         return true
     }
@@ -901,6 +985,30 @@ internal object HkCoreEngineAdapter {
                 Hkrime.handleNotification("option", "fuzzy_rules")
             }
         }
+    }
+
+    fun setToneTrigger(trigger: String) {
+        val sess = sessionPtr
+        if (sess == 0L) return
+        val ch = when {
+            trigger.equals("tab", ignoreCase = true) -> '\t'.code
+            trigger.length == 1 -> trigger[0].code
+            else -> 0
+        }
+        runCatching { HkCoreNative.sessionSetToneTrigger(sess, ch) }
+    }
+
+    fun setToneDisplayMode(mode: String) {
+        val sess = sessionPtr
+        if (sess == 0L) return
+        runCatching { HkCoreNative.sessionSetToneDisplayMode(sess, mode.trim()) }
+        refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
+    }
+
+    fun isAwaitingTone(): Boolean {
+        val sess = sessionPtr
+        if (sess == 0L) return false
+        return runCatching { HkCoreNative.sessionIsAwaitingTone(sess) }.getOrDefault(false)
     }
 
     fun setTableOptions(maxLength: Int, autoSelect: Int, completion: Int): Boolean {

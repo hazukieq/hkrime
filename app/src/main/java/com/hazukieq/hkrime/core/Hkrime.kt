@@ -292,6 +292,18 @@ object Hkrime {
     @JvmOverloads
     fun get(context: Context?, full_check: Boolean = false): Hkrime {
         if (sInitialized && sActive) return this
+        if ((isDeploying || maintenancePending) && Looper.myLooper() == Looper.getMainLooper()) {
+            return this
+        }
+        // Cold-start on a background thread: build & deploy detached OUTSIDE ENGINE_LOCK
+        // so fresh-install .hkdict compilation (5-15s) NEVER blocks main-thread IME callbacks.
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            val needColdInit = synchronized(ENGINE_LOCK) { !sActive }
+            if (needColdInit) {
+                deployOffLock(full = full_check, context = context, coldStart = true)
+                return this
+            }
+        }
         synchronized(ENGINE_LOCK) {
             if (!sActive) {
                 sActive = true
@@ -300,6 +312,113 @@ object Hkrime {
             sInitialized = true
             return this
         }
+    }
+
+    /**
+     * Zero-downtime off-lock deployment:
+     * - When an old engine is already active, it stays 100% live and usable for typing while
+     *   the new engine compiles `.hkdict` files completely outside [ENGINE_LOCK].
+     * - Only the final atomic handle swap holds [ENGINE_LOCK] (< 2 ms), preventing ANRs.
+     * - On cold-start fresh install, shows a delayed progress notification if compilation
+     *   exceeds 500 ms so fast warm starts stay silent while first-install builds stay visible.
+     */
+    @JvmOverloads
+    fun deployOffLock(
+        full: Boolean,
+        context: Context? = null,
+        coldStart: Boolean = false,
+    ): Boolean {
+        val appPrefs = AppPrefs.defaultInstance()
+        val sharedDataDir = appPrefs.conf.sharedDataDir
+        val userDataDir = appPrefs.conf.userDataDir
+        var preferredSchema: String? = null
+        val hadActiveEngine: Boolean
+
+        // Phase 1 (< 2 ms): flush existing userdb so the new engine inherits latest commits,
+        // but KEEP the old engine live so the user can keep typing with zero downtime!
+        synchronized(ENGINE_LOCK) {
+            hadActiveEngine = sActive && HkCoreEngineAdapter.hasSession()
+            if (coldStart && sActive && sInitialized) return true
+            preferredSchema = runCatching { getSchemaId() }.getOrNull()
+                ?.takeIf { it.isNotEmpty() && it != ".default" }
+                ?: runCatching { appPrefs.general.lastActiveSchemaId }.getOrNull()
+            if (hadActiveEngine) {
+                runCatching { HkCoreEngineAdapter.flush() }
+            } else {
+                isDeploying = true
+                maintenancePending = true
+            }
+        }
+
+        // For cold-start, show a progress notification only if deploy takes > 500 ms.
+        val coldNotifHandler = if (coldStart && context != null) {
+            android.os.Handler(Looper.getMainLooper())
+        } else {
+            null
+        }
+        var coldNotifShown = false
+        val showColdNotif = Runnable {
+            if (context != null) {
+                coldNotifShown = true
+                com.hazukieq.hkrime.util.HkrimeUtils.showColdInitNotification(context, done = false)
+            }
+        }
+        coldNotifHandler?.postDelayed(showColdNotif, 500L)
+
+        // Phase 2 (0 lock held): compile & deploy detached engine on background/IO thread.
+        val newEnginePtr = try {
+            HkCoreEngineAdapter.createAndDeployDetached(
+                sharedDataDir,
+                userDataDir,
+                full,
+            )
+        } finally {
+            coldNotifHandler?.removeCallbacks(showColdNotif)
+        }
+
+        // Phase 3 (< 2 ms): atomically swap old engine -> new engine and refresh schema/UI.
+        var ok = false
+        HkrimeLifecycle.clearMainCallbacks()
+        synchronized(ENGINE_LOCK) {
+            try {
+                if (newEnginePtr != 0L) {
+                    ok = HkCoreEngineAdapter.attachDeployedEngine(
+                        newEnginePtr,
+                        sharedDataDir,
+                        userDataDir,
+                        preferredSchema,
+                    )
+                }
+                if (!ok && !hadActiveEngine) {
+                    Timber.e("Hkrime.deployOffLock: detached deploy failed, falling back to incremental init")
+                    initialize(sharedDataDir, userDataDir)
+                    check(false)
+                    ok = find_session() || create_session() != 0
+                }
+                if (ok) {
+                    sActive = true
+                    sInitialized = true
+                    maintenancePending = false
+                    isDeploying = false
+                    HkrimeLifecycle.initSchema()
+                    keyboardRebindPending = true
+                } else {
+                    maintenancePending = false
+                    isDeploying = false
+                }
+            } catch (t: Throwable) {
+                maintenancePending = false
+                isDeploying = false
+                throw t
+            }
+        }
+        if (coldNotifShown && context != null) {
+            com.hazukieq.hkrime.util.HkrimeUtils.showColdInitNotification(context, done = true, ok = ok)
+        }
+        if (ok) {
+            HkrimeLifecycle.scheduleKeyboardRebind()
+        }
+        return ok
     }
 
     private fun initEngine(fullCheck: Boolean) {
@@ -342,14 +461,12 @@ object Hkrime {
     @JvmStatic
     fun destroy() {
         HkrimeLifecycle.clearMainCallbacks()
-        if (Looper.myLooper() == Looper.getMainLooper() && maintenancePending) {
-            Timber.w("Hkrime.destroy: maintenance still running, deferring destroy to HkrimeEngineExecutor")
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            Timber.w("Hkrime.destroy: deferring main-thread destroy/flush to HkrimeEngineExecutor")
             HkrimeEngineExecutor.post { destroy() }
             return
         }
-        if (Looper.myLooper() != Looper.getMainLooper()) {
-            join_maintenance_thread()
-        }
+        join_maintenance_thread()
         synchronized(ENGINE_LOCK) {
             sInitialized = false
             sActive = false
@@ -501,6 +618,11 @@ object Hkrime {
             HkCoreEngineAdapter.setFuzzyRules(spec)
             if (isEngineReady()) getContexts()
         }
+    }
+
+    @JvmStatic
+    fun isAwaitingTone(): Boolean = synchronized(ENGINE_LOCK) {
+        HkCoreEngineAdapter.isAwaitingTone()
     }
 
     @JvmStatic
@@ -969,7 +1091,17 @@ object Hkrime {
     @JvmStatic fun start_maintenance(full_check: Boolean): Boolean = HkCoreEngineAdapter.deploy(full_check)
     @JvmStatic fun is_maintenance_mode(): Boolean = false
     @JvmStatic fun join_maintenance_thread() {}
-    @JvmStatic fun sync_user_data(): Boolean = HkCoreEngineAdapter.flush()
+    @JvmStatic fun sync_user_data(): Boolean {
+        val syncDir = runCatching { AppPrefs.defaultInstance().conf.syncDir.trim() }.getOrNull().orEmpty()
+        val userDir = runCatching { HkCoreEngineAdapter.userDataDir().trim() }.getOrNull().orEmpty()
+        if (syncDir.isNotEmpty() && syncDir != userDir) {
+            val dev = runCatching { com.hazukieq.hkrime.data.PeripheralConfigStore.load().syncDeviceId.trim() }
+                .getOrNull()?.takeIf { it.isNotEmpty() }
+                ?: "android-${android.os.Build.MODEL ?: "device"}"
+            return HkCoreEngineAdapter.syncDir(syncDir, dev)
+        }
+        return HkCoreEngineAdapter.flush()
+    }
 
     // session management
     @JvmStatic fun create_session(): Int = if (HkCoreEngineAdapter.createSession()) 1 else 0

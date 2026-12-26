@@ -191,6 +191,7 @@ class AppPrefs(
             const val GLOBAL_EMOJI = "keyboard__global_emoji"
             const val GLOBAL_YWZ = "keyboard__global_ywz"
             const val GLOBAL_CUSTOM_PHRASE = "keyboard__global_custom_phrase"
+            const val GLOBAL_ENGLISH_MIX = "keyboard__global_english_mix"
             const val MANUAL_PRIVATE_MODE = "keyboard__manual_private_mode"
             const val CUSTOM_PHRASE_MANAGE = "keyboard__custom_phrase_manage"
             const val ONCT_FUZZY_M_N = "keyboard__onct_fuzzy_m_n"
@@ -273,6 +274,11 @@ class AppPrefs(
             get() = PeripheralConfigStore.load().customPhrase
             set(v) {
                 PeripheralConfigStore.update { it.copy(customPhrase = v) }
+            }
+        var globalEnglishMixEnabled: Boolean
+            get() = PeripheralConfigStore.load().englishMix
+            set(v) {
+                PeripheralConfigStore.update { it.copy(englishMix = v) }
             }
         var manualPrivateMode: Boolean
             get() = prefs.getPref(MANUAL_PRIVATE_MODE, false)
@@ -431,6 +437,7 @@ class AppPrefs(
         companion object {
             const val SHARED_DATA_DIR = "conf__shared_data_dir"
             const val USER_DATA_DIR = "conf__user_data_dir"
+            const val SYNC_DIR = "conf__sync_dir"
 
             /**
              * 默認數據目錄名。
@@ -459,6 +466,14 @@ class AppPrefs(
         var sharedDataDir: String
             get() = dirPref(SHARED_DATA_DIR, "/sdcard/$DEFAULT_DIR_NAME")
             set(v) = prefs.setPref(SHARED_DATA_DIR, v)
+        var syncDir: String
+            get() = PeripheralConfigStore.load().syncDir.takeIf { it.isNotBlank() }
+                ?: prefs.getPref(SYNC_DIR, "/sdcard/$DEFAULT_DIR_NAME/sync")
+            set(v) {
+                val clean = v.trim()
+                prefs.setPref(SYNC_DIR, clean)
+                PeripheralConfigStore.update { it.copy(syncDir = clean) }
+            }
         /**
          * 用戶目錄可配置，默認與 shared 相同。
          */

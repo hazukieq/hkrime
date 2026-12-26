@@ -103,9 +103,9 @@ class MultiKeyController(
 
     private fun assocTag(@Suppress("UNUSED_PARAMETER") profile: MultiKeyProfile): String = ""
 
-    private fun logTag(profile: MultiKeyProfile): String = when (profile) {
-        MultiKeyProfile.Hakka12Key -> "hakka12"
-        MultiKeyProfile.Mandarin9Key -> "p9key"
+    private fun logTag(profile: MultiKeyProfile): String = when {
+        profile == MultiKeyProfile.Hakka12Key || profile.id == "schema:12key" -> "hakka12"
+        profile == MultiKeyProfile.Mandarin9Key || profile.id == "schema:9key" -> "p9key"
         else -> "multikey"
     }
 

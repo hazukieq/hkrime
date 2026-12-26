@@ -77,7 +77,7 @@ internal object HkrimeLifecycle {
             }
         }
         if (!Hkrime.isHardwareModeActive()) {
-            TwelveKeyPreedit.updatePhonology(PhonologySpec.fromJson(Hkrime.get_phonology_spec()))
+            PhonologySpec.updateActive(PhonologySpec.fromJson(Hkrime.get_phonology_spec()))
         }
         if (Hkrime.isOnMessage()) {
             // 正在 librime Service::Notify 回調內（持有非遞歸 Service::mutex_）：
@@ -117,6 +117,7 @@ internal object HkrimeLifecycle {
             setOptionIfChanged("global_emoji", kb.globalEmojiEnabled)
             setOptionIfChanged("global_ywz", kb.globalYwzEnabled)
             setOptionIfChanged("global_custom_phrase", kb.globalCustomPhraseEnabled)
+            setOptionIfChanged("global_english_mix", kb.globalEnglishMixEnabled)
             setOptionIfChanged("hkrime_grammar_off", schema == null || !kb.isSchemaGrammarEnabled(schemaId))
             val neuralOn = kb.neuralRerankerEnabled
             setOptionIfChanged("neural_lm", neuralOn)
@@ -197,6 +198,10 @@ internal object HkrimeLifecycle {
             }
             rebindKeyboardWhenServiceReady(0)
         }
+    }
+
+    internal fun scheduleKeyboardRebind() {
+        mainHandler.post { rebindKeyboardWhenServiceReady(0) }
     }
 
     private fun rebindKeyboardWhenServiceReady(attempt: Int) {

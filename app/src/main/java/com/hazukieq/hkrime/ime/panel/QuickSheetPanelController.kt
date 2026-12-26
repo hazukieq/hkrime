@@ -301,17 +301,6 @@ class QuickSheetPanelController(
             Triple("Emoji 联想", "候选附带表情", kb.globalEmojiEnabled),
             Triple("颜文字", "候选附带颜文字", kb.globalYwzEnabled),
         )
-        val schemaId = runCatching { Hkrime.getSchemaId() }.getOrNull()
-        if (ImePickerDialogs.supportsNeuralModelSwitch(schemaId)) {
-            val useZh = kb.isSchemaNeuralMandarinEnabled(schemaId)
-            defs.add(
-                Triple(
-                    "神经模型",
-                    if (useZh) "普通话底座（独立记忆桶）" else "方言底座（默认）",
-                    useZh,
-                ),
-            )
-        }
         val looks = AppPrefs.defaultInstance().looks
         val list = defs.mapIndexed { idx, (title, sub, enabled) ->
             SheetItem(

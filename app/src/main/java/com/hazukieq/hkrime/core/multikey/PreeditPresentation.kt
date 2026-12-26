@@ -406,7 +406,10 @@ object PreeditPresentation {
         return result
     }
 
-    private fun isInitialOnlyToken(tok: String): Boolean = tok.length > 1 && tok != "ng"
+    private fun isInitialOnlyToken(tok: String): Boolean {
+        val spec = PhonologySpec.active
+        return if (spec.present) spec.isInitialOnlyToken(tok) else (tok.length > 1 && tok != "ng")
+    }
 
     private fun hasDelimiterAtBoundary(
         input: String,

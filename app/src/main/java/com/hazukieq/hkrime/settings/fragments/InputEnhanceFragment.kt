@@ -48,6 +48,7 @@ class InputEnhanceFragment :
             AppPrefs.Keyboard.GLOBAL_EMOJI,
             AppPrefs.Keyboard.GLOBAL_YWZ,
             AppPrefs.Keyboard.GLOBAL_CUSTOM_PHRASE,
+            AppPrefs.Keyboard.GLOBAL_ENGLISH_MIX,
             AppPrefs.Keyboard.ONCT_FUZZY_M_N,
             AppPrefs.Keyboard.ONCT_FUZZY_P_T,
             AppPrefs.Keyboard.ONCT_FUZZY_N_NG,

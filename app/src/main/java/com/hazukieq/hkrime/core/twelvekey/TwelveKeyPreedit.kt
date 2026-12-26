@@ -967,13 +967,15 @@ object TwelveKeyPreedit {
         if (hasTokenBindings()) {
             val tokens = activeTokenBindings[codeChar]
             if (tokens != null) {
+                // 單一事實源模式（hkrime-core）：直接按鍵位 token 綁定產出合法非元音首拼，
+                // 不再依賴舊版前端影子詞典（validInitialUnits / syllableSet）。
                 val vowels = TwelveKeyTuning.VOWEL_LETTERS
                 val out = LinkedHashSet<String>(tokens.size)
                 tokens.forEach { tok ->
                     if (tok.isEmpty()) return@forEach
                     if (tok.length == 1 && tok[0] in vowels) return@forEach
                     if (!isLast && isSuffixOnlySyllable(tok)) return@forEach
-                    if (tok in validInitialUnits || syllableSet.any { initialUnit(it) == tok }) out.add(tok)
+                    out.add(tok)
                 }
                 return out.sorted()
             }

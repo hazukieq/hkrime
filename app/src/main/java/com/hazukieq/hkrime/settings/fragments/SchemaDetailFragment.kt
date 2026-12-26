@@ -277,6 +277,148 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
                 }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 addView(grammarSwitch)
             })
+
+            // 仅带声调定义的方案显示：声调显示样式 + 声调引导键（与桌面端对齐，按方案独立配置）
+            if (com.hazukieq.hkrime.core.AppSchemaConfig.schemaHasTones(schemaId)) {
+                val toneModeOptions = listOf(
+                    "" to "跟随方案",
+                    "vowel" to "元音标调（ā á ǎ à）",
+                    "suffix" to "数字上标（¹²³⁴）",
+                    "off" to "关闭",
+                )
+                val toneTrigOptions = listOf(
+                    "" to "默认 ;",
+                    "tab" to "Tab",
+                    "\\" to "\\",
+                    "/" to "/",
+                )
+                val initCfg = com.hazukieq.hkrime.data.PeripheralConfigStore.load()
+                val initOv = initCfg.schemaOverrides[schemaId]
+                var curToneMode = initOv?.toneDisplayMode ?: initCfg.toneDisplayMode
+                var curToneTrig = initOv?.toneTrigger ?: initCfg.toneTrigger
+
+                fun toneModeSummary(mode: String): String {
+                    val label = toneModeOptions.firstOrNull { it.first == mode }?.second ?: "跟随方案"
+                    return "当前：$label（受候选拼音提示总开关控制）"
+                }
+                fun toneTrigSummary(trig: String): String {
+                    val label = toneTrigOptions.firstOrNull { it.first == trig }?.second ?: "默认 ;"
+                    return "当前：$label（音节后按引导键加调号筛选，连按两次输出符号）"
+                }
+
+                val toneModeSub = TextView(ctx).apply {
+                    text = toneModeSummary(curToneMode)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    setTextColor(ink2)
+                    setPadding(0, dp(ctx, 2), 0, 0)
+                }
+                actionCard.addView(makeInsetDivider(ctx, hairline))
+                actionCard.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(ctx, 60)
+                    setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 16), dp(ctx, 12))
+                    background = makeRipple(rippleTint)
+                    isClickable = true
+                    isFocusable = true
+                    addView(LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(TextView(ctx).apply {
+                            text = "声调显示"
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                            setTextColor(ink)
+                        })
+                        addView(toneModeSub)
+                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(TextView(ctx).apply {
+                        text = "›"
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+                        setTextColor(ink2)
+                        setPadding(dp(ctx, 8), 0, 0, 0)
+                    })
+                    setOnClickListener {
+                        val labels = toneModeOptions.map { it.second }
+                        val checked = toneModeOptions.indexOfFirst { it.first == curToneMode }.coerceAtLeast(0)
+                        ModernListDialog.singleChoice(
+                            ctx,
+                            "声调显示",
+                            labels,
+                            checked,
+                        ) { which ->
+                            curToneMode = toneModeOptions[which].first
+                            toneModeSub.text = toneModeSummary(curToneMode)
+                            com.hazukieq.hkrime.data.PeripheralConfigStore.update { cfg ->
+                                val nextMap = LinkedHashMap(cfg.schemaOverrides)
+                                val prev = nextMap[schemaId] ?: com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride()
+                                nextMap[schemaId] = prev.copy(toneDisplayMode = curToneMode)
+                                cfg.copy(schemaOverrides = nextMap)
+                            }
+                            if (schemaId == Hkrime.getSchemaId()) {
+                                synchronized(Hkrime.ENGINE_LOCK) {
+                                    com.hazukieq.hkrime.core.nativeengine.HkCoreEngineAdapter.setOption("show_tone", curToneMode != "off")
+                                    com.hazukieq.hkrime.core.nativeengine.HkCoreEngineAdapter.setToneDisplayMode(curToneMode)
+                                }
+                            }
+                        }.show()
+                    }
+                })
+
+                val toneTrigSub = TextView(ctx).apply {
+                    text = toneTrigSummary(curToneTrig)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                    setTextColor(ink2)
+                    setPadding(0, dp(ctx, 2), 0, 0)
+                }
+                actionCard.addView(makeInsetDivider(ctx, hairline))
+                actionCard.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(ctx, 60)
+                    setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 16), dp(ctx, 12))
+                    background = makeRipple(rippleTint)
+                    isClickable = true
+                    isFocusable = true
+                    addView(LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(TextView(ctx).apply {
+                            text = "声调引导键（26 键）"
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                            setTextColor(ink)
+                        })
+                        addView(toneTrigSub)
+                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(TextView(ctx).apply {
+                        text = "›"
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+                        setTextColor(ink2)
+                        setPadding(dp(ctx, 8), 0, 0, 0)
+                    })
+                    setOnClickListener {
+                        val labels = toneTrigOptions.map { it.second }
+                        val checked = toneTrigOptions.indexOfFirst { it.first == curToneTrig }.coerceAtLeast(0)
+                        ModernListDialog.singleChoice(
+                            ctx,
+                            "声调引导键（26 键）",
+                            labels,
+                            checked,
+                        ) { which ->
+                            curToneTrig = toneTrigOptions[which].first
+                            toneTrigSub.text = toneTrigSummary(curToneTrig)
+                            com.hazukieq.hkrime.data.PeripheralConfigStore.update { cfg ->
+                                val nextMap = LinkedHashMap(cfg.schemaOverrides)
+                                val prev = nextMap[schemaId] ?: com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride()
+                                nextMap[schemaId] = prev.copy(toneTrigger = curToneTrig)
+                                cfg.copy(schemaOverrides = nextMap)
+                            }
+                            if (schemaId == Hkrime.getSchemaId()) {
+                                synchronized(Hkrime.ENGINE_LOCK) {
+                                    com.hazukieq.hkrime.core.nativeengine.HkCoreEngineAdapter.setToneTrigger(curToneTrig)
+                                }
+                            }
+                        }.show()
+                    }
+                })
+            }
         } else if (hasTable) {
             // 码表方案选项：直接更新 schemas/<schema_id>.toml 中 [table] 区块并实时生效 + 增量部署
             val autoSelectInit = readSchemaBool("table/auto_select")
