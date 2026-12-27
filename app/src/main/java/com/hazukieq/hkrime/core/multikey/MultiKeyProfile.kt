@@ -691,15 +691,90 @@ sealed interface MultiKeyProfile {
             rawInput: String,
         ): String? {
             val cleanRaw = raw.replace("\u2038", "")
-            val separated = separateTrailingHandles(cleanRaw)
             val comment = firstComment?.trim().orEmpty()
-            val base = if (comment.isEmpty()) {
-                separated
+            val bindings = MultiKeyTokenBindings.snapshot()
+            val base = if (comment.isNotEmpty() && !comment.startsWith("~") &&
+                bindings.isNotEmpty() && cleanRaw.any { MultiKeyTokenBindings.isBoundHandle(it) }
+            ) {
+                materializeHandleSequence(cleanRaw, comment, bindings)
             } else {
-                PreeditPresentation.materializeSegmentedPreedit(separated, comment)
+                val separated = separateTrailingHandles(cleanRaw)
+                if (comment.isEmpty()) {
+                    separated
+                } else {
+                    PreeditPresentation.materializeSegmentedPreedit(separated, comment)
+                }
             }
             val decoded = decodeRemainingHandles(base)
             return com.hazukieq.hkrime.core.panel.PanelSnapshotCommon.restoreDelimiters(decoded, rawInput)
+        }
+
+        private fun materializeHandleSequence(
+            cleanRaw: String,
+            comment: String,
+            bindings: Map<Char, List<String>>,
+        ): String {
+            val syllables = comment.split(Regex("[\\s']+")).filter { it.isNotEmpty() }
+            if (syllables.isEmpty()) return cleanRaw
+            val spec = specProvider()
+            val out = StringBuilder(cleanRaw.length + 8)
+            var sIdx = 0
+            var i = 0
+            while (i < cleanRaw.length) {
+                val ch = cleanRaw[i]
+                if (!MultiKeyTokenBindings.isBoundHandle(ch)) {
+                    out.append(ch)
+                    i++
+                    continue
+                }
+                var runEnd = i
+                while (runEnd < cleanRaw.length && MultiKeyTokenBindings.isBoundHandle(cleanRaw[runEnd])) {
+                    runEnd++
+                }
+                var pos = i
+                while (pos < runEnd && sIdx < syllables.size) {
+                    val syl = syllables[sIdx].lowercase()
+                    var consumedEnd = -1
+                    fun matchPrefix(kIdx: Int, strPos: Int): Boolean {
+                        if (strPos == syl.length || kIdx == runEnd) {
+                            consumedEnd = kIdx
+                            return true
+                        }
+                        val toks = bindings[cleanRaw[kIdx]] ?: return false
+                        val ordered = if (toks.size > 1) toks.sortedByDescending { it.length } else toks
+                        for (tok in ordered) {
+                            if (tok.isEmpty()) continue
+                            if (strPos > 0 && spec.isInitialOnlyToken(tok)) continue
+                            if (syl.startsWith(tok, strPos)) {
+                                if (matchPrefix(kIdx + 1, strPos + tok.length)) return true
+                            }
+                        }
+                        return false
+                    }
+                    val matchedLen = if (matchPrefix(pos, 0) && consumedEnd > pos) {
+                        consumedEnd - pos
+                    } else {
+                        val abbrevAtoms = bindings[cleanRaw[pos]].orEmpty()
+                        if (abbrevAtoms.any { it.isNotEmpty() && syl.startsWith(it) && (it.length > 1 || allowsAbbrevInitial(it[0])) }) {
+                            1
+                        } else {
+                            0
+                        }
+                    }
+                    if (matchedLen <= 0) break
+                    if (out.isNotEmpty() && out.last() != ' ' && out.last() != '\'') out.append(' ')
+                    val spanHandles = cleanRaw.substring(pos, pos + matchedLen)
+                    out.append(PreeditPresentation.materializeSyllableForSpan(spanHandles, syl, this))
+                    pos += matchedLen
+                    sIdx++
+                }
+                if (pos < runEnd) {
+                    if (out.isNotEmpty() && out.last() != ' ' && out.last() != '\'') out.append(' ')
+                    out.append(cleanRaw, pos, runEnd)
+                }
+                i = runEnd
+            }
+            return out.toString()
         }
 
         private fun separateTrailingHandles(text: String): String {

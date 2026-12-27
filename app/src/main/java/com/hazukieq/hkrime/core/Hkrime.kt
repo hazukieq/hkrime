@@ -382,7 +382,7 @@ object Hkrime {
 
     private fun initEngine(fullCheck: Boolean) {
         HkrimeSchemaMeta.clearCache()
-        Timber.d("\t<TrimeInit>\tRime.initEngine\t")
+        Timber.d("\t<HkrimeInit>\tHkrime.initEngine\t")
         mOnMessage.set(false)
         val appPrefs = AppPrefs.defaultInstance()
         val sharedDataDir = appPrefs.conf.sharedDataDir
@@ -402,7 +402,7 @@ object Hkrime {
             return
         }
         HkrimeLifecycle.initSchema()
-        Timber.d("\t<TrimeInit>\tRime.initEngine\tfinish")
+        Timber.d("\t<HkrimeInit>\tHkrime.initEngine\tfinish")
     }
 
     @JvmStatic
@@ -1143,8 +1143,12 @@ object Hkrime {
     @JvmStatic fun get_caret_pos(): Int = HkCoreEngineAdapter.caretPos()
     @JvmStatic fun set_caret_pos(@Suppress("UNUSED_PARAMETER") caret_pos: Int) {}
     @JvmStatic fun getCompositionSegments(): IntArray? = IntArray(0)
-    @JvmStatic fun query_syllable_chars(syllable: String?, limit: Int): Array<String>? = HkCoreEngineAdapter.querySyllableChars(syllable, limit)
-    @JvmStatic internal fun query_sidebar_syllables(limit: Int = 32): List<HkCoreEngineAdapter.NativeSidebarSyllable> = HkCoreEngineAdapter.querySidebarSyllables(limit)
+    @JvmStatic fun query_syllable_chars(syllable: String?, limit: Int): Array<String>? =
+        synchronized(ENGINE_LOCK) { HkCoreEngineAdapter.querySyllableChars(syllable, limit) }
+    @JvmStatic internal fun query_sidebar_syllables(limit: Int = 32): List<HkCoreEngineAdapter.NativeSidebarSyllable> =
+        synchronized(ENGINE_LOCK) { HkCoreEngineAdapter.querySidebarSyllables(limit) }
+    @JvmStatic fun lockPrefixSyllables(syllableCount: Int): Boolean =
+        synchronized(ENGINE_LOCK) { HkCoreEngineAdapter.lockPrefixSyllables(syllableCount) }
     @JvmStatic fun push_token_key(tokens: Array<String>?): Boolean = HkCoreEngineAdapter.pushTokenKey(tokens)
     @JvmStatic fun set_token_input(handles: String?): Boolean = HkCoreEngineAdapter.setTokenInput(handles)
     @JvmStatic fun get_token_bindings(): String? = HkCoreEngineAdapter.tokenBindingsPacked()
@@ -1154,7 +1158,7 @@ object Hkrime {
     @JvmStatic fun select_candidate(index: Int): Boolean = HkCoreEngineAdapter.selectCandidate(index)
     @JvmStatic fun select_candidate_on_current_page(index: Int): Boolean = HkCoreEngineAdapter.selectCandidateOnCurrentPage(index)
     @JvmStatic fun delete_candidate_on_current_page(@Suppress("UNUSED_PARAMETER") index: Int): Boolean = false
-    @JvmStatic fun get_librime_version(): String = "hkrime-core 2.0"
+    @JvmStatic fun get_engine_version(): String = "hkrime-core 2.0"
 
     // module dirs & key_table
     @JvmStatic fun get_shared_data_dir(): String? = HkCoreEngineAdapter.sharedDataDir()

@@ -39,7 +39,7 @@ class CustomPhraseStoreTest {
 
     @Test
     fun saveLoadAndSummarizeRoundTrip() {
-        val dir = tempFolder.newFolder("rime_user")
+        val dir = tempFolder.newFolder("hkrime_user")
         val file = CustomPhraseStore.resolveFile(dir.absolutePath)
         assertEquals(File(dir, "dicts/custom_phrase.tsv"), file)
 
@@ -65,7 +65,7 @@ class CustomPhraseStoreTest {
 
     @Test
     fun resolveFileFallsBackToRootWhenDictsMissing() {
-        val dir = tempFolder.newFolder("rime_root_only")
+        val dir = tempFolder.newFolder("hkrime_root_only")
         val rootFile = File(dir, "custom_phrase.txt")
         rootFile.writeText("测试\tcs\t1\n", Charsets.UTF_8)
 

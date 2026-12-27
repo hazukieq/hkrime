@@ -35,7 +35,7 @@ sealed class HkrimeEvent(messageValue: String) {
         Unknown
     }
 
-    companion object RimeNotificationHandler {
+    companion object HkrimeNotificationHandler {
         @JvmStatic
         fun create(type: String, value: String) =
             when (type) {

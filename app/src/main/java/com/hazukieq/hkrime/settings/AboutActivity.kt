@@ -95,7 +95,7 @@ class AboutActivity : AppCompatActivity() {
             findPreference<Preference>("about__buildinfo")
                 ?.writeLibraryVersionToSummary(buildInfoText)
             findPreference<Preference>("about__hkrime_core_version")
-                ?.writeLibraryVersionToSummary(Hkrime.get_librime_version())
+                ?.writeLibraryVersionToSummary(Hkrime.get_engine_version())
             findPreference<Preference>("about__opencc_version")
                 ?.writeLibraryVersionToSummary("hkrime-core builtin-tsv")
         }

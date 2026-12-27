@@ -1575,7 +1575,7 @@ object TwelveKeyPreedit {
         rawInput: String? = null,
     ): String? {
         if (preedit.isNullOrEmpty() || (!hasTokenBindings() && table.isEmpty())) return null
-        // `‸`(U+2038) 是 librime 的光標標記，不屬於前綴也不屬於碼段，先整串剝掉再切。
+        // `‸`(U+2038) 是 hkrime-core 的光標標記，不屬於前綴也不屬於碼段，先整串剝掉再切。
         val clean = preedit.replace(CARET_MARK, "")
         if (clean.isEmpty()) return null
         var split = clean.length
@@ -1583,7 +1583,7 @@ object TwelveKeyPreedit {
         if (split == clean.length) return null          // 尾端沒有碼段：已選完
         val prefix = clean.substring(0, split)
         val codes = if (hasTokenBindings() && !rawInput.isNullOrEmpty()) rawInput else clean.substring(split)
-        // 去掉 librime 的分段分隔符（`5i34i wa4`），但記錄用戶顯式按下的分詞鍵 `'` 位置。
+        // 去掉 hkrime-core 的分段分隔符（`5i34i wa4`），但記錄用戶顯式按下的分詞鍵 `'` 位置。
         val cleanCodes = codes.replace(CODE_SEPARATORS, "")
         val quotePositions = collectQuotePositions(rawInput, codes, cleanCodes.length)
         val engine = parseComment(preferred)
@@ -1629,7 +1629,7 @@ object TwelveKeyPreedit {
 
     /**
      * 收集用戶顯式按下的分詞鍵 `'` 在 [cleanLen] 碼串中的偏移位置（含末尾 `'`，偏移 = cleanLen）。
-     * 優先從 librime 原始輸入 [rawInput] 讀取（因為 librime 的 preedit 常把 `'` 替換成空格），
+     * 優先從 hkrime-core 原始輸入 [rawInput] 讀取（因為 hkrime-core 的 preedit 常把 `'` 替換成空格），
      * 缺失時回退讀取 [codes] 本身。
      */
     private fun collectQuotePositions(rawInput: String?, codes: String, cleanLen: Int): Set<Int> {
@@ -1717,7 +1717,7 @@ object TwelveKeyPreedit {
     }
 
     /**
-     * 非 12 鍵方案（如 26 鍵）：把 librime preedit 中被 `speller/delimiter: " '"` 轉成空格的
+     * 非 12 鍵方案（如 26 鍵）：把 hkrime-core preedit 中被 `speller/delimiter: " '"` 轉成空格的
      * 用戶分詞鍵 `'` 還原回 `'`。未按分詞鍵的自動分隔空格保持不變。
      */
     @JvmStatic
@@ -1801,10 +1801,10 @@ object TwelveKeyPreedit {
     private fun canonicalSpelling(syllable: String): String =
         if (syllable.endsWith("w")) syllable.dropLast(1) + "u" else syllable
 
-    /** librime preedit 的光標標記 `‸`(U+2038)。 */
+    /** hkrime-core preedit 的光標標記 `‸`(U+2038)。 */
     private const val CARET_MARK = "\u2038"
 
-    /** preedit 裡的分段分隔符（librime 的 `5i34i wa4`、分詞鍵產生的 `'`）——不是用戶按下的鍵。 */
+    /** preedit 裡的分段分隔符（hkrime-core 的 `5i34i wa4`、分詞鍵產生的 `'`）——不是用戶按下的鍵。 */
     private val CODE_SEPARATORS = Regex("[\\s']")
 
     /**
@@ -1825,7 +1825,7 @@ object TwelveKeyPreedit {
     }
 
     /**
-     * 碼串 → 拼音（本地兜底）。librime 的 preedit 會用空格分隔「已消費前綴 / 半截碼」（`5i34i w`），
+     * 碼串 → 拼音（本地兜底）。hkrime-core 的 preedit 會用空格分隔「已消費前綴 / 半截碼」（`5i34i w`），
      * 所以逐段解碼；某一段切不出完整音節時退一步：找「最長可解碼頭部」，
      * 剩下半截碼逐位翻成鍵盤字母（`5i34i w` → `kiung th`），而不是回落原始碼字元。
      */
@@ -1846,7 +1846,7 @@ object TwelveKeyPreedit {
 
     /** 候選 comment → 音節列表（剝掉 `［…］` 包裝；空/無 comment 回 null）。 */
     /**
-     * 提取 librime preedit 的已選前綴：僅保留非 ASCII 且不是光標標記的文字。
+     * 提取 hkrime-core preedit 的已選前綴：僅保留非 ASCII 且不是光標標記的文字。
      */
     fun compositionPrefix(preedit: String?): String {
         if (preedit.isNullOrEmpty()) return ""
@@ -1933,7 +1933,7 @@ object TwelveKeyPreedit {
             }
         }
         // 整串切不出完整音節（只按了聲母鍵的簡拼，如 kl → "5"）：
-        // 不回寫，保持 librime 給的原編碼 preedit。
+        // 不回寫，保持 hkrime-core 給的原編碼 preedit。
         if (bestSeg[n] == Int.MAX_VALUE) {
             return null
         }

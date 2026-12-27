@@ -39,7 +39,7 @@ class KeyboardSwitcher {
     }
 
     fun newOrReset() {
-        val methodName = "\t<TrimeInit>\t" + Thread.currentThread().stackTrace[2].methodName + "\t"
+        val methodName = "\t<HkrimeInit>\t" + Thread.currentThread().stackTrace[2].methodName + "\t"
         Timber.d(methodName)
         val ims = HkrimeService.getService()
         currentDisplayWidth = ims.resources.displayMetrics.widthPixels
@@ -123,7 +123,7 @@ class KeyboardSwitcher {
     }
 
     private fun setKeyboard(id: Int) {
-        Timber.d("\t<TrimeInit>\tsetKeyboard()\t" + currentId + "->" + id)
+        Timber.d("\t<HkrimeInit>\tsetKeyboard()\t" + currentId + "->" + id)
         lastId = currentId
         if (lastId.isValidId() && keyboardAt(lastId).isLock) {
             lastLockId = lastId

@@ -53,13 +53,16 @@ internal object HkrimeSchemaMeta {
      */
     fun getSchemaValueCached(schemaId: String?, key: String?): Any? {
         if (schemaId.isNullOrEmpty() || schemaId == ".default" || key == null) return null
+        val initialized = Hkrime.isInitialized()
         val cacheKey = "$schemaId\u0000$key"
         val cached = schemaValueCache[cacheKey]
         if (cached != null) {
-            return if (cached === CACHE_NULL) null else cached
+            if (cached !== CACHE_NULL || initialized) {
+                return if (cached === CACHE_NULL) null else cached
+            }
         }
         var root = schemaRootCache[schemaId]
-        if (root == null) {
+        if (root == null || (!initialized && root === CACHE_NULL)) {
             var loaded: Any? = null
             synchronized(Hkrime.ENGINE_LOCK) {
                 try {
@@ -68,11 +71,21 @@ internal object HkrimeSchemaMeta {
                     Timber.w(e, "schema_get_value root failed: %s", schemaId)
                 }
             }
-            root = if (loaded is Map<*, *>) loaded!! else CACHE_NULL
-            if (schemaRootCache.size >= 32) {
-                clearCache()
+            if (loaded is Map<*, *>) {
+                root = loaded!!
+                if (schemaRootCache.size >= 32) {
+                    clearCache()
+                }
+                schemaRootCache[schemaId] = root
+            } else {
+                root = CACHE_NULL
+                if (initialized) {
+                    if (schemaRootCache.size >= 32) {
+                        clearCache()
+                    }
+                    schemaRootCache[schemaId] = CACHE_NULL
+                }
             }
-            schemaRootCache[schemaId] = root
         }
 
         val value: Any? = if (root is Map<*, *>) {
@@ -87,7 +100,11 @@ internal object HkrimeSchemaMeta {
                 }
             }
         }
-        schemaValueCache[cacheKey] = value ?: CACHE_NULL
+        if (value != null) {
+            schemaValueCache[cacheKey] = value
+        } else if (initialized) {
+            schemaValueCache[cacheKey] = CACHE_NULL
+        }
         return value
     }
 
@@ -104,7 +121,9 @@ internal object HkrimeSchemaMeta {
         schemaKeyboardTypeCache[schemaId]?.let { return it }
         val declared = getSchemaValueCached(schemaId, "keyboard/type")?.toString()
         val resolved = KeyboardLayoutResolver.inferSchemaType(schemaId, declared)
-        schemaKeyboardTypeCache[schemaId] = resolved
+        if (Hkrime.isInitialized() || declared != null) {
+            schemaKeyboardTypeCache[schemaId] = resolved
+        }
         return resolved
     }
 

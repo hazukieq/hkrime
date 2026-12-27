@@ -192,7 +192,7 @@ val qwertyWithNumbers: KeyboardSpec by lazy {
 ```bash
 cd hkrime
 JAVA_HOME=$HOME/openjdk/openjdk17 ./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/trime-3.2.7-debug.apk
+adb install -r app/build/outputs/apk/debug/hkrime-3.2.7-debug.apk
 ```
 
 ---

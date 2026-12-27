@@ -30,5 +30,5 @@
 ```bash
 adb -s <serial> push theme.json /sdcard/hkrime/theme.json
 adb -s <serial> shell am force-stop com.hazukieq.hkrime
-adb -s <serial> shell ime set com.hazukieq.hkrime/.TrimeImeService
+adb -s <serial> shell ime set com.hazukieq.hkrime/.ime.core.HkrimeService
 ```

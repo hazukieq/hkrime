@@ -8,7 +8,7 @@ import org.junit.Test
 
 class SchemaSpecValidatorTest {
 
-    private fun assetsRimeDir(): File {
+    private fun assetsHkrimeDir(): File {
         val candidates = listOf(
             File("app/src/main/assets/hkrime"),
             File("src/main/assets/hkrime"),
@@ -19,7 +19,7 @@ class SchemaSpecValidatorTest {
 
     @Test
     fun allBuiltinAssetsSchemasPassTomlSpec() {
-        val dir = assetsRimeDir()
+        val dir = assetsHkrimeDir()
         val builtinIds = listOf("hakka", "rime_ice")
         for (id in builtinIds) {
             val res = SchemaSpecValidator.validateSchemaFiles(dir, null, id)

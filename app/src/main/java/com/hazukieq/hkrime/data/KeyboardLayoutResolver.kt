@@ -260,4 +260,26 @@ object KeyboardLayoutResolver {
         allCandidates.firstOrNull()?.let { return it.id }
         return "letter"
     }
+
+    @JvmStatic
+    fun resolveColdStartSchemaId(
+        savedSchemaId: String?,
+        enabledSchemas: List<String>,
+        hasDefaultHakka: Boolean,
+    ): String? {
+        savedSchemaId?.trim()?.takeIf { it.isNotEmpty() && it != ".default" }?.let { return it }
+        enabledSchemas.firstOrNull { it.isNotBlank() && it != ".default" }?.let { return it.trim() }
+        return if (hasDefaultHakka) "hakka" else null
+    }
+
+    @JvmStatic
+    fun resolveColdStartLayoutId(
+        userSelectedLayout: String?,
+        savedLayoutId: String?,
+        fallbackResolved: String,
+    ): String {
+        userSelectedLayout?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+        savedLayoutId?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
+        return fallbackResolved
+    }
 }

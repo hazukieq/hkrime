@@ -323,7 +323,7 @@ open class Keyboard(context: Context) {
 
     fun printModifierKeyState(tag: String) {
         Timber.d(
-            "\t<TrimeInput>\tkeyState() ctrl=%s, alt=%s, shift=%s, sym=%s, meta=%s\t%s",
+            "\t<HkrimeInput>\tkeyState() ctrl=%s, alt=%s, shift=%s, sym=%s, meta=%s\t%s",
             hasModifier(KeyEvent.META_CTRL_ON),
             hasModifier(KeyEvent.META_ALT_ON),
             hasModifier(KeyEvent.META_SHIFT_ON),
@@ -481,7 +481,7 @@ open class Keyboard(context: Context) {
         @JvmStatic
         fun printModifierKeyState(state: Int, tag: String) {
             Timber.d(
-                "\t<TrimeInput>\tkeyState() ctrl=%s, alt=%s, shift=%s, sym=%s, meta=%s, state=%d\t%s",
+                "\t<HkrimeInput>\tkeyState() ctrl=%s, alt=%s, shift=%s, sym=%s, meta=%s, state=%d\t%s",
                 hasModifier(KeyEvent.META_CTRL_ON, state),
                 hasModifier(KeyEvent.META_ALT_ON, state),
                 hasModifier(KeyEvent.META_SHIFT_ON, state),

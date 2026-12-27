@@ -12,7 +12,7 @@ import com.hazukieq.hkrime.util.SchemaSpecValidator
 import timber.log.Timber
 
 /**
- * librime 生命週期編排：啟動維護、後台維護線程收尾、方案合規校驗、全局開關同步與通知事件分發。
+ * hkrime-core 生命週期編排：啟動維護、後台維護線程收尾、方案合規校驗、全局開關同步與通知事件分發。
  * 從 [Hkrime] 抽離，讓 [Hkrime] 專注於 JNI 契約與線程安全會話操作。
  */
 internal object HkrimeLifecycle {
@@ -80,7 +80,7 @@ internal object HkrimeLifecycle {
             PhonologySpec.updateActive(PhonologySpec.fromJson(Hkrime.get_phonology_spec()))
         }
         if (Hkrime.isOnMessage()) {
-            // 正在 librime Service::Notify 回調內（持有非遞歸 Service::mutex_）：
+            // 正在 hkrime-core Service::Notify 回調內（持有非遞歸 Service::mutex_）：
             // 同步調用 set_option 會再次觸發 Service::Notify 造成主線程自死鎖，延後到主線程下一幀執行。
             // Switch the Kotlin context immediately, before the deferred native options.
             activateNeuralSchema(HkrimeSchemaMeta.sentenceSchema(schemaId))
@@ -209,10 +209,10 @@ internal object HkrimeLifecycle {
             Timber.w("Hkrime: give up rebinding keyboard (service not ready)")
             return
         }
-        val trime = HkrimeService.getServiceOrNull()
-        if (trime != null && trime.isInputViewReady) {
+        val service = HkrimeService.getServiceOrNull()
+        if (service != null && service.isInputViewReady) {
             try {
-                trime.initKeyboard()
+                service.initKeyboard()
             } catch (e: Throwable) {
                 Timber.w(e, "Hkrime: rebind keyboard failed")
             }
@@ -228,16 +228,16 @@ internal object HkrimeLifecycle {
         if (event !is HkrimeEvent.UnknownEvent) {
             Timber.i("Notification: %s", event)
         }
-        val trime = HkrimeService.getServiceOrNull()
+        val service = HkrimeService.getServiceOrNull()
         if (event is HkrimeEvent.SchemaEvent) {
             if (messageValue == "nill" || (messageValue != null && messageValue.startsWith("nill/"))) {
                 return // applyHardwarePageSize 臨時重載佔位，忽略無意義的 UI 重建
             }
             initSchema()
-            if (trime != null) {
+            if (service != null) {
                 mainHandler.post {
                     try {
-                        trime.initKeyboard()
+                        service.initKeyboard()
                     } catch (t: Throwable) {
                         Timber.w(t, "Notification: initKeyboard failed")
                     }
@@ -247,14 +247,14 @@ internal object HkrimeLifecycle {
         } else if (event is HkrimeEvent.OptionEvent) {
             Hkrime.refreshStatus()
             Hkrime.getContexts() // 切換中英文、簡繁體時更新候選
-            if (trime != null && messageValue != null) {
+            if (service != null && messageValue != null) {
                 val value = !messageValue.startsWith("!")
                 val option = messageValue.substring(if (value) 0 else 1)
                 mainHandler.post {
-                    if (trime.isHardwareKeyboardModeActive) {
-                        trime.onHardwareOptionChanged(option, value)
+                    if (service.isHardwareKeyboardModeActive) {
+                        service.onHardwareOptionChanged(option, value)
                     } else {
-                        trime.textInputManager.onOptionChanged(option, value)
+                        service.textInputManager.onOptionChanged(option, value)
                     }
                 }
             }

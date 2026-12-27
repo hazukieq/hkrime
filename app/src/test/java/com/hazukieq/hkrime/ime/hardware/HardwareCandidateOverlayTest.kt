@@ -8,7 +8,7 @@ import org.junit.Test
 class HardwareCandidateOverlayTest {
 
     @Test
-    fun enginePageReflectsRimeMenuState() {
+    fun enginePageReflectsNativeMenuState() {
         val page0 = HardwareEnginePage(
             items = listOf(
                 HardwareEnginePage.Item("你好", "ni hao"),

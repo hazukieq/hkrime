@@ -217,12 +217,13 @@ class QuickSheetPanelController(
         val prefs = AppPrefs.defaultInstance().looks
         val overrideId = prefs.selectedKeyboardLayout(schemaId)
         val isHwActive = overrideId == com.hazukieq.hkrime.data.KeyboardLayoutResolver.LAYOUT_HANDWRITING
-        val activeId = if (isHwActive) {
-            com.hazukieq.hkrime.data.KeyboardLayoutResolver.LAYOUT_HANDWRITING
-        } else {
-            cfg?.resolvedDefaultLayoutId.orEmpty()
-        }
         val layouts = cfg?.availableLayoutsForCurrentSchema.orEmpty()
+        val liveKeyboardId = HkrimeService.getServiceOrNull()?.keyboardSwitcher?.getCurrentKeyboardName().orEmpty()
+        val activeId = when {
+            isHwActive -> com.hazukieq.hkrime.data.KeyboardLayoutResolver.LAYOUT_HANDWRITING
+            liveKeyboardId.isNotEmpty() && layouts.any { it.id == liveKeyboardId } -> liveKeyboardId
+            else -> cfg?.resolvedDefaultLayoutId.orEmpty()
+        }
 
         titleView.text = if (schemaName.isNotEmpty()) "键盘布局 · $schemaName" else "键盘布局"
         if (overrideId.isNotEmpty()) {
@@ -248,7 +249,7 @@ class QuickSheetPanelController(
                 tagText = formatKeyboardType(info.type),
                 selected = isCurrent,
                 onClick = {
-                    if (!isCurrent) {
+                    if (!isCurrent || liveKeyboardId != info.id) {
                         prefs.setSelectedKeyboardLayout(schemaId, info.id)
                         hide()
                         HkrimeService.getServiceOrNull()?.initKeyboard()

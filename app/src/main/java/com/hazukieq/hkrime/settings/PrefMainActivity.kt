@@ -77,7 +77,7 @@ class PrefMainActivity :
         headerBack = findViewById(R.id.header_back)
         findViewById<TextView>(R.id.header_subtitle).text = getString(R.string.hkrime_app_name)
         headerBack.setOnClickListener { onBackPressed() }
-        findViewById<android.view.View>(R.id.header_deploy).setOnClickListener { deployRime() }
+        findViewById<android.view.View>(R.id.header_deploy).setOnClickListener { deployEngine() }
         findViewById<android.view.View>(R.id.header_about).setOnClickListener {
             startActivity(Intent(this, AboutActivity::class.java))
         }
@@ -130,7 +130,7 @@ class PrefMainActivity :
         }
     }
 
-    private fun deployRime() {
+    private fun deployEngine() {
         val progressDialog = createLoadingDialog(this, R.string.deploy_progress)
         progressDialog.show()
         HkrimeService.getServiceOrNull()?.initKeyboard()

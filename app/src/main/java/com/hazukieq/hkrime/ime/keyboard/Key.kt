@@ -184,13 +184,13 @@ class Key(private val mKeyboard: Keyboard) {
     }
 
     // HkrimeService 把 function 键消费掉了，因此键盘只处理 function 键以外的修饰键
-    val isTrimeModifierKey: Boolean
-        get() = isTrimeModifierKey(code)
+    val isImeModifierKey: Boolean
+        get() = isImeModifierKey(code)
 
     fun printModifierKeyState(invalidKey: String) {
-        if (isTrimeModifierKey) {
+        if (isImeModifierKey) {
             Timber.d(
-                "\t<TrimeInput>\tkeyState() key=%s, isShifted=%s, on=%s, invalidKey=%s",
+                "\t<HkrimeInput>\tkeyState() key=%s, isShifted=%s, on=%s, invalidKey=%s",
                 label,
                 mKeyboard.hasModifier(modifierKeyOnMask),
                 isOn,
@@ -200,9 +200,9 @@ class Key(private val mKeyboard: Keyboard) {
     }
 
     fun printModifierKeyState() {
-        if (isTrimeModifierKey) {
+        if (isImeModifierKey) {
             Timber.d(
-                "\t<TrimeInput>\tkeyState() key=%s, isShifted=%s, on=%s",
+                "\t<HkrimeInput>\tkeyState() key=%s, isShifted=%s, on=%s",
                 label,
                 mKeyboard.hasModifier(modifierKeyOnMask),
                 isOn,
@@ -348,7 +348,7 @@ class Key(private val mKeyboard: Keyboard) {
         fun getPresetKeys(): Map<String, Map<String, String>>? = presetKeys
 
         @JvmStatic
-        fun isTrimeModifierKey(keycode: Int): Boolean {
+        fun isImeModifierKey(keycode: Int): Boolean {
             if (keycode == KeyEvent.KEYCODE_FUNCTION) return false
             return KeyEvent.isModifierKey(keycode)
         }

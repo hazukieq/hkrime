@@ -29,7 +29,7 @@ import com.hazukieq.hkrime.ime.keyboard.Key
 
 /**
  * 物理鍵盤接手模式獨立控制器（與觸屏軟鍵盤模式徹底隔離）：
- * - 按鍵直連 librime 引擎（對齊 Linux ibus-rime）：
+ * - 按鍵直連 hkrime-core 引擎（對齊 Linux ibus-rime）：
  *   - `←` / `→` 由引擎 `navigator` 編輯 preedit 游標；
  *   - `↑` / `↓` 由引擎 `selector` 切換高亮候選（跨邊界自動翻頁）；
  *   - `-` / `=` / `PageUp` / `PageDown` / `,` / `.` 由引擎 `key_binder` + `selector` 翻頁；
@@ -88,7 +88,7 @@ class HardwareKeyboardController(
             if (handled) {
                 service.updateComposing()
             } else {
-                sendEngineKey(Event.getRimeEvent(KeyEvent.KEYCODE_PAGE_DOWN, 0))
+                sendEngineKey(Event.getEngineEvent(KeyEvent.KEYCODE_PAGE_DOWN, 0))
             }
         }
         setOnBoundsChanged { immediate -> requestRecomputeInsets(immediate) }
@@ -152,7 +152,7 @@ class HardwareKeyboardController(
         if (!isSymbolShowing && !isClipboardShowing && !isMenuShowing) {
             return@OnKeyListener false
         }
-        if (Key.isTrimeModifierKey(keyCode)) return@OnKeyListener false
+        if (Key.isImeModifierKey(keyCode)) return@OnKeyListener false
         when (event.action) {
             KeyEvent.ACTION_DOWN -> onKeyDown(event)
             KeyEvent.ACTION_UP -> onKeyUp(event)
@@ -537,10 +537,10 @@ class HardwareKeyboardController(
     }
 
     /**
-     * 按鍵直連 librime 引擎（對齊 ibus-rime）：
+     * 按鍵直連 hkrime-core 引擎（對齊 ibus-rime）：
      * - 修飾鍵（Shift_L / Shift_R / Ctrl / Alt）：按下傳 `(keysym, 0)` 給引擎 `ascii_composer`，
      *   並返回 `false` 讓 Android 維持修飾狀態以支援組合鍵。
-     * - 一般按鍵：直接轉為 X11/Hkrime `(keysym, mask)` 交由 librime 處理；
+     * - 一般按鍵：直接轉為 X11/Hkrime `(keysym, mask)` 交由 hkrime-core 處理；
      *   若引擎消費（返回 `true`），則提交引擎產出的文字並刷新懸浮候選層。
      */
     fun onKeyDown(event: KeyEvent): Boolean {
@@ -578,26 +578,26 @@ class HardwareKeyboardController(
 
         // 若符號、剪切板或方案/開關懸浮層打開，優先由懸浮層獨佔鍵盤導航（修飾鍵放行以維持 meta 狀態）
         if (isSymbolShowing) {
-            if (Key.isTrimeModifierKey(keyCode)) return false
+            if (Key.isImeModifierKey(keyCode)) return false
             consumedDownKeys.add(keyCode)
             return symbolOverlay.handleKeyDown(event)
         }
         if (isClipboardShowing) {
-            if (Key.isTrimeModifierKey(keyCode)) return false
+            if (Key.isImeModifierKey(keyCode)) return false
             consumedDownKeys.add(keyCode)
             return clipboardOverlay.handleKeyDown(event)
         }
         if (isMenuShowing) {
-            if (Key.isTrimeModifierKey(keyCode)) return false
+            if (Key.isImeModifierKey(keyCode)) return false
             consumedDownKeys.add(keyCode)
             return menuOverlay.handleKeyDown(event)
         }
 
-        // 修飾鍵與 CapsLock（Shift_L / Shift_R / Caps_Lock 等）：直傳給 librime ascii_composer
+        // 修飾鍵與 CapsLock（Shift_L / Shift_R / Caps_Lock 等）：直傳給 hkrime-core ascii_composer
         if (isAsciiSwitchKey(keyCode)) {
             if (event.repeatCount == 0) {
-                val rimeEvent = Event.getRimeEvent(keyCode, 0)
-                sendEngineKey(rimeEvent, refreshIfHandled = true)
+                val engineEvent = Event.getEngineEvent(keyCode, 0)
+                sendEngineKey(engineEvent, refreshIfHandled = true)
             }
             return false
         }
@@ -616,7 +616,7 @@ class HardwareKeyboardController(
             val action = synchronized(Hkrime.ENGINE_LOCK) {
                 val res = activeCandidateSource().handleComposingKey(event, vertical = vertical)
                 if (res == HardwareCandidateSource.KeyAction.COMMITTED) {
-                    service.activeEditorInstance.commitRimeText(updateUi = false)
+                    service.activeEditorInstance.commitEngineText(updateUi = false)
                 }
                 res
             }
@@ -633,8 +633,8 @@ class HardwareKeyboardController(
             keyCode
         }
 
-        val rimeEvent = mapKeyEventToRime(event, mappedKeyCode) ?: return false
-        val handled = sendEngineKey(rimeEvent, refreshIfHandled = true)
+        val engineEvent = mapKeyEventToEngine(event, mappedKeyCode) ?: return false
+        val handled = sendEngineKey(engineEvent, refreshIfHandled = true)
         if (handled) {
             consumedDownKeys.add(keyCode)
         } else if ((candidateOverlay.isShowing || Hkrime.isComposing()) && event.unicodeChar in 0x20..0x7E) {
@@ -650,7 +650,7 @@ class HardwareKeyboardController(
     }
 
     /**
-     * 按鍵釋放直連 librime 引擎：
+     * 按鍵釋放直連 hkrime-core 引擎：
      * - 修飾鍵（Shift_L / Shift_R 等）：發送 `META_RELEASE_ON` 讓 `ascii_composer` 完成單擊中英切換，
      *   偵測到 `ascii_mode` 變更即在光標旁彈出 macOS 風格「中 / 英」膠囊。
      * - 已被 `onKeyDown` 消費的一般鍵：吞掉釋放事件，防止漏給宿主。
@@ -663,8 +663,8 @@ class HardwareKeyboardController(
         if (isAsciiSwitchKey(keyCode)) {
             val prevAscii = Hkrime.isAsciiMode()
             val prevComposing = Hkrime.isComposing()
-            val rimeEvent = Event.getRimeEvent(keyCode, Hkrime.META_RELEASE_ON)
-            val handled = sendEngineKey(rimeEvent, refreshIfHandled = false)
+            val engineEvent = Event.getEngineEvent(keyCode, Hkrime.META_RELEASE_ON)
+            val handled = sendEngineKey(engineEvent, refreshIfHandled = false)
             val newAscii = Hkrime.isAsciiMode()
             if (handled || prevComposing != Hkrime.isComposing() || newAscii != prevAscii) {
                 service.updateComposing()
@@ -738,33 +738,33 @@ class HardwareKeyboardController(
         }
     }
 
-    private fun mapKeyEventToRime(event: KeyEvent, mappedKeyCode: Int): IntArray? {
+    private fun mapKeyEventToEngine(event: KeyEvent, mappedKeyCode: Int): IntArray? {
         // 帶 Ctrl / Alt / Meta 組合鍵時，走標準 KeyEvent -> HkrimeKeycode 映射以保留修飾位（如 Ctrl+p/n/b/f/Shift+2）
         if (hasCtrlOrAlt(event) || event.isMetaPressed) {
-            val rimeEvent = Event.getRimeEvent(mappedKeyCode, event.metaState)
-            return if (Hkrime.isVoidKeycode(rimeEvent[0])) null else rimeEvent
+            val engineEvent = Event.getEngineEvent(mappedKeyCode, event.metaState)
+            return if (Hkrime.isVoidKeycode(engineEvent[0])) null else engineEvent
         }
         // 非組合鍵的可列印 ASCII（0x21..0x7E：字母、數字、- = , . ' ; ! ? 等），
-        // X11 / librime keysym 直接等於其 ASCII 碼位，與 ibus-rime 完全一致。
+        // X11 / hkrime-core keysym 直接等於其 ASCII 碼位，與 ibus-rime 完全一致。
         val unicode = event.unicodeChar
         if (unicode in 0x21..0x7E) {
             return intArrayOf(unicode, 0)
         }
         // 方向鍵、翻頁鍵、空格（含 Shift+Space）、回車、退格、Delete、Home/End、Tab、Escape、F1..F12
-        val rimeEvent = Event.getRimeEvent(mappedKeyCode, event.metaState)
-        return if (Hkrime.isVoidKeycode(rimeEvent[0])) null else rimeEvent
+        val engineEvent = Event.getEngineEvent(mappedKeyCode, event.metaState)
+        return if (Hkrime.isVoidKeycode(engineEvent[0])) null else engineEvent
     }
 
-    private fun sendEngineKey(rimeEvent: IntArray, refreshIfHandled: Boolean = true): Boolean {
+    private fun sendEngineKey(engineEvent: IntArray, refreshIfHandled: Boolean = true): Boolean {
         val handled: Boolean
         val committed: Boolean
         synchronized(Hkrime.ENGINE_LOCK) {
             if (!Hkrime.isAsciiMode() && Hkrime.isComposing()) {
                 val allowAppend =
-                    (rimeEvent[1] and (Hkrime.META_RELEASE_ON or Hkrime.META_CTRL_ON or Hkrime.META_ALT_ON)) == 0
+                    (engineEvent[1] and (Hkrime.META_RELEASE_ON or Hkrime.META_CTRL_ON or Hkrime.META_ALT_ON)) == 0
                 if (CompositionInput.shouldBlockOverLimit(
                         Hkrime.getInput(),
-                        rimeEvent[0],
+                        engineEvent[0],
                         allowAppend,
                     )
                 ) {
@@ -772,8 +772,8 @@ class HardwareKeyboardController(
                     return true
                 }
             }
-            handled = Hkrime.onKey(rimeEvent)
-            committed = service.activeEditorInstance.commitRimeText(updateUi = false)
+            handled = Hkrime.onKey(engineEvent)
+            committed = service.activeEditorInstance.commitEngineText(updateUi = false)
         }
         if ((handled || committed) && refreshIfHandled) {
             service.updateComposing()
@@ -786,7 +786,7 @@ class HardwareKeyboardController(
         synchronized(Hkrime.ENGINE_LOCK) {
             ok = activeCandidateSource().selectSlot(slotIndex)
             if (ok) {
-                service.activeEditorInstance.commitRimeText(updateUi = false)
+                service.activeEditorInstance.commitEngineText(updateUi = false)
             }
         }
         if (ok) {
@@ -1157,7 +1157,7 @@ class HardwareKeyboardController(
         event.isCtrlPressed || event.isAltPressed
 
     private fun isAsciiSwitchKey(keyCode: Int): Boolean =
-        Key.isTrimeModifierKey(keyCode) || keyCode == KeyEvent.KEYCODE_CAPS_LOCK
+        Key.isImeModifierKey(keyCode) || keyCode == KeyEvent.KEYCODE_CAPS_LOCK
 
     private fun isSystemIgnoredKey(keyCode: Int): Boolean = when (keyCode) {
         KeyEvent.KEYCODE_MENU,

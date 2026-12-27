@@ -53,39 +53,48 @@ internal class HkrimeWarmupCoordinator(
         }
     }
 
-    fun hasSchemaLayoutMismatch(trime: HkrimeService, liveSchema: String?): Boolean {
+    fun hasSchemaLayoutMismatch(service: HkrimeService, liveSchema: String?): Boolean {
         if (liveSchema.isNullOrEmpty() || liveSchema == ".default") return false
-        if (liveSchema != trime.imeConfig.schemaId) return true
-        val switcher = trime.keyboardSwitcher ?: return false
-        return switcher.keyboardNames.isNotEmpty() &&
-            switcher.keyboardNames[0] != trime.imeConfig.resolvedDefaultLayoutId
+        if (liveSchema != service.imeConfig.schemaId) return true
+        val switcher = service.keyboardSwitcher ?: return false
+        val resolvedDefault = service.imeConfig.resolvedDefaultLayoutId
+        if (switcher.keyboardNames.isNotEmpty() && switcher.keyboardNames[0] != resolvedDefault) {
+            return true
+        }
+        if (switcher.currentId == 0 && switcher.keyboardNames.isNotEmpty() &&
+            switcher.getCurrentKeyboardName() != resolvedDefault
+        ) {
+            return true
+        }
+        val renderedKb = service.currentRenderedKeyboard()
+        return renderedKb != null && renderedKb !== switcher.currentKeyboard
     }
 
     fun onAsyncEngineReady(
-        trime: HkrimeService,
+        service: HkrimeService,
         onHardwareReady: () -> Unit,
-        onUpdateRimeOption: () -> Unit,
+        onUpdateEngineOption: () -> Unit,
     ) {
         if (!Hkrime.isInitialized()) return
         if (!Hkrime.isEmpty()) {
             PhonologySpec.updateActive(PhonologySpec.fromJson(Hkrime.getPhonologySpecJson()))
         }
-        if (trime.isHardwareKeyboardModeActive) {
+        if (service.isHardwareKeyboardModeActive) {
             onHardwareReady()
             return
         }
         val liveSchema = Hkrime.getSchemaId()
-        if (Hkrime.consumeKeyboardRebindPending() || hasSchemaLayoutMismatch(trime, liveSchema)) {
+        if (Hkrime.consumeKeyboardRebindPending() || hasSchemaLayoutMismatch(service, liveSchema)) {
             Timber.i(
                 "onAsyncEngineReady: rebind keyboard for schema=%s (configSchema=%s)",
                 liveSchema,
-                trime.imeConfig.schemaId,
+                service.imeConfig.schemaId,
             )
-            trime.initKeyboard()
+            service.initKeyboard()
         } else {
-            trime.syncHandwritingLayoutState()
+            service.syncHandwritingLayoutState()
         }
-        onUpdateRimeOption()
+        onUpdateEngineOption()
         val pendingAscii = pendingAsciiModeAfterWarmup
         if (pendingAscii != null) {
             pendingAsciiModeAfterWarmup = null

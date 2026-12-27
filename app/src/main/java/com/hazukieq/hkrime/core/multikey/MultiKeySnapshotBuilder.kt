@@ -7,9 +7,11 @@ import com.hazukieq.hkrime.core.panel.PanelSnapshotCommon
 import com.hazukieq.hkrime.core.panel.PanelTuning
 
 import com.hazukieq.hkrime.core.Hkrime
+import com.hazukieq.hkrime.core.nativeengine.HkCoreEngineAdapter
 import com.hazukieq.hkrime.core.panel.CandidateItem
 import com.hazukieq.hkrime.core.panel.EngineCandidateSpan
 import com.hazukieq.hkrime.core.panel.Fallback
+import com.hazukieq.hkrime.core.panel.INITIAL_CHAR_SEGMENT
 import com.hazukieq.hkrime.core.panel.INITIAL_LETTER_SEGMENT
 import com.hazukieq.hkrime.core.panel.RECOMMEND_SEGMENT
 import com.hazukieq.hkrime.core.panel.RecommendationLayer
@@ -37,6 +39,32 @@ object MultiKeySnapshotBuilder {
         preFetchedSnapshot: List<Array<String>>? = null,
         preFetchedInlinePrefix: String? = null,
         prefixCandidates: List<CandidateItem> = emptyList(),
+        profile: MultiKeyProfile = MultiKeyProfile.active,
+    ): PanelSnapshot = buildWithPrefetch(
+        local = local,
+        maxCandidates = maxCandidates,
+        wantGroups = wantGroups,
+        candidatesOverride = candidatesOverride,
+        phonetics = phonetics,
+        preFetchedSnapshot = preFetchedSnapshot,
+        preFetchedInlinePrefix = preFetchedInlinePrefix,
+        prefixCandidates = prefixCandidates,
+        preFetchedSidebar = null,
+        preFetchedFirstChars = null,
+        profile = profile,
+    )
+
+    internal fun buildWithPrefetch(
+        local: EngineLocalState,
+        maxCandidates: Int = PanelTuning.MAX_CANDIDATES,
+        wantGroups: Boolean = true,
+        candidatesOverride: List<CandidateItem>? = null,
+        phonetics: List<PhoneticSelection> = emptyList(),
+        preFetchedSnapshot: List<Array<String>>? = null,
+        preFetchedInlinePrefix: String? = null,
+        prefixCandidates: List<CandidateItem> = emptyList(),
+        preFetchedSidebar: List<HkCoreEngineAdapter.NativeSidebarSyllable>? = null,
+        preFetchedFirstChars: List<String>? = null,
         profile: MultiKeyProfile = MultiKeyProfile.active,
     ): PanelSnapshot {
         if (local.isEmpty) return PanelSnapshot.EMPTY
@@ -84,7 +112,20 @@ object MultiKeySnapshotBuilder {
         }
 
         if (phonetics.isNotEmpty()) {
-            return phoneticSnapshot(local, flat, wantGroups, phonetics, degraded, maxCandidates, hasEngineMore, profile)
+            return phoneticSnapshot(
+                local = local,
+                flat = flat,
+                wantGroups = wantGroups,
+                phonetics = phonetics,
+                degraded = degraded,
+                maxCandidates = maxCandidates,
+                hasEngineMore = hasEngineMore,
+                useNativeSpans = (candidatesOverride == null),
+                preFetchedInlinePrefix = preFetchedInlinePrefix,
+                preFetchedSidebar = preFetchedSidebar,
+                preFetchedFirstChars = preFetchedFirstChars,
+                profile = profile,
+            )
         }
 
         val barOrdered = if (wantGroups && flat.size > PanelTuning.BAR_CANDIDATES) {
@@ -93,7 +134,13 @@ object MultiKeySnapshotBuilder {
             flat
         }
         val inputBinder = CandidateSelection.InputBinder(remaining, consumedEnd)
-        val sidebarConfirm = confirmGroups(remaining, emptyList(), profile)
+        val sidebarConfirm = confirmGroups(
+            code = remaining,
+            phonetics = emptyList(),
+            profile = profile,
+            preFetchedSidebar = preFetchedSidebar,
+            allowNativeSidebarQuery = (candidatesOverride == null),
+        )
         val firstSegmentSyllables = sidebarConfirm
             .asSequence()
             .filter { it.segment != INITIAL_LETTER_SEGMENT && it.reading.isNotBlank() }
@@ -169,11 +216,16 @@ object MultiKeySnapshotBuilder {
         degraded: Boolean,
         maxCandidates: Int,
         hasEngineMore: Boolean,
+        useNativeSpans: Boolean,
+        preFetchedInlinePrefix: String?,
+        preFetchedSidebar: List<HkCoreEngineAdapter.NativeSidebarSyllable>?,
+        preFetchedFirstChars: List<String>?,
         profile: MultiKeyProfile,
     ): PanelSnapshot {
         val code = local.remaining
         val plan = CandidateInputBoundary.InputPlan(code)
         val binder = CandidateSelection.InputBinder(code, local.consumedEnd)
+        val confirmedTotalEnd = phonetics.sumOf { it.code.length }.coerceAtMost(code.length)
         val matchCache = HashMap<Pair<String, Int>, Boolean>()
         val matched = ArrayList<CandidateItem>(flat.size)
         val barMatched = ArrayList<CandidateItem>(minOf(flat.size, PanelTuning.BAR_CANDIDATES))
@@ -182,8 +234,21 @@ object MultiKeySnapshotBuilder {
             val span = item.inputSpan ?: return@forEachIndexed
             val ok = matchCache.getOrPut(span.reading to span.end) {
                 val parsedTokens = PanelSnapshotCommon.splitReadingTokens(span.reading)
-                PhoneticSelection.matches(span.reading, phonetics, parsedTokens) &&
+                if (!PhoneticSelection.matches(span.reading, phonetics, parsedTokens)) {
+                    false
+                } else if (useNativeSpans && rawItem.engineSpan != null) {
+                    if (parsedTokens.size <= phonetics.size) {
+                        val segEnd = phonetics.take(parsedTokens.size).sumOf { it.code.length }.coerceAtMost(code.length)
+                        var coreEnd = segEnd
+                        while (coreEnd > 0 && (code[coreEnd - 1] == '\'' || code[coreEnd - 1].isWhitespace())) coreEnd--
+                        span.end in coreEnd..code.length &&
+                            (span.end <= segEnd || code.substring(segEnd, span.end).all { it == '\'' || it.isWhitespace() })
+                    } else {
+                        span.end > confirmedTotalEnd && span.end <= code.length
+                    }
+                } else {
                     PhoneticSelection.matchesInput(span.reading, code, span.end, phonetics, parsedTokens, plan)
+                }
             }
             if (ok) {
                 matched.add(item)
@@ -194,13 +259,31 @@ object MultiKeySnapshotBuilder {
         val first = phonetics.firstOrNull()
         val exactRun = phonetics.takeWhile { !it.initialOnly && it.reading.isNotBlank() }
         val confirmedExactEnd = exactRun.sumOf { it.code.length }
+        val firstRestCode = if (first != null && first.code.length <= code.length) {
+            code.substring(first.code.length)
+        } else {
+            ""
+        }
         val nativeFirstChars = if (first != null && !first.initialOnly && first.reading.isNotBlank()) {
-            runCatching { Hkrime.query_syllable_chars(first.reading, 64) }
-                .getOrNull()
-                ?.map { ch ->
-                    binder.bind(CandidateItem(ch, first.reading, -1, segment = 0, sourceType = "char"))
-                }
-                .orEmpty()
+            val rawChars = preFetchedFirstChars ?: if (useNativeSpans) {
+                runCatching { Hkrime.query_syllable_chars(first.reading, 64)?.toList() }
+                    .getOrNull()
+                    .orEmpty()
+            } else {
+                emptyList()
+            }
+            rawChars.map { ch ->
+                binder.bind(
+                    CandidateItem(
+                        text = ch,
+                        comment = first.reading,
+                        index = -1,
+                        segment = INITIAL_CHAR_SEGMENT,
+                        restCode = firstRestCode,
+                        sourceType = "char",
+                    ),
+                )
+            }
         } else {
             emptyList()
         }
@@ -232,12 +315,23 @@ object MultiKeySnapshotBuilder {
         } else {
             flat.take(PanelTuning.BAR_ITEMS).map(binder::bind)
         }
-        val sidebarConfirm = confirmGroups(code, phonetics, profile)
+        val sidebarConfirm = confirmGroups(
+            code = code,
+            phonetics = phonetics,
+            profile = profile,
+            preFetchedSidebar = preFetchedSidebar,
+            allowNativeSidebarQuery = useNativeSpans,
+        )
         val groups = if (wantGroups) {
             listOf(SyllableGroup("", emptyList(), recommend, RECOMMEND_SEGMENT)) +
                 sidebarConfirm
         } else emptyList()
         val preview = bar.firstOrNull()?.text.orEmpty()
+        val inlinePrefix = preFetchedInlinePrefix ?: if (useNativeSpans) {
+            runCatching { Hkrime.getCompositionPrefix() }.getOrDefault("")
+        } else {
+            ""
+        }
         DiagLog.d(
             "snapshot",
             "build code=${local.input} mode=multikey-confirm(${profile.id}) wantGroups=$wantGroups" +
@@ -254,7 +348,7 @@ object MultiKeySnapshotBuilder {
             barEntries = bar,
             recommend = recommend,
             previewText = preview,
-            inlineText = runCatching { Hkrime.getCompositionPrefix() }.getOrDefault("") + preview,
+            inlineText = inlinePrefix + preview,
             contextKey = local.contextKey,
             rawPreedit = local.rawPreedit,
             initialChoices = PanelSnapshotCommon.phoneticLetterChoices(code, phonetics),
@@ -278,6 +372,10 @@ object MultiKeySnapshotBuilder {
         // 撤銷音節/聲母確認（約束放寬）時，previous 僅含舊約束篩選後的子集，
         // 未命中緩存時不以舊約束子集充當放寬結果，等待後台引擎重放真實候選。
         if (phonetics.size < previous.phonetics.size) return null
+        val pending = PhoneticSelection.pending(remaining, phonetics)
+        // 純 SchemaDriven 模式下禁止在主線程樂觀讀取尚未 flush 的舊引擎 query_sidebar_syllables，
+        // 交由後台 refreshTwelveKey 在數毫秒內原子產出候選/preedit/左列嚴格同幀的真實快照。
+        if (profile is MultiKeyProfile.SchemaDriven && pending.isNotEmpty()) return null
         val binder = CandidateSelection.InputBinder(remaining, 0)
         val pool = if (previous.recommend.isNotEmpty()) previous.recommend else previous.barEntries
         val prevFirst = previous.phonetics.firstOrNull()
@@ -300,7 +398,11 @@ object MultiKeySnapshotBuilder {
         val words = matched.distinctBy { it.text }
         val recommend = words.take(PanelTuning.CONFIRM_RECOMMEND_LIMIT)
         val bar = words.take(PanelTuning.BAR_ITEMS)
-        val sidebarConfirm = confirmGroups(remaining, phonetics, profile)
+        val sidebarConfirm = if (pending.isEmpty() && previous.sidebarGroups.isNotEmpty()) {
+            previous.sidebarGroups
+        } else {
+            confirmGroups(remaining, phonetics, profile, preFetchedSidebar = null, allowNativeSidebarQuery = false)
+        }
         val groups = listOf(SyllableGroup("", emptyList(), recommend, RECOMMEND_SEGMENT)) +
             sidebarConfirm
         val preview = bar.firstOrNull()?.text.orEmpty()
@@ -335,6 +437,8 @@ object MultiKeySnapshotBuilder {
         code: String,
         phonetics: List<PhoneticSelection>,
         profile: MultiKeyProfile = MultiKeyProfile.active,
+        preFetchedSidebar: List<HkCoreEngineAdapter.NativeSidebarSyllable>? = null,
+        allowNativeSidebarQuery: Boolean = true,
     ): List<SyllableGroup> {
         val pending = PhoneticSelection.pending(code, phonetics)
         val segCode = if (pending.isNotEmpty()) {
@@ -344,9 +448,10 @@ object MultiKeySnapshotBuilder {
         }
         if (segCode.isEmpty()) return emptyList()
 
-        // 生產環境優先直接消費 hkrime-core 引擎音節欄（100% 基於已載入 .hkdict，零幽靈音節）；
+        // 生產環境優先直接消費 hkrime-core 引擎音節欄（100% 基於已載入 .hkdict，零幽靈音節；
+        // pending 為空即 atTail 時，引擎同樣返回末段同碼兄弟音節以便原地切換）；
         // 離線純 JVM 單測未載入 native 引擎時回退 profile.syllablesCompletingPrefix。
-        val nativeSidebar = if (pending.isNotEmpty()) {
+        val nativeSidebar = preFetchedSidebar ?: if (allowNativeSidebarQuery) {
             runCatching { Hkrime.query_sidebar_syllables(PanelTuning.MAX_CONFIRM_SYLLABLES) }
                 .getOrDefault(emptyList())
         } else {
@@ -364,17 +469,24 @@ object MultiKeySnapshotBuilder {
         } else {
             InitialDisambiguation.choices(segCode)
         }
+        val last = if (pending.isEmpty()) phonetics.lastOrNull() else null
 
-        // 單鍵（如 9 鍵 `3` = def）：將單字母完整音節（`e`）與聲母（`d`, `f`）合併按自然鍵位字母序排列，
-        // 初始態 / 點 e / 點 f 永遠固定顯示 `d, e, f`，絕不跳位重排。
+        // 單鍵（如 9 鍵 `3` = def 或 12 鍵含組合聲母 `ng`/`th`/`nz`）：將單鍵完整音節與聲母
+        // 按原始按鍵 token 順序合併排列，初始態 / 點完整音節 / 點聲母永遠固定順序，絕不跳位重排或拆散組合聲母。
         if (segCode.length == 1) {
-            val syllableSet = syllables.toSet()
-            val keyOrder = profile.keyLetters(segCode[0]).map { it.toString() }
-            val merged = LinkedHashSet<String>(keyOrder.size + syllables.size + letters.size)
+            val syllableSet = LinkedHashSet(syllables)
+            if (last != null && !last.initialOnly && last.reading.isNotBlank()) {
+                syllableSet.add(last.reading)
+            }
+            val keyOrder = MultiKeyTokenBindings.snapshot()[segCode[0]]
+                ?.map { it.lowercase() }
+                ?.takeIf { it.isNotEmpty() }
+                ?: profile.keyLetters(segCode[0]).map { it.toString() }
+            val merged = LinkedHashSet<String>(keyOrder.size + syllableSet.size + letters.size)
             for (k in keyOrder) {
                 if (k in syllableSet || k in letters) merged.add(k)
             }
-            for (s in syllables) merged.add(s)
+            for (s in syllableSet) merged.add(s)
             for (l in letters) merged.add(l)
             return merged.map { token ->
                 if (token in syllableSet) {
@@ -388,7 +500,6 @@ object MultiKeySnapshotBuilder {
         // 多鍵段（如 `32` = da/fa）：先列完整音節，再列首鍵未重複的聲母，pending 與 atTail 走同一套順序。
         val rows = ArrayList<SyllableGroup>(syllables.size + letters.size)
         val seen = HashSet<String>(syllables.size + letters.size)
-        val last = if (pending.isEmpty()) phonetics.lastOrNull() else null
         val orderedSyllables = if (last != null && !last.initialOnly && last.reading.isNotBlank() && last.reading !in syllables) {
             listOf(last.reading) + syllables
         } else {

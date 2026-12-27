@@ -11,8 +11,8 @@ android {
         targetSdkVersion 33
         versionCode 20220701
         versionName "3.2.7"
-        setProperty("archivesBaseName", "trime-$versionName")
-        resValue "string", "trime_url", getGitUrl()
+        setProperty("archivesBaseName", "hkrime-$versionName")
+        resValue "string", "hkrime_url", getGitUrl()
         buildConfigField 'String', 'BUILD_INFO' , '"' + getBuildInfo() + '"'
         buildConfigField 'String', 'BUILD_VERSION' , '"' + "$versionName" + '-g'+ getGitVersion()+ '-' + getBuildDate()  +  '"'
 

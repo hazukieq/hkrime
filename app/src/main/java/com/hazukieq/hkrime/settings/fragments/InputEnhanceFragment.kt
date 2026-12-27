@@ -41,7 +41,7 @@ class InputEnhanceFragment :
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        val trime = HkrimeService.getServiceOrNull()
+        val service = HkrimeService.getServiceOrNull()
         AppPrefs.defaultInstance().sync()
         when (key) {
             AppPrefs.Keyboard.GLOBAL_TRADITIONAL,
@@ -56,7 +56,7 @@ class InputEnhanceFragment :
             AppPrefs.Keyboard.ONCT_CUSTOM_RULES,
             -> {
                 Hkrime.syncGlobalSwitches()
-                trime?.resetCandidate()
+                service?.resetCandidate()
                 refreshOnctCustomRulesSummary()
             }
         }

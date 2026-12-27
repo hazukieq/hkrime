@@ -99,7 +99,7 @@ object DeployLog {
             val userDirForGlog = runCatching { File(AppPrefs.defaultInstance().conf.userDataDir) }.getOrNull()
             file.appendText(
                 header + "\n" +
-                    "--- librime glog (complete, this deploy) ---\n" +
+                    "--- engine log (complete, this deploy) ---\n" +
                     collectGlog(userDirForGlog, session) + "\n" +
                     "--- app logcat (this deploy) ---\n" +
                     collectLogcat(session) + "\n",
@@ -128,7 +128,7 @@ object DeployLog {
      */
     private fun collectGlog(userDir: File?, session: Session): String {
         val files = glogFiles(userDir)
-        if (files.isEmpty()) return "(no librime glog files)"
+        if (files.isEmpty()) return "(no engine log files)"
         val sb = StringBuilder()
         for (f in files) {
             val from = session.glogBefore[f.name] ?: 0L
@@ -149,7 +149,7 @@ object DeployLog {
             if (!text.endsWith("\n")) sb.append('\n')
             if (len - from > GLOG_MAX_BYTES) sb.append("(truncated at ").append(GLOG_MAX_BYTES).append(" bytes)\n")
         }
-        return if (sb.isEmpty()) "(no new librime log during this deploy)" else sb.toString()
+        return if (sb.isEmpty()) "(no new engine log during this deploy)" else sb.toString()
     }
 
     /** 單個 glog 文件最多抄 8MB（正常部署幾百 KB；防止異常日誌把部署日誌撐爆）。 */

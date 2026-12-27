@@ -2,6 +2,7 @@ package com.hazukieq.hkrime.core.multikey
 
 import com.hazukieq.hkrime.core.Hkrime
 import com.hazukieq.hkrime.core.HkrimeEngineExecutor
+import com.hazukieq.hkrime.core.nativeengine.HkCoreEngineAdapter
 import com.hazukieq.hkrime.core.panel.EngineLocalState
 import com.hazukieq.hkrime.core.panel.PanelSnapshot
 import com.hazukieq.hkrime.core.panel.PanelSnapshotCommon
@@ -146,12 +147,15 @@ class MultiKeyController(
                 var offLockFetch: Triple<EngineLocalState, String, String>? = null
                 var offLockLimit = 0
                 var offLockRaw: List<Array<String>>? = null
+                var offLockSidebar: List<HkCoreEngineAdapter.NativeSidebarSyllable>? = null
+                var offLockFirstChars: List<String>? = null
                 var offLockPrefix = ""
                 var offLockConfirmed: List<PhoneticSelection> = emptyList()
                 var offLockProfile: MultiKeyProfile = activeAtStart
 
                 val immediateResult = synchronized(ENGINE_LOCK) {
                     runCatching {
+                        val flushedRestore = (pendingRestore != null)
                         flushPendingRestoreLocked()
                         val profile = MultiKeyProfile.active
                         val confirmed = phonetics
@@ -173,7 +177,11 @@ class MultiKeyController(
                                 "|h" + constraint + "|o" + optionsVersion + "|e" + engineVersion +
                                 assocTag(profile)
                             val fKey = fastCacheKey(profile, local.remaining, full, constraint, full && loadAll)
-                            val cached = cacheLookup(key) { it } ?: cacheLookup(fKey) { it }
+                            val cached = if (flushedRestore || HkCoreEngineAdapter.isSnapshotTokensStale()) {
+                                null
+                            } else {
+                                cacheLookup(key) { it } ?: cacheLookup(fKey) { it }
+                            }
                             val limit = when {
                                 !full -> BAR_CANDIDATES
                                 loadAll -> PanelTuning.CONFIRM_ALL_LIMIT
@@ -194,6 +202,19 @@ class MultiKeyController(
                                     limit < PanelTuning.CONFIRM_ALL_LIMIT
                                 val fetchLimit = if (probeMore) limit + 1 else limit
                                 offLockRaw = runCatching { Hkrime.candidatesSnapshot(fetchLimit) }.getOrNull()
+                                offLockSidebar = runCatching {
+                                    Hkrime.query_sidebar_syllables(PanelTuning.MAX_CONFIRM_SYLLABLES)
+                                }.getOrNull()
+                                val firstConfirmed = confirmed.firstOrNull()
+                                offLockFirstChars = if (firstConfirmed != null &&
+                                    !firstConfirmed.initialOnly && firstConfirmed.reading.isNotBlank()
+                                ) {
+                                    runCatching {
+                                        Hkrime.query_syllable_chars(firstConfirmed.reading, 64)?.toList().orEmpty()
+                                    }.getOrDefault(emptyList())
+                                } else {
+                                    null
+                                }
                                 // candidatesSnapshot 已同步更新 mContext；必須在拉取候選後重讀 local，
                                 // 否則 rawPreedit / contextKey 會滯留上一鍵的舊快照（9 鍵截斷成上一鍵）。
                                 val freshLocal = EngineLocalState.read().takeUnless { it.isEmpty } ?: local
@@ -227,13 +248,15 @@ class MultiKeyController(
                     if (gen != generation) return@launch
                     val t0 = System.nanoTime()
                     val profile = offLockProfile
-                    val built = MultiKeySnapshotBuilder.build(
+                    val built = MultiKeySnapshotBuilder.buildWithPrefetch(
                         local = local,
                         maxCandidates = offLockLimit,
                         wantGroups = full,
                         phonetics = offLockConfirmed,
                         preFetchedSnapshot = offLockRaw,
                         preFetchedInlinePrefix = offLockPrefix,
+                        preFetchedSidebar = offLockSidebar,
+                        preFetchedFirstChars = offLockFirstChars,
                         profile = profile,
                     )
                     Timber.d(

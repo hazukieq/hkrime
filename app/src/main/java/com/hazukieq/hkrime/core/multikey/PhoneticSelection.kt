@@ -65,9 +65,46 @@ data class PhoneticSelection(val reading: String, val code: String, val initialO
                 startIdx = 0
                 raw = list.map { tail[it] }.joinToString("")
             }
+            val bindings = if (MultiKeyTokenBindings.isActive()) MultiKeyTokenBindings.snapshot() else emptyMap()
+            val spec = PhonologySpec.active
             var position = 0
             for (token in tokens.drop(selections.size)) {
                 if (position == raw.length) break
+                if (bindings.isNotEmpty()) {
+                    val lowerTok = token.lowercase()
+                    var matchedLen = -1
+                    fun matchPrefix(kIdx: Int, strPos: Int): Boolean {
+                        if (strPos == lowerTok.length || kIdx == raw.length) {
+                            matchedLen = kIdx - position
+                            return true
+                        }
+                        val atoms = bindings[raw[kIdx]] ?: return false
+                        val ordered = if (atoms.size > 1) atoms.sortedByDescending { it.length } else atoms
+                        for (atom in ordered) {
+                            if (atom.isEmpty()) continue
+                            if (strPos > 0 && spec.isInitialOnlyToken(atom)) continue
+                            if (lowerTok.startsWith(atom, strPos)) {
+                                if (matchPrefix(kIdx + 1, strPos + atom.length)) return true
+                            }
+                        }
+                        return false
+                    }
+                    if (matchPrefix(position, 0) && matchedLen > 0) {
+                        position += matchedLen
+                        continue
+                    }
+                    val abbrevAtoms = bindings[raw[position]] ?: return false
+                    val matchedAbbrev = abbrevAtoms.any { atom ->
+                        atom.isNotEmpty() &&
+                            lowerTok.startsWith(atom) &&
+                            (atom.length > 1 || profile.allowsAbbrevInitial(atom[0]))
+                    }
+                    if (matchedAbbrev) {
+                        position++
+                        continue
+                    }
+                    return false
+                }
                 val full = profile.codeOf(token)
                 if (full.isNotEmpty() && raw.startsWith(full, position)) {
                     position += full.length

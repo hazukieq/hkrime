@@ -259,7 +259,25 @@ object PreeditPresentation {
         if (onctTailSpans != null) {
             return joinSpansWithInputDelimiters(input, confirmedSpans + onctTailSpans)
         }
-        val tailReading = PanelSnapshotCommon.parseComment(frame?.comment ?: engineComment.orEmpty())
+        // 其次優先採用引擎原生已具象化的 frame.rawPreedit 尾段（已按真实 token 边界对齐，不丢组合声母/多音节）
+        if (frame != null) {
+            val engineTail = extractEngineTailFromRawPreedit(frame.rawPreedit, phonetics)
+            if (engineTail != null) {
+                return joinSpansWithInputDelimiters(
+                    input,
+                    confirmedSpans + RenderedSpan(tailStart, input.length, engineTail),
+                )
+            }
+        }
+        // 新鍵異步快照尚未到達時，直接按當前尾碼解碼，絕不借用滯後的舊 engineComment
+        if (frame == null) {
+            val fallbackTail = decodeTailSpans(input, tailStart, profile)
+            if (fallbackTail.isEmpty()) {
+                return joinSpansWithInputDelimiters(input, confirmedSpans)
+            }
+            return joinSpansWithInputDelimiters(input, confirmedSpans + fallbackTail)
+        }
+        val tailReading = PanelSnapshotCommon.parseComment(frame.comment)
             ?.drop(phonetics.size)?.joinToString(" ")
         val rewritten = profile.rewritePreedit(pending, null, tailReading, rawInput = pending)
         val tailText = if (rewritten != null && !hasRawTokenLeak(rewritten)) {
@@ -272,6 +290,35 @@ object PreeditPresentation {
         }
         val allSpans = confirmedSpans + RenderedSpan(tailStart, input.length, tailText)
         return joinSpansWithInputDelimiters(input, allSpans)
+    }
+
+    private fun extractEngineTailFromRawPreedit(
+        rawPreedit: String,
+        phonetics: List<PhoneticSelection>,
+    ): String? {
+        if (rawPreedit.isEmpty() || phonetics.isEmpty() || hasRawTokenLeak(rawPreedit)) return null
+        val cleaned = rawPreedit.replace("\u2038", "")
+        var pos = 0
+        val n = cleaned.length
+        while (pos < n && cleaned[pos].code >= 0x2E80) pos++
+        for (sel in phonetics) {
+            while (pos < n && (cleaned[pos].isWhitespace() || cleaned[pos] == '\'')) pos++
+            if (pos >= n) return null
+            val tokStart = pos
+            while (pos < n && !cleaned[pos].isWhitespace() && cleaned[pos] != '\'') pos++
+            val tok = cleaned.substring(tokStart, pos)
+            val expected = sel.reading
+            val expectedXlit = PhoneticDisplayXlit.applyActive(expected)
+            val matchesExact = tok.equals(expected, ignoreCase = true) ||
+                tok.equals(expectedXlit, ignoreCase = true)
+            val matchesInitial = sel.initialOnly && (
+                tok.startsWith(expected, ignoreCase = true) ||
+                    tok.startsWith(expectedXlit, ignoreCase = true)
+                )
+            if (!matchesExact && !matchesInitial) return null
+        }
+        while (pos < n && (cleaned[pos].isWhitespace() || cleaned[pos] == '\'')) pos++
+        return cleaned.substring(pos).trimEnd().takeIf { it.isNotEmpty() }
     }
 
     private fun extractOnctTailSpans(

@@ -69,7 +69,7 @@ class LogFileTree(private val context: Context) : Timber.DebugTree() {
         // 寫進文件會很快把 2MB 撐滿，對排障反而沒用。
         if (!BuildConfig.DEBUG && priority < Log.INFO) return
         // 正常運行期不需要高頻觸摸 / 鍵盤重繪 / 事件分發調試日誌（佔比 >80%）。
-        if (priority < Log.INFO && (message.contains("<TrimeInput>") || message.contains("<Event>"))) return
+        if (priority < Log.INFO && (message.contains("<HkrimeInput>") || message.contains("<Event>"))) return
         val line = buildString(96) {
             append(timeFormat.format(System.currentTimeMillis()))
             append(' ')

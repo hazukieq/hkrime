@@ -92,7 +92,7 @@ class EditorInstance(private val ims: InputMethodService) {
         lastInlineComposingText = ""
     }
 
-    fun commitText(text: CharSequence, dispatchToRime: Boolean = true): Boolean = commitToEditor(text)
+    fun commitText(text: CharSequence, dispatchToEngine: Boolean = true): Boolean = commitToEditor(text)
 
     fun commitText(text: CharSequence): Boolean = commitToEditor(text)
 
@@ -114,7 +114,7 @@ class EditorInstance(private val ims: InputMethodService) {
      * Commits the text got from Hkrime.
      */
     @JvmOverloads
-    fun commitRimeText(updateUi: Boolean = true): Boolean {
+    fun commitEngineText(updateUi: Boolean = true): Boolean {
         if ((textInputManager.isMultiKeyMode() && !Hkrime.isAsciiMode()) || textInputManager.hasTwelveKeySession()) {
             return textInputManager.consumeTwelveKeyEngineCommit()
         }
@@ -124,7 +124,7 @@ class EditorInstance(private val ims: InputMethodService) {
             lastInlineComposingText = ""
         }
         if (updateUi) {
-            Timber.i("\t<TrimeInput>\tcommitRimeText()\tupdateComposing")
+            Timber.i("\t<HkrimeInput>\tcommitEngineText()\tupdateComposing")
             (ims as HkrimeService).updateComposing()
         }
         return ret

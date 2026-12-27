@@ -160,9 +160,15 @@ class AppPrefs(
             get() = prefs.getPref(LAST_VERSION_NAME, "")
             set(v) = prefs.setPref(LAST_VERSION_NAME, v)
         var lastActiveSchemaId: String
-            get() = PeripheralConfigStore.loadActiveSchema()
+            get() = PeripheralConfigStore.loadActiveSchema().ifBlank {
+                prefs.getPref(LAST_ACTIVE_SCHEMA_ID, "")
+            }
             set(v) {
-                if (v.isNotBlank()) PeripheralConfigStore.saveActiveSchema(v)
+                val clean = v.trim()
+                if (clean.isNotEmpty()) {
+                    PeripheralConfigStore.saveActiveSchema(clean)
+                    prefs.setPref(LAST_ACTIVE_SCHEMA_ID, clean)
+                }
             }
         var lastActiveKeyboardType: String
             get() = prefs.getPref(LAST_ACTIVE_KEYBOARD_TYPE, "")

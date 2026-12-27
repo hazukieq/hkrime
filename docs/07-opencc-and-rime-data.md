@@ -20,7 +20,7 @@
 
 ## 复制与部署
 
-- `Config.prepareRime`：版本变化覆盖复制 `assets/rime/`；目录不存在时完整复制；同版本已有目录时校验关键 `.toml` / `.tsv` 文件存在性（缺失时先调用 `purgeObsoleteLegacyFiles` 清除旧版 librime `.yaml`/`.bin` 残留并覆盖复制），以 `schemas/hakka.toml` 为初始化哨兵。不再创建 `default.yaml` 或 `default.custom.yaml`，也不再从 `/sdcard/rime` 迁移旧 LevelDB `*.userdb`。
+- `Config.prepareEngineData`：版本变化覆盖复制 `assets/rime/`；目录不存在时完整复制；同版本已有目录时校验关键 `.toml` / `.tsv` 文件存在性（缺失时先调用 `purgeObsoleteLegacyFiles` 清除旧版 librime `.yaml`/`.bin` 残留并覆盖复制），以 `schemas/hakka.toml` 为初始化哨兵。不再创建 `default.yaml` 或 `default.custom.yaml`，也不再从 `/sdcard/rime` 迁移旧 LevelDB `*.userdb`。
 - `RimeUtils.deploy(context, full=false)` 默认增量，由 `hkrime-core` 按各 `.tsv` 源指纹仅重建发生变更的 `build/*.hkdict`；`com.hazukieq.hkrime.deploy` 广播触发全量重建。部署异步，以 `logs/hkrime-deploy.log` 完成为准。
 - 客语 12 键 App 侧辅助字表在进程启动时建索引，词典更新后需重启 IME 刷新。
 

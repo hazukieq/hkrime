@@ -117,7 +117,7 @@ class SetupActivity : AppCompatActivity() {
     override fun onPause() {
         if (!previewMode && SetupPage.hasUndonePage(this)) {
             NotificationUtils.notify(NOTIFY_ID) { param ->
-                param.setSmallIcon(R.drawable.ic_trime_status)
+                param.setSmallIcon(R.drawable.ic_hkrime_status)
                     .setContentTitle(getText(R.string.hkrime_app_name))
                     .setContentText(getText(R.string.setup__notify_hint))
                     .setPriority(NotificationCompat.PRIORITY_HIGH)

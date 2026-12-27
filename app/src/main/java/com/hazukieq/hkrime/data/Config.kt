@@ -74,7 +74,7 @@ class Config @JvmOverloads constructor(
     private var backgroundFolder: String = ""
 
     init {
-        val methodName = "\t<TrimeInit>\tConfig.<init>\t"
+        val methodName = "\t<HkrimeInit>\tConfig.<init>\t"
         Timber.d(methodName)
         self = this
         assetManager = context.assets
@@ -84,8 +84,8 @@ class Config @JvmOverloads constructor(
             appPrefs.looks.selectedTheme = DEFAULT_NAME
         }
 
-        Timber.d("%sprepareRime", methodName)
-        prepareRime(context)
+        Timber.d("%sprepareEngineData", methodName)
+        prepareEngineData(context)
 
         Timber.d("%sinit", methodName)
         init()
@@ -93,8 +93,8 @@ class Config @JvmOverloads constructor(
         Timber.d("%sfinish", methodName)
     }
 
-    fun prepareRime(context: Context) {
-        val methodName = "\t<TrimeInit>\tprepareRime\t"
+    fun prepareEngineData(context: Context) {
+        val methodName = "\t<HkrimeInit>\tprepareEngineData\t"
         Timber.d(methodName)
         val isExist = File(sharedDataDir).exists()
         val isOverwrite = AppVersionUtils.isDifferentVersion(appPrefs)
@@ -137,7 +137,7 @@ class Config @JvmOverloads constructor(
         }
         // 冪等遷移舊根目錄散落文件至分層子目錄（schemas/、dicts/、models/、userdb/）。
         migrateToLayeredDirs(methodName)
-        Timber.d("%sRime.get", methodName)
+        Timber.d("%sHkrime.get", methodName)
         if (!isExist) {
             // 首次全新安裝需要同步解壓並全量部署
             Hkrime.get(context, true)
@@ -286,9 +286,15 @@ class Config @JvmOverloads constructor(
     fun reset() {
         Timber.d("reset()")
         if (!Hkrime.isInitialized()) {
-            // 引擎仍在後台線程初始化：絕不在主線程搶 ENGINE_LOCK 等 400ms，直接用上次持久化的方案立刻畫出鍵盤。
-            val saved = appPrefs.general.lastActiveSchemaId
-            if (saved.isNotEmpty()) schemaIdValue = saved
+            // 引擎仍在後台線程初始化：絕不在主線程搶 ENGINE_LOCK 等 400ms，直接用上次持久化的方案或默認方案立刻畫出鍵盤。
+            val hasHakka = File(sharedDataDir, "schemas/hakka.toml").isFile ||
+                File(userDataDir, "schemas/hakka.toml").isFile
+            val resolvedSid = KeyboardLayoutResolver.resolveColdStartSchemaId(
+                appPrefs.general.lastActiveSchemaId,
+                com.hazukieq.hkrime.core.AppSchemaConfig.loadSelectedSchemaIds(),
+                hasHakka,
+            )
+            if (!resolvedSid.isNullOrEmpty()) schemaIdValue = resolvedSid
         } else {
             val live = Hkrime.getSchemaId()
             if ((live.isNullOrEmpty() || live == ".default") && Hkrime.isMaintenancePending()) {
@@ -372,10 +378,10 @@ class Config @JvmOverloads constructor(
     val schemaId: String?
         get() = schemaIdValue
 
-    /** 當前方案聲明的鍵盤類型（缺省 qwerty）。冷啟動維護中回退上次持久化類型，避免閃出 26 鍵。 */
+    /** 當前方案聲明的鍵盤類型（缺省 qwerty）。冷啟動未就緒/維護中優先回退上次持久化類型，避免閃出 26 鍵。 */
     val currentSchemaKeyboardType: String
         get() {
-            if (Hkrime.isMaintenancePending()) {
+            if (!Hkrime.isInitialized() || Hkrime.isMaintenancePending()) {
                 val savedType = appPrefs.general.lastActiveKeyboardType
                 if (savedType.isNotEmpty()) return savedType
             }
@@ -385,15 +391,27 @@ class Config @JvmOverloads constructor(
     /** 按「用戶覆蓋 → 方案推薦 → 主題 keyboard.defaults → 同類型首項」解析當前方案默認布局（支持 compatible_types）。 */
     val resolvedDefaultLayoutId: String
         get() {
-            if (Hkrime.isMaintenancePending()) {
-                val savedLayout = appPrefs.general.lastActiveLayoutId
-                if (savedLayout.isNotEmpty()) return savedLayout
-            }
+            val enginePending = !Hkrime.isInitialized() || Hkrime.isMaintenancePending()
             val sid = schemaIdValue
+            val userSelected = appPrefs.looks.selectedKeyboardLayout(sid)
+            if (enginePending) {
+                val trimmedUser = userSelected.trim()
+                if (trimmedUser.isNotEmpty() &&
+                    (trimmedUser == KeyboardLayoutResolver.LAYOUT_HANDWRITING ||
+                        KeyboardLayoutResolver.mergedTypingCatalog(null).any { it.id == trimmedUser })
+                ) {
+                    return trimmedUser
+                }
+                val savedLayout = appPrefs.general.lastActiveLayoutId.trim()
+                if (savedLayout.isNotEmpty() &&
+                    (sid.isNullOrEmpty() || sid == appPrefs.general.lastActiveSchemaId)
+                ) {
+                    return savedLayout
+                }
+            }
             val schemaType = currentSchemaKeyboardType
             val compatTypes = Hkrime.getSchemaCompatibleKeyboardTypes(sid)
             val schemaDef = sid?.let { Hkrime.getSchemaValueCached(it, "keyboard/default")?.toString() }
-            val userSelected = appPrefs.looks.selectedKeyboardLayout(sid)
             val themeDefs = getValue("keyboard_defaults") as? Map<*, *>
             val resolved = KeyboardLayoutResolver.resolveDefaultLayout(
                 schemaType,
@@ -403,7 +421,7 @@ class Config @JvmOverloads constructor(
                 null,
                 compatTypes,
             )
-            if (!Hkrime.isMaintenancePending() &&
+            if (!enginePending &&
                 !sid.isNullOrEmpty() &&
                 sid != ".default" &&
                 resolved != appPrefs.general.lastActiveLayoutId
@@ -908,32 +926,8 @@ class Config @JvmOverloads constructor(
         @Synchronized
         fun get(context: Context): Config = self ?: Config(context).also { self = it }
 
-        private fun layeredSubdirFor(f: File): String? {
-            val n = f.name
-            if (f.isDirectory) {
-                if (n.endsWith(".userdb")) return "userdb"
-                if (n == "cn_dicts") return "dicts"
-                return null
-            }
-            if (n.endsWith(".toml")) return "schemas"
-            if (n.endsWith(".dict.yaml") ||
-                n.endsWith(".tsv") ||
-                n == "custom_phrase.txt" ||
-                n == "hakka_syllables.txt" ||
-                n == "hakka_char_freq.txt" ||
-                n == "hakka_char_rank.txt"
-            ) {
-                return "dicts"
-            }
-            if (n.endsWith(".gram") || n.endsWith(".klm")) return "models"
-            if (n.endsWith(".userdb.fastidx.bin") ||
-                n.endsWith(".userdb.txt") ||
-                n.endsWith(".bigram.tsv")
-            ) {
-                return "userdb"
-            }
-            return null
-        }
+        private fun layeredSubdirFor(f: File): String? =
+            DataLayoutClassifier.layeredSubdirFor(f.name, f.isDirectory)
 
         private fun purgeObsoleteLegacyFiles(root: File) {
             if (!root.isDirectory) return
@@ -952,7 +946,7 @@ class Config @JvmOverloads constructor(
             }
             root.resolve("schemas").listFiles()?.forEach { f ->
                 val n = f.name
-                if (n.endsWith(".schema.yaml") || n.endsWith(".custom.yaml")) {
+                if (n.endsWith(".schema.yaml") || n.endsWith(".custom.yaml") || n in DataLayoutClassifier.ROOT_NON_SCHEMA_TOMLS) {
                     runCatching { f.delete() }
                 }
             }
@@ -1046,5 +1040,41 @@ class Config @JvmOverloads constructor(
                 null
             }
         }
+    }
+}
+
+/**
+ * Pure-JVM classifier for migrating root-level entries into layered subdirectories
+ * without moving root-owned non-schema TOML files into `schemas/`.
+ */
+internal object DataLayoutClassifier {
+    val ROOT_NON_SCHEMA_TOMLS = setOf("config.toml", "state.toml", "scoring_profile.toml")
+
+    fun layeredSubdirFor(name: String, isDirectory: Boolean): String? {
+        if (isDirectory) {
+            if (name.endsWith(".userdb")) return "userdb"
+            if (name == "cn_dicts") return "dicts"
+            return null
+        }
+        if (name.endsWith(".toml")) {
+            return if (name in ROOT_NON_SCHEMA_TOMLS) null else "schemas"
+        }
+        if (name.endsWith(".dict.yaml") ||
+            name.endsWith(".tsv") ||
+            name == "custom_phrase.txt" ||
+            name == "hakka_syllables.txt" ||
+            name == "hakka_char_freq.txt" ||
+            name == "hakka_char_rank.txt"
+        ) {
+            return "dicts"
+        }
+        if (name.endsWith(".gram") || name.endsWith(".klm")) return "models"
+        if (name.endsWith(".userdb.fastidx.bin") ||
+            name.endsWith(".userdb.txt") ||
+            name.endsWith(".bigram.tsv")
+        ) {
+            return "userdb"
+        }
+        return null
     }
 }

@@ -4,8 +4,8 @@
 HSPLcom/hazukieq/hkrime/HkrimeApplication;->**(**)**
 HSPLcom/hazukieq/hkrime/ime/core/HkrimeService;->**(**)**
 HSPLcom/hazukieq/hkrime/ime/core/EditorInstance;->**(**)**
-HSPLcom/hazukieq/hkrime/core/Rime;->**(**)**
-HSPLcom/hazukieq/hkrime/core/RimeEngineExecutor;->**(**)**
+HSPLcom/hazukieq/hkrime/core/Hkrime;->**(**)**
+HSPLcom/hazukieq/hkrime/core/HkrimeEngineExecutor;->**(**)**
 HSPLcom/hazukieq/hkrime/data/Config;->**(**)**
 HSPLcom/hazukieq/hkrime/data/AppPrefs;->**(**)**
 HSPLcom/hazukieq/hkrime/data/KeyboardLayoutResolver;->**(**)**

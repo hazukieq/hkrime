@@ -228,8 +228,8 @@ class Event(
     val label: String
         get() {
             if (isKeyboardToggle) {
-                val trime = HkrimeService.getServiceOrNull()
-                val switcher = trime?.keyboardSwitcher
+                val service = HkrimeService.getServiceOrNull()
+                val switcher = service?.keyboardSwitcher
                 if (switcher != null && switcher.keyboardNames.isNotEmpty()) {
                     val cur = switcher.getCurrentKeyboardName()
                     val def = switcher.keyboardNames[0]
@@ -396,10 +396,10 @@ class Event(
         @JvmStatic
         fun hasModifier(mask: Int, modifier: Int): Boolean = (mask and modifier) > 0
 
-        // KeyboardEvent 从软键盘的按键 keycode（可能含有 mask）和 mask，分离出 rimekeycode 和 mask 构成的数组
+        // KeyboardEvent 从软键盘的按键 keycode（可能含有 mask）和 mask，分离出 engine keycode 和 mask 构成的数组
         @JvmStatic
-        fun getRimeEvent(code: Int, mask: Int): IntArray {
-            val i = HkrimeKeycode.get().getRimeCode(code)
+        fun getEngineEvent(code: Int, mask: Int): IntArray {
+            val i = HkrimeKeycode.get().getEngineCode(code)
             var m = 0
             if (hasModifier(mask, KeyEvent.META_SHIFT_ON)) m = m or Hkrime.META_SHIFT_ON
             if (hasModifier(mask, KeyEvent.META_CTRL_ON)) m = m or Hkrime.META_CTRL_ON
@@ -409,7 +409,7 @@ class Event(
             if (mask == Hkrime.META_RELEASE_ON) m = m or Hkrime.META_RELEASE_ON
             if (i != 0xffffff) {
                 Timber.d(
-                    "<Event> getRimeEvent()\tcode=%d, mask=%d, name=%s\toutput key=%d, meta=%d",
+                    "<Event> getEngineEvent()\tcode=%d, mask=%d, name=%s\toutput key=%d, meta=%d",
                     code,
                     mask,
                     Keycode.keyNameOf(code),

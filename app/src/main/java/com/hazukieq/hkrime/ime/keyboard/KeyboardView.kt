@@ -749,7 +749,7 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     private fun releaseKey(code: Int) {
-        Timber.d("\t<TrimeInput>\treleaseKey() key=%d, mComboCount=%d, mComboMode=%s", code, mComboCount, mComboMode)
+        Timber.d("\t<HkrimeInput>\treleaseKey() key=%d, mComboCount=%d, mComboMode=%s", code, mComboCount, mComboMode)
         if (mComboMode) {
             if (mComboCount > 9) mComboCount = 9
             mComboCodes[mComboCount++] = code
@@ -762,7 +762,7 @@ class KeyboardView @JvmOverloads constructor(
                 mComboCount = 0
             }
         }
-        Timber.d("\t<TrimeInput>\treleaseKey() finish")
+        Timber.d("\t<HkrimeInput>\treleaseKey() finish")
     }
 
     private fun detectAndSendKey(
@@ -774,7 +774,7 @@ class KeyboardView @JvmOverloads constructor(
     ) {
         val keys = mKeys ?: return
         Timber.d(
-            "\t<TrimeInput>\tdetectAndSendKey()\tindex=%d, x=%d, y=%d, type=%d, mKeys.length=%d",
+            "\t<HkrimeInput>\tdetectAndSendKey()\tindex=%d, x=%d, y=%d, type=%d, mKeys.length=%d",
             index,
             x,
             y,
@@ -784,8 +784,8 @@ class KeyboardView @JvmOverloads constructor(
 
         if (index != NOT_A_KEY && index < keys.size) {
             val key = keys[index]
-            if (Key.isTrimeModifierKey(key.code) && !key.sendBindings(type.ordinal)) {
-                Timber.d("\t<TrimeInput>\tdetectAndSendKey()\tModifierKey, KeyLabel=%s", key.label)
+            if (Key.isImeModifierKey(key.code) && !key.sendBindings(type.ordinal)) {
+                Timber.d("\t<HkrimeInput>\tdetectAndSendKey()\tModifierKey, KeyLabel=%s", key.label)
                 setModifier(key)
             } else {
                 if (key.click?.isRepeatable == true) {
@@ -793,15 +793,15 @@ class KeyboardView @JvmOverloads constructor(
                     if (!key.hasEvent(type.ordinal)) return
                 }
                 val code = key.getCode(type.ordinal)
-                Timber.d("\t<TrimeInput>\tdetectAndSendKey()\tonEvent, code=%d", code)
+                Timber.d("\t<HkrimeInput>\tdetectAndSendKey()\tonEvent, code=%d", code)
                 mKeyboardActionListener?.onEvent(key.getEvent(type.ordinal))
                 releaseKey(code)
-                Timber.d("\t<TrimeInput>\tdetectAndSendKey()\trefreshModifier")
+                Timber.d("\t<HkrimeInput>\tdetectAndSendKey()\trefreshModifier")
                 refreshModifier()
             }
             mLastSentIndex = index
             mLastTapTime = eventTime
-            Timber.d("\t<TrimeInput>\tdetectAndSendKey()\tfinish")
+            Timber.d("\t<HkrimeInput>\tdetectAndSendKey()\tfinish")
         }
     }
 
@@ -827,7 +827,7 @@ class KeyboardView @JvmOverloads constructor(
      * Requests a redraw of the entire keyboard.
      */
     fun invalidateAllKeys() {
-        Timber.d("\t<TrimeInput>\tinvalidateAllKeys()")
+        Timber.d("\t<HkrimeInput>\tinvalidateAllKeys()")
         invalidate()
     }
 
@@ -1062,7 +1062,7 @@ class KeyboardView @JvmOverloads constructor(
                     }
                 }
                 if (mRepeatKeyIndex == NOT_A_KEY && !mAbortKey) {
-                    Timber.d("\t<TrimeInput>\tonModifiedTouchEvent()\tdetectAndSendKey")
+                    Timber.d("\t<HkrimeInput>\tonModifiedTouchEvent()\tdetectAndSendKey")
                     detectAndSendKey(
                         mCurrentKey,
                         touchX,
@@ -1103,7 +1103,7 @@ class KeyboardView @JvmOverloads constructor(
         if (!mRepeatPolicy.shouldContinueRepeat(Hkrime.isComposing())) {
             return 0L
         }
-        Timber.d("\t<TrimeInput>\trepeatKey()")
+        Timber.d("\t<HkrimeInput>\trepeatKey()")
         if (!sendRepeatableKeyOnce()) return 0L
         if (!mRepeatPolicy.shouldContinueRepeat(Hkrime.isComposing())) {
             mRepeatPolicy.nextIntervalMs() // 标记已发生过连删，防止松手补发

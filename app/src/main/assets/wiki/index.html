@@ -611,7 +611,7 @@ default_layout = &quot;hakka_14key&quot;</code></pre>
 <h2>五、编译与装机</h2>
 <pre data-lang="bash"><code>cd hkrime
 JAVA_HOME=$HOME/openjdk/openjdk17 ./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/trime-3.2.7-debug.apk</code></pre>
+adb install -r app/build/outputs/apk/debug/hkrime-3.2.7-debug.apk</code></pre>
 <hr>
 <h2>六、常见问题排查</h2>
 <div class="table-wrap"><table><thead><tr><th>现象</th><th>原因</th><th>解决办法</th></tr></thead><tbody><tr><td>设置页看不到新键盘</td><td>未登记到 <code>typingCatalog</code>，或方案 <code>[schema].layouts</code> 未包含该 <code>type</code></td><td>确认 <code>BuiltinKeyboards.kt</code> 的 <code>type</code> 与方案 TOML <code>layouts</code> 一致（全小写）</td></tr><tr><td>多键按下不出音节</td><td>未用 <code>atoms</code> 声明音素集</td><td>多键音素键必须使用 <code>atoms(&quot;标签&quot;, &quot;a,b,c&quot;)</code></td></tr><tr><td>侧边栏挤压第一列按键</td><td>开启 <code>syllableSidebar</code> 后仍在 <code>row</code> 里放了左侧标点键</td><td><code>startRow..endRow</code> 内不要手写左侧标点键，系统会自动预留槽位</td></tr><tr><td>数字行过高</td><td>未调整单行高度权重</td><td>使用 <code>row(heightWeight = 0.82f) { ... }</code> 微调</td></tr></tbody></table></div>

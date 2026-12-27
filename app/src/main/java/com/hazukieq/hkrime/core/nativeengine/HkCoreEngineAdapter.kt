@@ -6,6 +6,7 @@ import com.hazukieq.hkrime.BuildConfig
 import com.hazukieq.hkrime.core.AppSchemaConfig
 import com.hazukieq.hkrime.core.Hkrime
 import com.hazukieq.hkrime.core.HkrimeSchemaMeta
+import com.hazukieq.hkrime.core.multikey.PhonologySpec
 import com.hazukieq.hkrime.data.AppPrefs
 import com.hazukieq.hkrime.deploy.DeployFeatureFlags
 import java.util.concurrent.atomic.AtomicLong
@@ -116,10 +117,20 @@ internal object HkCoreEngineAdapter {
     private var selectedSchemasLoaded = false
 
     // Data-driven multi-key token handle registry: 1 physical key press == 1 handle char
+    private data class AppliedSpan(
+        val spec: String,
+        val start: Int,
+        val end: Int,
+        val tokenCountAtConfirm: Int,
+    )
     private val atomsToHandle = LinkedHashMap<List<String>, Char>()
     private val handleToAtoms = LinkedHashMap<Char, List<String>>()
     private val tokenHandles = StringBuilder()
+    private val appliedSpans = ArrayDeque<AppliedSpan>()
     @Volatile private var lastSnapshotTokens: String = ""
+
+    internal fun isSnapshotTokensStale(): Boolean =
+        tokenHandles.isNotEmpty() && tokenHandles.toString() != lastSnapshotTokens
 
     fun isReady(): Boolean = enginePtr != 0L && sessionPtr != 0L
 
@@ -469,8 +480,33 @@ internal object HkCoreEngineAdapter {
 
     private fun clearTokenState() {
         tokenHandles.setLength(0)
+        appliedSpans.clear()
         lastSnapshotTokens = ""
         pageNo = 0
+    }
+
+    private fun syncInitialPropertyFromAppliedSpans() {
+        if (appliedSpans.isEmpty()) {
+            properties.remove("hkrime_initial")
+        } else {
+            properties["hkrime_initial"] = appliedSpans.joinToString(" ") { it.spec }
+        }
+    }
+
+    private fun shiftAppliedSpans(consumed: Int) {
+        if (consumed <= 0 || appliedSpans.isEmpty()) return
+        val shifted = ArrayList<AppliedSpan>(appliedSpans.size)
+        for (cs in appliedSpans) {
+            if (cs.start >= consumed) {
+                val newStart = cs.start - consumed
+                val newEnd = cs.end - consumed
+                val newTcount = (cs.tokenCountAtConfirm - consumed).coerceAtLeast(newEnd)
+                shifted.add(AppliedSpan(cs.spec, newStart, newEnd, newTcount))
+            }
+        }
+        appliedSpans.clear()
+        appliedSpans.addAll(shifted)
+        syncInitialPropertyFromAppliedSpans()
     }
 
     private fun handleForAtoms(atoms: List<String>): Char {
@@ -702,7 +738,6 @@ internal object HkCoreEngineAdapter {
             }
         }
 
-        val prevConfirmedEnd = lastSnapshot?.confirmedEnd ?: 0
         val hadTokenHandles = tokenHandles.isNotEmpty()
         val consumed = runCatching { HkCoreNative.sessionKeyEvent(sess, keycode, mask) }
             .getOrDefault(false)
@@ -712,8 +747,19 @@ internal object HkCoreEngineAdapter {
             if (hadTokenHandles) {
                 when (keycode) {
                     HkCoreNative.KEY_BACKSPACE -> {
-                        if (prevConfirmedEnd == 0 && tokenHandles.isNotEmpty()) {
+                        if (appliedSpans.isNotEmpty() &&
+                            tokenHandles.length <= appliedSpans.last().tokenCountAtConfirm
+                        ) {
+                            appliedSpans.removeLast()
+                            syncInitialPropertyFromAppliedSpans()
+                        } else if (tokenHandles.isNotEmpty()) {
                             tokenHandles.deleteCharAt(tokenHandles.length - 1)
+                            while (appliedSpans.isNotEmpty() &&
+                                appliedSpans.last().end > tokenHandles.length
+                            ) {
+                                appliedSpans.removeLast()
+                            }
+                            syncInitialPropertyFromAppliedSpans()
                         }
                         if (tokenHandles.isEmpty()) {
                             refreshSnapshot(1)
@@ -782,6 +828,40 @@ internal object HkCoreEngineAdapter {
         return ok
     }
 
+    internal data class PlannedConfirm(
+        val spec: String,
+        val start: Int,
+        val end: Int,
+        val spanLen: Int,
+    )
+
+    internal fun planChronologicalConfirms(
+        planned: List<Char>,
+        rawConstraint: String,
+        matchSpan: (List<Char>, Int, String) -> Int,
+    ): List<PlannedConfirm> {
+        val raw = rawConstraint.trim()
+        if (raw.isEmpty() || planned.isEmpty()) return emptyList()
+        val out = ArrayList<PlannedConfirm>()
+        var offset = 0
+        for (part in raw.split(' ')) {
+            while (offset < planned.size && planned[offset] == '\'') offset++
+            if (part.length < 2 || offset >= planned.size) continue
+            val kind = part[0]
+            val reading = part.substring(1)
+            if (reading.isEmpty()) continue
+            val spanLen = if (kind == '~') 1 else matchSpan(planned, offset, reading)
+            if (spanLen > 0 && offset + spanLen <= planned.size) {
+                out.add(PlannedConfirm("$kind$reading", offset, offset + spanLen, spanLen))
+                offset += spanLen
+                while (offset < planned.size && planned[offset] == '\'') offset++
+            } else {
+                break
+            }
+        }
+        return out
+    }
+
     fun setTokenInput(handles: String?): Boolean {
         val sess = sessionPtr
         if (sess == 0L) return false
@@ -791,86 +871,87 @@ internal object HkCoreEngineAdapter {
             refreshSnapshot(1)
             return true
         }
-        var ok = false
-        val pushed = ArrayList<Char>(handles.length)
+        val planned = ArrayList<Char>(handles.length)
+        val fallbackChars = ArrayList<Char>()
         for (h in handles) {
             if (h.isWhitespace()) continue
             if (h == '\'') {
-                if (pushed.isNotEmpty()) {
-                    if (pushed.last() != '\'' &&
-                        HkCoreNative.sessionPushTokens(sess, arrayOf("'"))
-                    ) {
-                        tokenHandles.append('\'')
-                        pushed.add('\'')
-                        ok = true
-                    }
-                } else if (HkCoreNative.sessionKeyEvent(sess, h.code, 0)) {
-                    ok = true
+                if (planned.isNotEmpty()) {
+                    if (planned.last() != '\'') planned.add('\'')
+                } else {
+                    fallbackChars.add('\'')
                 }
-                continue
-            }
-            val atoms = handleToAtoms[h]
-            if (atoms != null) {
-                if (HkCoreNative.sessionPushTokens(sess, atoms.toTypedArray())) {
-                    tokenHandles.append(h)
-                    pushed.add(h)
-                    ok = true
-                }
+            } else if (handleToAtoms.containsKey(h)) {
+                planned.add(h)
             } else {
-                if (HkCoreNative.sessionKeyEvent(sess, h.code, 0)) {
-                    ok = true
-                }
+                fallbackChars.add(h)
             }
         }
-        if (pushed.isNotEmpty()) {
-            applyConfirmedConstraint(sess, pushed)
+        if (planned.isEmpty()) {
+            var anyFallback = false
+            for (ch in fallbackChars) {
+                if (HkCoreNative.sessionKeyEvent(sess, ch.code, 0)) anyFallback = true
+            }
+            return anyFallback
+        }
+        val plannedConfirms = planChronologicalConfirms(
+            planned,
+            properties["hkrime_initial"].orEmpty(),
+        ) { p, off, r -> matchTokenSpan(p, off, r) }
+        var ok = false
+        var confirmIdx = 0
+        for (h in planned) {
+            val pushedOk = if (h == '\'') {
+                HkCoreNative.sessionPushTokens(sess, arrayOf("'"))
+            } else {
+                val atoms = handleToAtoms[h]
+                atoms != null && HkCoreNative.sessionPushTokens(sess, atoms.toTypedArray())
+            }
+            if (!pushedOk) {
+                confirmIdx = plannedConfirms.size
+                continue
+            }
+            tokenHandles.append(h)
+            ok = true
+            val curLen = tokenHandles.length
+            while (confirmIdx < plannedConfirms.size && plannedConfirms[confirmIdx].end == curLen) {
+                val pc = plannedConfirms[confirmIdx]
+                if (HkCoreNative.sessionConfirmSpan(sess, pc.spec, pc.spanLen)) {
+                    appliedSpans.add(AppliedSpan(pc.spec, pc.start, pc.end, curLen))
+                    confirmIdx++
+                } else {
+                    confirmIdx = plannedConfirms.size
+                    break
+                }
+            }
         }
         // Do NOT call refreshSnapshot(64) here: MultiKeyController decodes asynchronously
         // via enumerateCandidatesRows() right after restoring token input.
         return ok
     }
 
-    private fun applyConfirmedConstraint(sess: Long, pushed: List<Char>) {
-        val raw = properties["hkrime_initial"]?.trim().orEmpty()
-        if (raw.isEmpty()) return
-        var offset = 0
-        for (part in raw.split(' ')) {
-            while (offset < pushed.size && pushed[offset] == '\'') offset++
-            if (part.length < 2 || offset >= pushed.size) continue
-            val kind = part[0]
-            val reading = part.substring(1)
-            if (reading.isEmpty()) continue
-            val spanLen = if (kind == '~') 1 else matchTokenSpan(pushed, offset, reading)
-            if (spanLen > 0 && offset + spanLen <= pushed.size) {
-                if (HkCoreNative.sessionConfirmSpan(sess, reading, spanLen)) {
-                    offset += spanLen
-                    while (offset < pushed.size && pushed[offset] == '\'') offset++
-                } else {
-                    break
-                }
-            } else {
-                break
-            }
-        }
-    }
-
     private fun matchTokenSpan(pushed: List<Char>, start: Int, reading: String): Int {
-        var rPos = 0
-        var idx = start
-        while (rPos < reading.length && idx < pushed.size) {
-            if (pushed[idx] == '\'') return 0
+        val target = reading.lowercase()
+        if (target.isEmpty() || start >= pushed.size) return 0
+        val spec = PhonologySpec.active
+
+        fun matchForward(idx: Int, rPos: Int): Int {
+            if (rPos == target.length) return idx - start
+            if (idx >= pushed.size || pushed[idx] == '\'') return 0
             val atoms = handleToAtoms[pushed[idx]] ?: return 0
-            var bestLen = 0
-            for (atom in atoms) {
-                if (atom.length > bestLen && reading.startsWith(atom, startIndex = rPos)) {
-                    bestLen = atom.length
+            val ordered = if (atoms.size > 1) atoms.sortedByDescending { it.length } else atoms
+            for (atom in ordered) {
+                if (atom.isEmpty()) continue
+                if (rPos > 0 && spec.isInitialOnlyToken(atom)) continue
+                if (target.startsWith(atom, startIndex = rPos)) {
+                    val found = matchForward(idx + 1, rPos + atom.length)
+                    if (found > 0) return found
                 }
             }
-            if (bestLen == 0) return 0
-            rPos += bestLen
-            idx++
+            return 0
         }
-        return if (rPos == reading.length) idx - start else 0
+
+        return matchForward(start, 0)
     }
 
     fun tokenBindingsPacked(): String {
@@ -888,11 +969,23 @@ internal object HkCoreEngineAdapter {
 
     fun confirmSpan(token: String?, spanLen: Int): Boolean {
         val sess = sessionPtr
-        if (sess == 0L || token.isNullOrEmpty() || spanLen <= 0) return false
+        if (sess == 0L || token.isNullOrEmpty() || spanLen < 0) return false
         val ok = runCatching { HkCoreNative.sessionConfirmSpan(sess, token, spanLen) }
             .getOrDefault(false)
         if (ok) {
             pageNo = 0
+            if (spanLen == 0) {
+                if (appliedSpans.isNotEmpty()) {
+                    val last = appliedSpans.removeLast()
+                    appliedSpans.add(AppliedSpan(token, last.start, last.end, last.tokenCountAtConfirm))
+                    syncInitialPropertyFromAppliedSpans()
+                }
+            } else {
+                var start = appliedSpans.lastOrNull()?.end ?: 0
+                while (start < tokenHandles.length && tokenHandles[start] == '\'') start++
+                appliedSpans.add(AppliedSpan(token, start, start + spanLen, tokenHandles.length))
+                syncInitialPropertyFromAppliedSpans()
+            }
         }
         return ok
     }
@@ -910,13 +1003,16 @@ internal object HkCoreEngineAdapter {
             if (tokenHandles.isNotEmpty() && consumed > 0) {
                 if (consumed >= tokenHandles.length) {
                     clearTokenState()
+                    properties.remove("hkrime_initial")
                 } else {
                     tokenHandles.delete(0, consumed)
+                    shiftAppliedSpans(consumed)
                 }
             }
             val snap = refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
             if (snap != null && !snap.isComposing) {
                 clearTokenState()
+                properties.remove("hkrime_initial")
             }
         }
         return ok
@@ -941,8 +1037,11 @@ internal object HkCoreEngineAdapter {
                 val rem = snap.rawInput.length
                 if (rem <= 0) {
                     clearTokenState()
+                    properties.remove("hkrime_initial")
                 } else if (rem < tokenHandles.length) {
-                    tokenHandles.delete(0, tokenHandles.length - rem)
+                    val consumed = tokenHandles.length - rem
+                    tokenHandles.delete(0, consumed)
+                    shiftAppliedSpans(consumed)
                 }
             }
         }

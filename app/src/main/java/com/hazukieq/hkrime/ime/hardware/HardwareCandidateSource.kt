@@ -87,11 +87,11 @@ class NativePagedHardwareCandidateSource : HardwareCandidateSource() {
         }
         return when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                Hkrime.onKey(com.hazukieq.hkrime.ime.keyboard.Event.getRimeEvent(KeyEvent.KEYCODE_PAGE_DOWN, 0))
+                Hkrime.onKey(com.hazukieq.hkrime.ime.keyboard.Event.getEngineEvent(KeyEvent.KEYCODE_PAGE_DOWN, 0))
                 KeyAction.REFRESH_ONLY
             }
             KeyEvent.KEYCODE_DPAD_LEFT -> {
-                Hkrime.onKey(com.hazukieq.hkrime.ime.keyboard.Event.getRimeEvent(KeyEvent.KEYCODE_PAGE_UP, 0))
+                Hkrime.onKey(com.hazukieq.hkrime.ime.keyboard.Event.getEngineEvent(KeyEvent.KEYCODE_PAGE_UP, 0))
                 KeyAction.REFRESH_ONLY
             }
             else -> KeyAction.PASS_THROUGH

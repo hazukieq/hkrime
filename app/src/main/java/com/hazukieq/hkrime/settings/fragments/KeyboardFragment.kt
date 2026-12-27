@@ -36,7 +36,7 @@ class KeyboardFragment :
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        val trime = HkrimeService.getServiceOrNull()
+        val service = HkrimeService.getServiceOrNull()
         val prefs = AppPrefs.defaultInstance()
         prefs.sync()
         when (key) {
@@ -44,24 +44,24 @@ class KeyboardFragment :
             AppPrefs.Keyboard.SPACE_SCHEMA_LABEL,
             AppPrefs.Keyboard.IPA_KEYCAP_LABELS,
             -> {
-                trime?.resetKeyboard()
+                service?.resetKeyboard()
             }
             "keyboard__show_window" -> {
                 val enabled = AppPrefs.defaultInstance().keyboard.popupWindowEnabled
                 if (enabled) askOverlayPermissionIfNeeded()
-                trime?.resetCandidate()
+                service?.resetCandidate()
             }
             "keyboard__inline_preedit" -> {
-                trime?.loadConfig()
+                service?.loadConfig()
             }
             AppPrefs.Keyboard.LEFT_RAIL_SYLLABLE_SORT -> {
-                trime?.invalidateSyllableSort()
+                service?.invalidateSyllableSort()
             }
             AppPrefs.Looks.SHOW_CANDIDATE_COMMENT,
             AppPrefs.Looks.REWRITE_BADGE_ENABLED,
             AppPrefs.Looks.REWRITE_BADGE_STYLE,
             -> {
-                trime?.refreshCandidateAppearance()
+                service?.refreshCandidateAppearance()
             }
         }
     }

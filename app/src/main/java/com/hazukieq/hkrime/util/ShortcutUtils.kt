@@ -122,7 +122,7 @@ object ShortcutUtils {
     fun openCategory(keyCode: Int): Boolean {
         val category = applicationLaunchKeyCategories[keyCode]
         return if (category != null) {
-            Timber.d("\t<TrimeInput>\topenCategory()\tkeycode=%d, app=%s", keyCode, category)
+            Timber.d("\t<HkrimeInput>\topenCategory()\tkeycode=%d, app=%s", keyCode, category)
             val intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, category)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_HISTORY
             ActivityUtils.startActivity(intent)

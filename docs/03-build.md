@@ -20,10 +20,10 @@ export JAVA_HOME="$HOME/openjdk/openjdk17"
 
 | 构建 | 路径 |
 |---|---|
-| Debug | `app/build/outputs/apk/debug/trime-3.2.7-debug.apk` |
-| 已签名 Release | `app/build/outputs/apk/release/trime-3.2.7-release.apk` |
-| 无签名 Release | `app/build/outputs/apk/release/trime-3.2.7-release-unsigned.apk` |
-| 仪器测试 | `app/build/outputs/apk/androidTest/debug/trime-3.2.7-debug-androidTest.apk` |
+| Debug | `app/build/outputs/apk/debug/hkrime-3.2.7-debug.apk` |
+| 已签名 Release | `app/build/outputs/apk/release/hkrime-3.2.7-release.apk` |
+| 无签名 Release | `app/build/outputs/apk/release/hkrime-3.2.7-release-unsigned.apk` |
+| 仪器测试 | `app/build/outputs/apk/androidTest/debug/hkrime-3.2.7-debug-androidTest.apk` |
 
 依赖已缓存时可加 `--offline`。不常规跳过 lint；SDK XML 版本提示与弃用 API 警告应与真正的构建失败区分。关于页编译信息每次构建重新生成，不能据此保证 APK 字节 hash 跨构建相同。不要运行 `spotlessApply`，它会重排不相关文件。
 
@@ -39,9 +39,9 @@ Gradle 按顺序读取仓库根 `release.properties`、`~/.android-keys/hkrime-r
 先运行 `adb devices -l`，所有命令明确使用目标设备序列号：
 
 ```bash
-adb -s <serial> install -r app/build/outputs/apk/debug/trime-3.2.7-debug.apk
+adb -s <serial> install -r app/build/outputs/apk/debug/hkrime-3.2.7-debug.apk
 adb -s <serial> shell appops set com.hazukieq.hkrime MANAGE_EXTERNAL_STORAGE allow
-adb -s <serial> shell ime set com.hazukieq.hkrime/.TrimeImeService
+adb -s <serial> shell ime set com.hazukieq.hkrime/.ime.core.HkrimeService
 adb -s <serial> shell settings get secure default_input_method
 adb -s <serial> shell dumpsys window
 ```
@@ -53,7 +53,7 @@ adb -s <serial> shell dumpsys window
 adb -s <serial> push app/src/main/assets/rime/schemas/hakka.toml /sdcard/hkrime/schemas/
 adb -s <serial> shell am broadcast -a com.hazukieq.hkrime.deploy -p com.hazukieq.hkrime
 adb -s <serial> shell am force-stop com.hazukieq.hkrime
-adb -s <serial> shell ime set com.hazukieq.hkrime/.TrimeImeService
+adb -s <serial> shell ime set com.hazukieq.hkrime/.ime.core.HkrimeService
 ```
 
 改方案/词典需触发部署（设置页点击「部署」或广播 `com.hazukieq.hkrime.deploy`），部署异步，等 `logs/hkrime-deploy.log` 完成再验证。

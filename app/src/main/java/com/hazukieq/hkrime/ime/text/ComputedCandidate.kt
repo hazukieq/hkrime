@@ -10,7 +10,7 @@ import android.graphics.Rect
  */
 sealed class ComputedCandidate(val geometry: Rect) {
     /**
-     * Computed word candidate, used for suggestions provided by the librime backend.
+     * Computed word candidate, used for suggestions provided by the hkrime-core backend.
      *
      * @property word The word this computed candidate item represents. Used in the callback to provide which word
      *  should be filled out.

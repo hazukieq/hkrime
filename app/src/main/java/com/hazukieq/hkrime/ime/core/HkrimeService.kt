@@ -86,6 +86,9 @@ class HkrimeService : LifecycleInputMethodService() {
     private var darkMode: Boolean = false
     private var mainKeyboardView: KeyboardView? = null
 
+    internal fun currentRenderedKeyboard(): com.hazukieq.hkrime.ime.keyboard.Keyboard? =
+        mainKeyboardView?.keyboard
+
     @JvmField
     var keyboardSwitcher: KeyboardSwitcher? = null
 
@@ -171,22 +174,22 @@ class HkrimeService : LifecycleInputMethodService() {
         textInputManager.shouldResetAsciiMode = config.getBoolean("reset_ascii_mode")
         isAutoCaps = config.getBoolean("auto_caps")
         touchPreeditPopupWindow?.reset(config, prefs.keyboard.popupWindowEnabled)
-        textInputManager.shouldUpdateRimeOption = true
+        textInputManager.shouldUpdateEngineOption = true
     }
 
-    private fun updateRimeOption(): Boolean {
+    private fun updateEngineOption(): Boolean {
         return try {
-            if (textInputManager.shouldUpdateRimeOption) {
+            if (textInputManager.shouldUpdateEngineOption) {
                 Hkrime.setOption("soft_cursor", true)
                 Hkrime.setOption(
                     "_horizontal",
                     !isHardwareKeyboardModeActive && imeConfig.getBoolean("horizontal"),
                 )
-                textInputManager.shouldUpdateRimeOption = false
+                textInputManager.shouldUpdateEngineOption = false
             }
             true
         } catch (e: Exception) {
-            Timber.w(e, "updateRimeOption failed")
+            Timber.w(e, "updateEngineOption failed")
             false
         }
     }
@@ -203,7 +206,7 @@ class HkrimeService : LifecycleInputMethodService() {
                     .build(),
             )
         }
-        val methodName = "\t<TrimeInit>\tonCreate\t"
+        val methodName = "\t<HkrimeInit>\tonCreate\t"
         Timber.d(methodName)
         try {
             try {
@@ -255,7 +258,7 @@ class HkrimeService : LifecycleInputMethodService() {
         }
         imeConfig.destroy()
         reset()
-        textInputManager.shouldUpdateRimeOption = true
+        textInputManager.shouldUpdateEngineOption = true
     }
 
     private fun hideCompositionView() {
@@ -360,7 +363,7 @@ class HkrimeService : LifecycleInputMethodService() {
         }
         reset()
         setNavBarColor()
-        textInputManager.shouldUpdateRimeOption = true
+        textInputManager.shouldUpdateEngineOption = true
         bindKeyboardToInputView()
         syncHandwritingLayoutState()
         hardwareKeyboardController?.applyTheme()
@@ -391,7 +394,7 @@ class HkrimeService : LifecycleInputMethodService() {
             resetKeyboard()
 
             setNavBarColor()
-            textInputManager.shouldUpdateRimeOption = true
+            textInputManager.shouldUpdateEngineOption = true
             bindKeyboardToInputView()
             syncHandwritingLayoutState()
             hardwareKeyboardController?.applyTheme()
@@ -615,9 +618,7 @@ class HkrimeService : LifecycleInputMethodService() {
         popup.create(mwcontext, dialogType)
         popup.reset(imeConfig, prefs.keyboard.popupWindowEnabled)
         popup.onSyllableTapListener = { syllableIdx ->
-            if (com.hazukieq.hkrime.core.nativeengine.HkCoreEngineAdapter.lockPrefixSyllables(syllableIdx)) {
-                updateComposing()
-            }
+            textInputManager.onPreeditSyllableTapped(syllableIdx)
         }
 
         for (listener in eventListeners) {
@@ -799,8 +800,8 @@ class HkrimeService : LifecycleInputMethodService() {
         return false
     }
 
-    fun onRimeKey(event: IntArray?): Boolean {
-        updateRimeOption()
+    fun onEngineKey(event: IntArray?): Boolean {
+        updateEngineOption()
         val ret: Boolean
         synchronized(Hkrime.ENGINE_LOCK) {
             if (event != null &&
@@ -818,7 +819,7 @@ class HkrimeService : LifecycleInputMethodService() {
             if (event != null) textInputManager.beforeTwelveKeyEngineKey(event)
             ret = Hkrime.onKey(event)
         }
-        activeEditorInstance.commitRimeText()
+        activeEditorInstance.commitEngineText()
         return ret
     }
 
@@ -826,9 +827,9 @@ class HkrimeService : LifecycleInputMethodService() {
         val keyCode = event.keyCode
         if (keyCode == KeyEvent.KEYCODE_MENU) return false
         if (Keycode.hasSymbolLabel(keyCode)) return false
-        if (event.repeatCount == 0 && Key.isTrimeModifierKey(keyCode)) {
-            return onRimeKey(
-                Event.getRimeEvent(
+        if (event.repeatCount == 0 && Key.isImeModifierKey(keyCode)) {
+            return onEngineKey(
+                Event.getEngineEvent(
                     keyCode,
                     if (event.action == KeyEvent.ACTION_DOWN) 0 else Hkrime.META_RELEASE_ON,
                 ),
@@ -839,7 +840,7 @@ class HkrimeService : LifecycleInputMethodService() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (isSystemPassThroughKey(keyCode)) return super.onKeyDown(keyCode, event)
-        Timber.d("\t<TrimeInput>\tonKeyDown()\tkeycode=%d", keyCode)
+        Timber.d("\t<HkrimeInput>\tonKeyDown()\tkeycode=%d", keyCode)
         if (isHardwareKeyboardModeActive) {
             ensureHardwareCanvasIfActive()
             return getHardwareController().onKeyDown(event) || super.onKeyDown(keyCode, event)
@@ -854,11 +855,11 @@ class HkrimeService : LifecycleInputMethodService() {
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
         if (isSystemPassThroughKey(keyCode)) return super.onKeyUp(keyCode, event)
-        Timber.d("\t<TrimeInput>\tonKeyUp()\tkeycode=%d", keyCode)
+        Timber.d("\t<HkrimeInput>\tonKeyUp()\tkeycode=%d", keyCode)
         if (isHardwareKeyboardModeActive) {
             return getHardwareController().onKeyUp(event) || super.onKeyUp(keyCode, event)
         }
-        if (composeEvent(event) && textInputManager.needSendUpRimeKey) {
+        if (composeEvent(event) && textInputManager.needSendUpEngineKey) {
             textInputManager.onRelease(keyCode)
             return true
         }
@@ -866,9 +867,9 @@ class HkrimeService : LifecycleInputMethodService() {
     }
 
     private fun onKeyEvent(event: KeyEvent): Boolean {
-        Timber.d("\t<TrimeInput>\tonKeyEvent()\tRealKeyboard keycode=%d", event.keyCode)
+        Timber.d("\t<HkrimeInput>\tonKeyEvent()\tRealKeyboard keycode=%d", event.keyCode)
         var keyCode = event.keyCode
-        textInputManager.needSendUpRimeKey = Hkrime.isComposing()
+        textInputManager.needSendUpEngineKey = Hkrime.isComposing()
         if (!isComposing() && !textInputManager.hasTwelveKeySession()) {
             if (keyCode == KeyEvent.KEYCODE_DEL ||
                 keyCode == KeyEvent.KEYCODE_ENTER ||
@@ -900,22 +901,22 @@ class HkrimeService : LifecycleInputMethodService() {
 
     fun handleKey(keyEventCode: Int, metaState: Int): Boolean {
         if (textInputManager.handleTwelveKeyKey(keyEventCode)) {
-            textInputManager.needSendUpRimeKey = false
+            textInputManager.needSendUpEngineKey = false
             return true
         }
         if (textInputManager.handleComposingSpecialKey(keyEventCode, metaState)) {
-            textInputManager.needSendUpRimeKey = false
+            textInputManager.needSendUpEngineKey = false
             return true
         }
-        textInputManager.needSendUpRimeKey = false
-        if (onRimeKey(Event.getRimeEvent(keyEventCode, metaState))) {
-            textInputManager.needSendUpRimeKey = true
+        textInputManager.needSendUpEngineKey = false
+        if (onEngineKey(Event.getEngineEvent(keyEventCode, metaState))) {
+            textInputManager.needSendUpEngineKey = true
         } else if (performEnter(keyEventCode) || handleBack(keyEventCode)) {
-            Timber.d("\t<TrimeInput>\thandleKey()\tEnterOrHide, keycode=%d", keyEventCode)
+            Timber.d("\t<HkrimeInput>\thandleKey()\tEnterOrHide, keycode=%d", keyEventCode)
         } else if (ShortcutUtils.openCategory(keyEventCode)) {
-            Timber.d("\t<TrimeInput>\thandleKey()\topenCategory keycode=%d", keyEventCode)
+            Timber.d("\t<HkrimeInput>\thandleKey()\topenCategory keycode=%d", keyEventCode)
         } else {
-            textInputManager.needSendUpRimeKey = true
+            textInputManager.needSendUpEngineKey = true
             return false
         }
         return true
@@ -1033,13 +1034,13 @@ class HkrimeService : LifecycleInputMethodService() {
         fun onAsyncEngineReady() {
             val svc = self ?: return
             svc.warmupCoordinator.onAsyncEngineReady(
-                trime = svc,
+                service = svc,
                 onHardwareReady = {
                     svc.ensureHardwareCanvasIfActive()
                     svc.getHardwareController()
                         .refreshAfterEngineReady(svc.currentInputEditorInfo, svc.currentInputConnection)
                 },
-                onUpdateRimeOption = { svc.updateRimeOption() },
+                onUpdateEngineOption = { svc.updateEngineOption() },
             )
         }
     }

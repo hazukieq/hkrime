@@ -185,7 +185,7 @@ class CandidatePanelAdapter(
     data class Item(
         val text: String,
         val comment: String,
-        /** librime menu 全局下標（不是頁內下標） */
+        /** hkrime-core menu 全局下標（不是頁內下標） */
         val index: Int,
         /** >=0 = 分詞段選字（字典候選，index=-1），值為段序號 */
         val segment: Int = -1,

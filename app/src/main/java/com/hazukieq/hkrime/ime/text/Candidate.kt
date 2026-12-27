@@ -857,14 +857,14 @@ class Candidate @JvmOverloads constructor(
             numCandidates = candidates?.size ?: 0
             return numCandidates
         }
-        val rimeCandidates = Hkrime.getCandidates()
-        if (rimeCandidates == null) {
+        val engineCandidates = Hkrime.getCandidates()
+        if (engineCandidates == null) {
             candidates = null
             numCandidates = 0
             return 0
         }
-        val entries = Array(rimeCandidates.size) { i ->
-            val candidate = rimeCandidates[i]
+        val entries = Array(engineCandidates.size) { i ->
+            val candidate = engineCandidates[i]
             BarEntry(
                 candidate?.text.orEmpty(),
                 candidate?.comment.orEmpty(),

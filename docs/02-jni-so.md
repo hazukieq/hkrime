@@ -8,9 +8,9 @@
 | App 库（x86_64） | `app/libs/x86_64/libhkrime_jni.so` |
 | 构建入口 | `../hkrime-jni/script/build.sh --abi all`，默认 Release |
 | 核心引擎 | `../hkrime-core`（零外部依赖纯 C++17，内置 TOML 解析、mmap `.hkdict`、Viterbi + KenLM + INT8 GRU 神经精排、`*.hkudb` 用户词库、运行时模糊音/纠错、原生繁简与联想；彻底移除旧版 `librime` / Boost / OpenCC / LevelDB / yaml-cpp / glog） |
-| 大小 | `arm64-v8a`: **2,515,400 B**；`x86_64`: **2,699,832 B** |
-| SHA-256（arm64-v8a） | `3f93eb341c54d1b87f8cfb2a375faccb74d4482927415997ebd9b27400fda398` |
-| SHA-256（x86_64） | `0655a3d0d9280929392b64e413d620dd987ad5c4e1b2586bdcf77d631cf3074e` |
+| 大小 | `arm64-v8a`: **2,516,760 B**；`x86_64`: **2,701,496 B** |
+| SHA-256（arm64-v8a） | `5b5ad4aec325ec7e66c4b760f58ba5351a2a5280faa7759f15855195ebda1ece` |
+| SHA-256（x86_64） | `8e2c8093c8d0ab422bcbea4ef242d96a9e44268bac11340bc7eb1ef63402a11d` |
 | JNI 契约 | 源码声明 **46**，导出 **46**，缺失/额外/`Java_com_osfans_trime_` 残留均为 **0** |
 | ELF LOAD 对齐 | 三个 LOAD 段均为 `0x4000`（16 KB），由 `-Wl,-z,max-page-size=16384` 生成 |
 
