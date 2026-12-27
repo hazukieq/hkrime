@@ -540,8 +540,126 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
                     }.show()
                 }
             })
+
+            val tableAutoSpaceCap = (readSchemaBool("table/auto_space") == true) ||
+                script.equals("latin", ignoreCase = true)
+            if (tableAutoSpaceCap) {
+                actionCard.addView(makeInsetDivider(ctx, hairline))
+                val initCfg = com.hazukieq.hkrime.data.PeripheralConfigStore.load()
+                val initAs = initCfg.schemaOverrides[schemaId]?.autoSpace ?: initCfg.autoSpace
+                val asSwitch = SwitchCompat(ctx).apply {
+                    isChecked = initAs
+                    setOnCheckedChangeListener { _, isChecked ->
+                        com.hazukieq.hkrime.data.PeripheralConfigStore.update { cfg ->
+                            val nextMap = LinkedHashMap(cfg.schemaOverrides)
+                            val cur = nextMap[schemaId] ?: com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride()
+                            nextMap[schemaId] = cur.copy(autoSpace = isChecked)
+                            cfg.copy(schemaOverrides = nextMap)
+                        }
+                        if (schemaId == Hkrime.getSchemaId()) {
+                            runCatching { Hkrime.syncGlobalSwitches() }
+                        }
+                    }
+                }
+                actionCard.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(ctx, 64)
+                    setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12))
+                    addView(LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(TextView(ctx).apply {
+                            text = "英文自动空格"
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                            setTextColor(ink)
+                        })
+                        addView(TextView(ctx).apply {
+                            text = "选词后智能补空格，遇标点自动取消"
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                            setTextColor(ink2)
+                            setPadding(0, dp(ctx, 2), 0, 0)
+                        })
+                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(asSwitch)
+                })
+            }
         }
         content.addView(actionCard)
+
+        // ── 模糊音与纠错（仅音码/双拼方案，按方案独立配置）──
+        if (sentenceSchema != null) {
+            content.addView(makeSectionHeader(ctx, "模糊音与纠错", ink2))
+            val fuzzyCard = makeCard(ctx)
+            val initCfg = com.hazukieq.hkrime.data.PeripheralConfigStore.load()
+            val initOv = initCfg.schemaOverrides[schemaId]
+            data class FuzzyItem(
+                val title: String,
+                val sub: String,
+                val initial: Boolean,
+                val apply: (com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride, Boolean) -> com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride,
+            )
+            val fuzzyItems = listOf(
+                FuzzyItem(
+                    "-m / -n 韵尾模糊",
+                    "合口鼻音韵尾与舌尖鼻音韵尾互通",
+                    initOv?.fuzzyMn ?: initCfg.fuzzyMn,
+                ) { cur, v -> cur.copy(fuzzyMn = v) },
+                FuzzyItem(
+                    "-p / -t 入声韵尾模糊",
+                    "双唇入声韵尾与舌尖入声韵尾互通",
+                    initOv?.fuzzyPt ?: initCfg.fuzzyPt,
+                ) { cur, v -> cur.copy(fuzzyPt = v) },
+                FuzzyItem(
+                    "-n / -ng 前后鼻音模糊",
+                    "前后鼻音韵尾互通",
+                    initOv?.fuzzyNng ?: initCfg.fuzzyNng,
+                ) { cur, v -> cur.copy(fuzzyNng = v) },
+                FuzzyItem(
+                    "常见按键纠错",
+                    "自动纠正 gn→ng、na→an、ma→am、ni→in、mi→im、ht→th",
+                    initOv?.typoCorrections ?: initCfg.typoCorrections,
+                ) { cur, v -> cur.copy(typoCorrections = v) },
+            )
+            fuzzyItems.forEachIndexed { idx, item ->
+                if (idx > 0) fuzzyCard.addView(makeInsetDivider(ctx, hairline))
+                val sw = SwitchCompat(ctx).apply {
+                    isChecked = item.initial
+                    setOnCheckedChangeListener { _, isChecked ->
+                        com.hazukieq.hkrime.data.PeripheralConfigStore.update { cfg ->
+                            val nextMap = LinkedHashMap(cfg.schemaOverrides)
+                            val cur = nextMap[schemaId] ?: com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride()
+                            nextMap[schemaId] = item.apply(cur, isChecked)
+                            cfg.copy(schemaOverrides = nextMap)
+                        }
+                        if (schemaId == Hkrime.getSchemaId()) {
+                            runCatching { Hkrime.syncGlobalSwitches() }
+                        }
+                    }
+                }
+                fuzzyCard.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(ctx, 60)
+                    setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12))
+                    addView(LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(TextView(ctx).apply {
+                            text = item.title
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                            setTextColor(ink)
+                        })
+                        addView(TextView(ctx).apply {
+                            text = item.sub
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                            setTextColor(ink2)
+                            setPadding(0, dp(ctx, 2), 0, 0)
+                        })
+                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(sw)
+                })
+            }
+            content.addView(fuzzyCard)
+        }
 
         // ── Card 2: 方案设计信息（整体一张卡片）──
         content.addView(makeSectionHeader(ctx, "方案设计信息", ink2))

@@ -1,0 +1,24 @@
+[schema]
+id = "english_us"
+name = "美式英语"
+version = "2.0.0"
+description = "美式英语（en-US）候选词输入方案，支持前缀补全与词频学习"
+script = "latin"
+paradigm = "table"
+layouts = ["qwerty", "physic"]
+
+[table]
+alphabet = "abcdefghijklmnopqrstuvwxyz"
+max_code_length = 0
+auto_select = false
+completion = true
+completion_by_weight = true
+auto_space = true
+case_follow = true
+ignore_unused_alpha = false
+
+[lexicon]
+sources = [{ file = "english_us.tsv", tier = "core" }]
+user_dict = true
+sentence = false
+max_homophones = 24

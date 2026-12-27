@@ -18,6 +18,11 @@ object PeripheralConfigStore {
         val maxCodeLength: Int? = null,
         val autoSelect: Boolean? = null,
         val completion: Boolean? = null,
+        val autoSpace: Boolean? = null,
+        val fuzzyMn: Boolean? = null,
+        val fuzzyPt: Boolean? = null,
+        val fuzzyNng: Boolean? = null,
+        val typoCorrections: Boolean? = null,
         val toneDisplayMode: String? = null,
         val toneTrigger: String? = null,
     )
@@ -29,6 +34,7 @@ object PeripheralConfigStore {
         val kaomoji: Boolean = true,
         val customPhrase: Boolean = true,
         val englishMix: Boolean = true,
+        val autoSpace: Boolean = true,
         val showTone: Boolean = true,
         val toneDisplayMode: String = "",
         val toneTrigger: String = "",
@@ -164,6 +170,7 @@ object PeripheralConfigStore {
         appendLine("kaomoji = ${cfg.kaomoji}")
         appendLine("custom_phrase = ${cfg.customPhrase}")
         appendLine("english_mix = ${cfg.englishMix}")
+        appendLine("auto_space = ${cfg.autoSpace}")
         appendLine("show_tone = ${cfg.showTone}")
         if (cfg.toneDisplayMode.isNotEmpty()) {
             appendLine("tone_display_mode = \"${escapeToml(cfg.toneDisplayMode)}\"")
@@ -185,6 +192,9 @@ object PeripheralConfigStore {
         for ((id, ov) in sortedOverrides) {
             if (ov.grammar == null && ov.maxCodeLength == null &&
                 ov.autoSelect == null && ov.completion == null &&
+                ov.autoSpace == null && ov.fuzzyMn == null &&
+                ov.fuzzyPt == null && ov.fuzzyNng == null &&
+                ov.typoCorrections == null &&
                 ov.toneDisplayMode == null && ov.toneTrigger == null
             ) {
                 continue
@@ -195,6 +205,11 @@ object PeripheralConfigStore {
             ov.maxCodeLength?.let { appendLine("max_code_length = $it") }
             ov.autoSelect?.let { appendLine("auto_select = $it") }
             ov.completion?.let { appendLine("completion = $it") }
+            ov.autoSpace?.let { appendLine("auto_space = $it") }
+            ov.fuzzyMn?.let { appendLine("fuzzy_mn = $it") }
+            ov.fuzzyPt?.let { appendLine("fuzzy_pt = $it") }
+            ov.fuzzyNng?.let { appendLine("fuzzy_nng = $it") }
+            ov.typoCorrections?.let { appendLine("typo_corrections = $it") }
             ov.toneDisplayMode?.let { appendLine("tone_display_mode = \"${escapeToml(it)}\"") }
             ov.toneTrigger?.let { appendLine("tone_trigger = \"${escapeToml(it)}\"") }
         }
@@ -234,6 +249,7 @@ object PeripheralConfigStore {
         var kaomoji = true
         var customPhrase = true
         var englishMix = true
+        var autoSpace = true
         var showTone = true
         var toneDisplayMode = ""
         var toneTrigger = ""
@@ -277,6 +293,7 @@ object PeripheralConfigStore {
                     "kaomoji" -> parseBool(rawVal)?.let { kaomoji = it }
                     "custom_phrase" -> parseBool(rawVal)?.let { customPhrase = it }
                     "english_mix" -> parseBool(rawVal)?.let { englishMix = it }
+                    "auto_space" -> parseBool(rawVal)?.let { autoSpace = it }
                     "show_tone" -> parseBool(rawVal)?.let { showTone = it }
                     "tone_display_mode" -> parseString(rawVal)?.let { toneDisplayMode = it.trim() }
                     "tone_trigger" -> parseString(rawVal)?.let { toneTrigger = it.trim() }
@@ -299,6 +316,11 @@ object PeripheralConfigStore {
                             "max_code_length" -> rawVal.toIntOrNull()?.let { cur.copy(maxCodeLength = it) } ?: cur
                             "auto_select" -> parseBool(rawVal)?.let { cur.copy(autoSelect = it) } ?: cur
                             "completion" -> parseBool(rawVal)?.let { cur.copy(completion = it) } ?: cur
+                            "auto_space" -> parseBool(rawVal)?.let { cur.copy(autoSpace = it) } ?: cur
+                            "fuzzy_mn" -> parseBool(rawVal)?.let { cur.copy(fuzzyMn = it) } ?: cur
+                            "fuzzy_pt" -> parseBool(rawVal)?.let { cur.copy(fuzzyPt = it) } ?: cur
+                            "fuzzy_nng" -> parseBool(rawVal)?.let { cur.copy(fuzzyNng = it) } ?: cur
+                            "typo_corrections" -> parseBool(rawVal)?.let { cur.copy(typoCorrections = it) } ?: cur
                             "tone_display_mode" -> parseString(rawVal)?.let { cur.copy(toneDisplayMode = it.trim()) } ?: cur
                             "tone_trigger" -> parseString(rawVal)?.let { cur.copy(toneTrigger = it.trim()) } ?: cur
                             else -> cur
@@ -328,6 +350,7 @@ object PeripheralConfigStore {
             kaomoji = kaomoji,
             customPhrase = customPhrase,
             englishMix = englishMix,
+            autoSpace = autoSpace,
             showTone = showTone,
             toneDisplayMode = toneDisplayMode,
             toneTrigger = toneTrigger,

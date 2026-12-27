@@ -198,6 +198,7 @@ class AppPrefs(
             const val GLOBAL_YWZ = "keyboard__global_ywz"
             const val GLOBAL_CUSTOM_PHRASE = "keyboard__global_custom_phrase"
             const val GLOBAL_ENGLISH_MIX = "keyboard__global_english_mix"
+            const val GLOBAL_AUTO_SPACE = "keyboard__global_auto_space"
             const val MANUAL_PRIVATE_MODE = "keyboard__manual_private_mode"
             const val CUSTOM_PHRASE_MANAGE = "keyboard__custom_phrase_manage"
             const val ONCT_FUZZY_M_N = "keyboard__onct_fuzzy_m_n"
@@ -285,6 +286,11 @@ class AppPrefs(
             get() = PeripheralConfigStore.load().englishMix
             set(v) {
                 PeripheralConfigStore.update { it.copy(englishMix = v) }
+            }
+        var globalAutoSpaceEnabled: Boolean
+            get() = PeripheralConfigStore.load().autoSpace
+            set(v) {
+                PeripheralConfigStore.update { it.copy(autoSpace = v) }
             }
         var manualPrivateMode: Boolean
             get() = prefs.getPref(MANUAL_PRIVATE_MODE, false)

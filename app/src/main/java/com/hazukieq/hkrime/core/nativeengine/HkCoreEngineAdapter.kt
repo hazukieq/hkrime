@@ -294,7 +294,8 @@ internal object HkCoreEngineAdapter {
                 HkCoreNative.FLAG_NEURAL_MANDARIN or
                 HkCoreNative.FLAG_PERSONAL_CORPUS or
                 HkCoreNative.FLAG_ENGLISH_MIX or
-                HkCoreNative.FLAG_SHOW_TONE
+                HkCoreNative.FLAG_SHOW_TONE or
+                HkCoreNative.FLAG_AUTO_SPACE
             runCatching { HkCoreNative.sessionSetFlags(candSess, preserveMask, prevFlags) }
         } else {
             runCatching { HkCoreNative.sessionSetFlags(candSess, baseLearn, baseLearn) }
@@ -620,6 +621,7 @@ internal object HkCoreEngineAdapter {
         "kaomoji", "global_ywz",
         "custom_phrase", "global_custom_phrase",
         "english_mix", "global_english_mix",
+        "auto_space", "global_auto_space",
         "show_tone",
         "hkrime_grammar_off", "neural_lm", "neural_learning", "hkrime_neural_mandarin", "private_mode",
         -> true
@@ -650,6 +652,8 @@ internal object HkCoreEngineAdapter {
                 setFlag(sess, HkCoreNative.FLAG_CUSTOM_PHRASE, value)
             "english_mix", "global_english_mix" ->
                 setFlag(sess, HkCoreNative.FLAG_ENGLISH_MIX, value)
+            "auto_space", "global_auto_space" ->
+                setFlag(sess, HkCoreNative.FLAG_AUTO_SPACE, value)
             "show_tone" -> setFlag(sess, HkCoreNative.FLAG_SHOW_TONE, value)
             "hkrime_grammar_off" -> setFlag(sess, HkCoreNative.FLAG_GRAMMAR, !value)
             "neural_lm" -> setFlag(sess, HkCoreNative.FLAG_NEURAL_LM, value)
@@ -686,6 +690,8 @@ internal object HkCoreEngineAdapter {
                 (flags and HkCoreNative.FLAG_CUSTOM_PHRASE) != 0
             "english_mix", "global_english_mix" ->
                 (flags and HkCoreNative.FLAG_ENGLISH_MIX) != 0
+            "auto_space", "global_auto_space" ->
+                (flags and HkCoreNative.FLAG_AUTO_SPACE) != 0
             "show_tone" -> (flags and HkCoreNative.FLAG_SHOW_TONE) != 0
             "hkrime_grammar_off" -> (flags and HkCoreNative.FLAG_GRAMMAR) == 0
             "neural_lm" -> (flags and HkCoreNative.FLAG_NEURAL_LM) != 0

@@ -117,17 +117,20 @@ internal object HkrimeLifecycle {
             setOptionIfChanged("global_emoji", kb.globalEmojiEnabled)
             setOptionIfChanged("global_ywz", kb.globalYwzEnabled)
             setOptionIfChanged("global_custom_phrase", kb.globalCustomPhraseEnabled)
+            val perCfg = com.hazukieq.hkrime.data.PeripheralConfigStore.load()
+            val schemaOv = perCfg.schemaOverrides[schemaId]
             setOptionIfChanged("global_english_mix", kb.globalEnglishMixEnabled)
+            setOptionIfChanged("global_auto_space", schemaOv?.autoSpace ?: perCfg.autoSpace)
             setOptionIfChanged("hkrime_grammar_off", schema == null || !kb.isSchemaGrammarEnabled(schemaId))
             val neuralOn = kb.neuralRerankerEnabled
             setOptionIfChanged("neural_lm", neuralOn)
             setOptionIfChanged("neural_learning", neuralOn)
             setOptionIfChanged("hkrime_neural_mandarin", false)
             val fuzzyParts = ArrayList<String>(8)
-            if (kb.onctFuzzyMN) fuzzyParts.add("@m=n")
-            if (kb.onctFuzzyPT) fuzzyParts.add("@p=t")
-            if (kb.onctFuzzyNNg) fuzzyParts.add("@n=ng")
-            if (kb.onctCorrections) {
+            if (schemaOv?.fuzzyMn ?: kb.onctFuzzyMN) fuzzyParts.add("@m=n")
+            if (schemaOv?.fuzzyPt ?: kb.onctFuzzyPT) fuzzyParts.add("@p=t")
+            if (schemaOv?.fuzzyNng ?: kb.onctFuzzyNNg) fuzzyParts.add("@n=ng")
+            if (schemaOv?.typoCorrections ?: kb.onctCorrections) {
                 fuzzyParts.add("@gn>ng")
                 fuzzyParts.add("@na>an")
                 fuzzyParts.add("@ma>am")
