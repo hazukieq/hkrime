@@ -143,13 +143,51 @@ internal object PinyinDirectRailStrategy : DirectRailStrategy {
         // 2. 無原生元數據時（如離線 JVM 單測未傳 nativeOptionsRaw）：按候選跨度輕量回退，不做深掃
         val fallbackEnd = inferFirstSpanEnd(local, displayFlat, effectivePreedit)
         if (fallbackEnd != null) {
-            val firstLen = fallbackEnd - local.consumedEnd
+            val start = local.consumedEnd.coerceIn(0, local.input.length)
+            val firstLen = fallbackEnd - start
             val firstLabel = resolveFirstSyllableLabel(local, effectivePreedit, firstLen, null)
             val singleChars = displayFlat.filter { it.engineSpan?.end == fallbackEnd }
-            return listOf(
-                SyllableGroup("全部", emptyList(), displayFlat, segment = 0),
-                SyllableGroup(firstLabel, listOf(firstLabel), singleChars.ifEmpty { displayFlat }, segment = 0),
+            val groups = ArrayList<SyllableGroup>(4)
+            groups.add(SyllableGroup("全部", emptyList(), displayFlat, segment = 0))
+            groups.add(
+                SyllableGroup(
+                    reading = firstLabel,
+                    syllables = listOf(firstLabel),
+                    items = singleChars.ifEmpty { displayFlat },
+                    segment = 0,
+                    targetEnd = fallbackEnd,
+                ),
             )
+            // 同步列出候選池中已召回的其他合法競爭首音節跨度（如 `shena` 的 `shen` 與 `she`）
+            val seenLabels = HashSet<String>(4).apply { add(firstLabel) }
+            val altEnds = LinkedHashSet<Int>()
+            for (item in displayFlat) {
+                val span = item.engineSpan ?: continue
+                if (span.start != start) continue
+                if (span.end <= start || span.end >= local.input.length) continue
+                if (span.end == fallbackEnd) continue
+                if (item.text.codePointCount(0, item.text.length) != 1) continue
+                altEnds.add(span.end)
+            }
+            for (altEnd in altEnds) {
+                val altChars = displayFlat.filter { it.engineSpan?.end == altEnd }
+                if (altChars.isEmpty()) continue
+                val altLabel = altChars.firstOrNull()?.comment
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() && !it.contains(' ') }
+                    ?: local.input.substring(start, altEnd).trim('\'', ' ')
+                if (altLabel.isEmpty() || !seenLabels.add(altLabel)) continue
+                groups.add(
+                    SyllableGroup(
+                        reading = altLabel,
+                        syllables = listOf(altLabel),
+                        items = altChars,
+                        segment = 0,
+                        targetEnd = altEnd,
+                    ),
+                )
+            }
+            return groups
         }
 
         val label = fallbackReading.ifEmpty { "全部" }
