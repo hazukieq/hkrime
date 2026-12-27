@@ -1,6 +1,6 @@
 # HKRIME 外设模式三端统一规范书
 
-> **适用端**：Android 物理键盘外设模式（`hkrime`）、Windows 桌面端（`hkrime-win`）、Linux 桌面端（`ibus-hkrime`）。
+> **适用端**：Android 物理键盘外设模式（`hkrime`）、Windows 桌面端（`hkrime-win`）、Linux 桌面端（`hkrime-ibus`）。
 > **行为锚点**：Android 外设模式（`HardwareKeyboardController` + `HardwareCandidateOverlay`）。
 > **架构铁律**：`hkrime-core` 永远只做纯解码 / 语言模型 / 词库 / 手写引擎，**严禁**在引擎内解析用户配置文件或耦合任何 UI / 主题 / 候选窗概念。所有配置读写与交互策略全部归前端层，三端严格按本规范对齐，**不保留任何 Rime 历史兼容字段**。
 
@@ -195,4 +195,4 @@ active_schema = "hakka"
 | **符号与表情** | `Ctrl+Shift+,` | 9 分类标签 + 自适应网格（短符号 7~8 列、中长 4 列、颜文字 3 列） | 无焦点悬浮，点击任意符号即刻上屏，窗口保持开启便于连续输入 |
 | **剪切板历史** | `Ctrl+Shift+.` | 监听系统剪切板历史 + 置顶（`★`/`P`）+ 删除（`×`/`Del`）+ 持久化 TSV | 无焦点悬浮，点击条目即刻粘贴上屏 |
 
-> **Linux 快捷键平台例外说明**：为避免与 Linux 终端（GNOME Terminal / Ptyxis / Kitty / VS Code 终端）及桌面快捷键冲突，`ibus-hkrime` 使用 `Ctrl+Alt+` 对应同键位：`Ctrl+Alt+,`（符号与表情）、`Ctrl+Alt+.`（剪切板历史）、`Ctrl+Alt+;` / `Ctrl+Alt+H`（手写输入板）、`Ctrl+Alt+/` / `F4`（快捷菜单）。
+> **Linux 快捷键平台例外说明**：为避免与 Linux 终端（GNOME Terminal / Ptyxis / Kitty / VS Code 终端）及桌面快捷键冲突，`hkrime-ibus` 使用 `Ctrl+Alt+` 对应同键位：`Ctrl+Alt+,`（符号与表情）、`Ctrl+Alt+.`（剪切板历史）、`Ctrl+Alt+;` / `Ctrl+Alt+H`（手写输入板）、`Ctrl+Alt+/` / `F4`（快捷菜单）。
