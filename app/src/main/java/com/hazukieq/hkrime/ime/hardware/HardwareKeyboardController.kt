@@ -722,8 +722,8 @@ class HardwareKeyboardController(
             service.requestShowSelf(0)
         }
         val anchor = resolveAttachedAnchor()
-        val preedit = buildStructuredPreedit()
         val page = buildEnginePage()
+        val preedit = buildStructuredPreedit(page)
         val prefs = AppPrefs.defaultInstance().keyboard
         candidateOverlay.updateAndShow(
             anchorView = anchor,
@@ -795,7 +795,19 @@ class HardwareKeyboardController(
         return ok
     }
 
-    private fun buildStructuredPreedit(): HardwarePreedit {
+    private fun buildStructuredPreedit(page: HardwareEnginePage? = null): HardwarePreedit {
+        val activeEngineIdx = page?.items?.getOrNull(page.highlightedIndex)?.engineIndex ?: -1
+        if (activeEngineIdx > 0) {
+            val dynamicPre = Hkrime.candidatePreedit(activeEngineIdx, previewMode = false)
+            if (dynamicPre.isNotEmpty()) {
+                return HardwarePreedit(
+                    text = dynamicPre,
+                    selStart = 0,
+                    selEnd = dynamicPre.length,
+                    cursorPos = dynamicPre.length,
+                )
+            }
+        }
         val comp = Hkrime.getComposition()
         val raw = comp?.text?.takeIf { it.isNotEmpty() } ?: Hkrime.getComposingText().orEmpty()
         if (comp == null || raw.isEmpty()) {

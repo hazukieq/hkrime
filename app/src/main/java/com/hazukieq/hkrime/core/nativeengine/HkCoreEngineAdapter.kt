@@ -1093,6 +1093,13 @@ internal object HkCoreEngineAdapter {
             .getOrDefault(emptyArray())
     }
 
+    fun candidatePreedit(index: Int, previewMode: Boolean = false): String {
+        val sess = sessionPtr
+        if (sess == 0L || index < 0) return ""
+        return runCatching { HkCoreNative.sessionCandidatePreedit(sess, index, previewMode) }
+            .getOrDefault("")
+    }
+
     data class NativeSidebarSyllable(
         val reading: String,
         val consumedEnd: Int,

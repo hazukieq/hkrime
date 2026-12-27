@@ -118,6 +118,11 @@ object HkCoreNative {
     @JvmStatic external fun sessionConfirmSpan(sessionPtr: Long, token: String, spanLen: Int): Boolean
     @JvmStatic external fun sessionSelectCandidate(sessionPtr: Long, index: Int): Boolean
     @JvmStatic external fun sessionLockPrefixSyllables(sessionPtr: Long, syllableCount: Int): Boolean
+    @JvmStatic external fun sessionCandidatePreedit(
+        sessionPtr: Long,
+        index: Int,
+        previewMode: Boolean,
+    ): String
     @JvmStatic external fun sessionReset(sessionPtr: Long)
     @JvmStatic external fun sessionEditorBoundary(sessionPtr: Long)
 

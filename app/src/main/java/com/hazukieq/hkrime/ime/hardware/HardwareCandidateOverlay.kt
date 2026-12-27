@@ -35,6 +35,7 @@ data class HardwareEnginePage(
         val text: String,
         val comment: String,
         val openccModified: Boolean = false,
+        val engineIndex: Int = -1,
     )
 
     val isEmpty: Boolean get() = items.isEmpty()

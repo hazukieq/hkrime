@@ -1145,6 +1145,8 @@ object Hkrime {
     @JvmStatic fun getCompositionSegments(): IntArray? = IntArray(0)
     @JvmStatic fun query_syllable_chars(syllable: String?, limit: Int): Array<String>? =
         synchronized(ENGINE_LOCK) { HkCoreEngineAdapter.querySyllableChars(syllable, limit) }
+    @JvmStatic fun candidatePreedit(index: Int, previewMode: Boolean = false): String =
+        synchronized(ENGINE_LOCK) { HkCoreEngineAdapter.candidatePreedit(index, previewMode) }
     @JvmStatic internal fun query_sidebar_syllables(limit: Int = 32): List<HkCoreEngineAdapter.NativeSidebarSyllable> =
         synchronized(ENGINE_LOCK) { HkCoreEngineAdapter.querySidebarSyllables(limit) }
     @JvmStatic fun lockPrefixSyllables(syllableCount: Int): Boolean =

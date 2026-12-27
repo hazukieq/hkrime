@@ -148,6 +148,7 @@ class UnifiedHardwareCandidateSource : HardwareCandidateSource() {
                     text = c.text,
                     comment = c.comment,
                     openccModified = c.openccModified,
+                    engineIndex = c.index,
                 ),
             )
         }
