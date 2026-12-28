@@ -6,10 +6,11 @@
 
 ## 一、内置方案与多方案共用词库
 
-三端统一打包来自 [hazukieq/hkrime-builtin-schemas](https://github.com/hazukieq/hkrime-builtin-schemas) 的 **全部 8 套公开方案**：
+三端统一打包来自 [hazukieq/hkrime-builtin-schemas](https://github.com/hazukieq/hkrime-builtin-schemas) 的 **全部 9 套公开方案**：
 
 - 音码与双拼：`hakka`（高峰客语）、`hakka_general`（高峰客语·通用）、`rime_ice`（雾凇拼音）、`double_pinyin_flypy`（小鹤双拼）
 - 形码与音标：`wubi86`（五笔 86）、`stroke`（五笔画）、`radical_pinyin`（部件拆字）、`ipa_yunlong`（雲龍國際音標）
+- 英文词典方案：`english_us`（美式英语，内置 5.3 万词频排序词库与 5 万条中国现行标准 IPA 音标/词性释义，支持前缀补全、智能自动空格与大小写跟随；桌面端 IBus / Windows 已支持候选 IPA 与底栏实时词性释义）
 
 **共用词典与用户词库机制**（`[lexicon].dict_name` / `user_dict_name`）：
 - `hakka` 与 `hakka_general` 共用同一份编译词典（`build/hakka.hkdict`）与用户词库（`userdb/hakka.hkudb`）。

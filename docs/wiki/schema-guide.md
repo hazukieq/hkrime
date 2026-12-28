@@ -229,6 +229,9 @@ grammar_models = ["zh-hans.klm", "hakka.klm"]
 | `max_code_length` | `int`（默认 `0`） | 最大码长；`0` 表示不限，大于 `0` 时满码再击下一键自动顶屏 |
 | `auto_select` | `bool`（默认 `false`） | 满码且仅唯一匹配时是否自动上屏（顶功） |
 | `completion` | `bool`（默认 `true`） | 是否显示更长编码的补全候选 |
+| `completion_by_weight` | `bool`（默认 `false`） | 补全候选是否优先按词频权重排序（适用于英文等前缀补全词典） |
+| `auto_space` | `bool`（默认 `false`） | 选词后是否启用智能延迟自动空格（下一词自动补前导空格，遇标点自动取消；可在三端方案详情页独立开关） |
+| `case_follow` | `bool`（默认 `false`） | 是否根据输入大小写自动转换候选词形态（首字母大写、全大写自动跟随，专有名词如 `GitHub` 自动保留原形态） |
 | `ignore_unused_alpha` | `bool`（默认 `true`） | 不在 `alphabet` 中的小写字母是否吸收忽略（如五笔的 `z` 键） |
 | `display_map` | 键值表（`"码" = "显示串"`） | 预编辑编码展示映射（如笔画 `{ "h" = "一", "s" = "丨", "p" = "丿", "n" = "丶", "z" = "乙" }`） |
 | `rail_mode` | `"completion"` / `"component"` / `"auto"`（可选，Android） | 移动端展开面板左列导航模式：按补全后缀、按字根部首或自动推导 |
@@ -239,6 +242,7 @@ grammar_models = ["zh-hans.klm", "hakka.klm"]
 |---|---|---|
 | `sources` | `(string \| { file, tier?, mix?, scale? })[]`（**必填**，复用 `dict_name`/`base_phonology` 时可省略） | `.tsv` 词典来源列表；可选 `scale`（`> 0.0`）对单个词典源做概率缩放 |
 | `dict_name` | `string`（默认等于 `schema.id`） | 共用编译词典标识（生成/复用 `build/<dict_name>.hkdict`），例如 `hakka_general` 设为 `"hakka"`、`double_pinyin_flypy` 设为 `"rime_ice"` |
+| `gloss_file` | `string`（可选） | `dicts/` 下的三列 TSV 音标与词性释义词典（`word<Tab>/IPA/<Tab>词性与释义`，如 `english_us_gloss.tsv`）；桌面端（Linux IBus / Windows）可在方案详情页切换 `音标+释义` / `仅音标` / `关闭`，候选用 `/IPA/` 标注，底栏动态展示高亮词的词性与释义 |
 | `user_dict` | `bool`（音码/双拼默认 `true`，码表默认 `false`） | 是否启用个人动态词频与造词库（`userdb/<user_dict_name>.hkudb`） |
 | `user_dict_name` | `string`（默认等于 `schema.id`；双拼设了 `base_phonology` 时自动继承） | 共用用户词库标识，使关联方案共享个人学习记录与词频 |
 | `sentence` | `bool`（音码/双拼默认 `true`，码表默认 `false`） | 是否启用整句维特比解码（码表方案设为 `false`） |
