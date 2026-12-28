@@ -368,7 +368,8 @@ class HardwareMenuOverlay(
                 if (!id.isNullOrBlank()) selectedIds.add(id)
             }
 
-            // 僅列出物理鍵盤接手模式支援的 26 鍵方案（已啟用在先、未啟用在後）
+            // 僅列出物理鍵盤接手模式支援的 26 鍵方案，按 schema_id 穩定排序（與 IBus / Windows 對齊），
+            // 避免按 Space 開關方案時列表跳動。
             val seen = HashSet<String>()
             val supportedEntries = ArrayList<Triple<String, String, Boolean>>()
             for (m in available) {
@@ -386,11 +387,25 @@ class HardwareMenuOverlay(
                 val name = m["name"]?.toString()?.takeIf { it.isNotBlank() } ?: id
                 supportedEntries.add(Triple(id, name, true))
             }
-            supportedEntries.sortWith(
-                compareByDescending<Triple<String, String, Boolean>> { it.first == currentId }
-                    .thenByDescending { it.third }
-                    .thenBy { it.first },
-            )
+            // 打開菜單時按「當前 → 已啟用 → 未啟用」排好一次；按 Space 開關方案（resetSelection=false）時
+            // 嚴格保持既有列表順序，絕不跳動列表。
+            val prevOrder = if (!resetSelection) {
+                rows.mapIndexedNotNull { idx, r -> r.schemaId?.let { it to idx } }.toMap()
+            } else {
+                emptyMap()
+            }
+            if (prevOrder.isNotEmpty()) {
+                supportedEntries.sortWith(
+                    compareBy<Triple<String, String, Boolean>> { prevOrder[it.first] ?: Int.MAX_VALUE }
+                        .thenBy { it.first },
+                )
+            } else {
+                supportedEntries.sortWith(
+                    compareByDescending<Triple<String, String, Boolean>> { it.first == currentId }
+                        .thenByDescending { it.third }
+                        .thenBy { it.first },
+                )
+            }
 
             var currentRowPos = 0
             supportedEntries.forEachIndexed { idx, (id, name, enabled) ->
