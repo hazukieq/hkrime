@@ -48,7 +48,7 @@
 
 ```toml
 [schema]        # 方案 ID、名称、底字简繁、范式（phonology / double_pinyin / table）与适配键盘
-[phonology]     # 核心范式区块（[phonology] / [double_pinyin] / [table] 三选一）
+[phonology]     # 核心范式区块（[phonology] / [double_pinyin] / [table] / [transliteration] 四选一）
 [lexicon]       # TSV 词典来源、用户词库、整句开关与模型配置
 ```
 
@@ -440,6 +440,37 @@ user_dict = true
 sentence = false
 ```
 
+### 模板 3b：通用转写方案（`[transliteration]`，如日语 26 键罗马音 `schemas/japanese.toml`）
+
+```toml
+[schema]
+id = "japanese"
+name = "日本語"
+version = "1.0.0"
+author = ["Google Mozc OSS"]
+description = "日语 26 键罗马音假名汉字转换方案（基于 Mozc 开源词典）"
+script = "ja"
+paradigm = "phonology"
+layouts = ["qwerty", "physic"]
+
+[transliteration]
+table = "translit/ja_romaji.tsv"            # 3 列 FST 转写表：input<Tab>output[<Tab>next_pending]
+cycle_table = "translit/ja_cycle.tsv"       # 可选 2 列循环转换表（浊音/半浊音/小假名）
+fallback_convs = ["translit/ja_hira_to_kata.tsv"]  # 可选字种兜底转换表（平假名→片假名）
+
+[lexicon]
+sources = [
+  { file = "ja_dicts/words.tsv", tier = "core" },  # 107.9 万条完整 Google Mozc OSS 开源词典
+]
+user_dict = true
+sentence = true
+```
+
+> [!NOTE]
+> - 引擎仅在声明 `[transliteration]` 时加载状态机转写器，对汉语/客语等非转写方案严格零开销隔离（`nullptr` 直通）。
+> - `ja_romaji.tsv` 完全对齐 Gboard / Mozc 规则（`tt → っ + t`、`nn / n+辅音 → ん`、`- → ー`），支持分文节选词（已选前缀下划线提示）与 HKUD v5 用户学习。
+> - 非汉语方案（`script != hans/hant/zh`）自动关闭内置中文手写布局入口，避免模型误匹配。
+
 ### 模板 4：TSV 词典文件（`dicts/my_hakka.tsv`）
 
 ```text
@@ -464,7 +495,7 @@ sentence = false
 
 | 现象 | 原因 | 解决办法 |
 |---|---|---|
-| 勾选提示「拒绝加载不合规方案」 | 缺少 `[schema]` / `[lexicon]`，或 `[phonology]` / `[double_pinyin]` / `[table]` 未三选一 | 按第六节参数表核对，或用 `tools/config-studio/index.html` 校验导出 |
+| 勾选提示「拒绝加载不合规方案」 | 缺少 `[schema]` / `[lexicon]`，或 `[phonology]` / `[double_pinyin]` / `[table]` / `[transliteration]` 未四选一 | 按第六节参数表核对，或用 `tools/config-studio/index.html` 校验导出 |
 | 方案列表找不到新方案 | 文件名与 `[schema].id` 不一致，或后缀不是 `.toml` | 确认 `id = "abc"` 对应 `schemas/abc.toml` |
 | 桌面端方案呈灰色无法启用 | `layouts` 仅含触屏非 26 键（如 `9key`/`12key`） | 若支持物理键盘输入，在 `layouts` 中补充 `"qwerty"` 或 `"physic"` |
 | 打字无候选 | `[lexicon].sources` 路径错误、列间用了空格而非 Tab，或读音被 `[phonology]` 过滤 | 核对 `dicts/` 路径、Tab 分隔符及声韵母定义 |

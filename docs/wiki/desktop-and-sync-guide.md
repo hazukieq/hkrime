@@ -6,11 +6,13 @@
 
 ## 一、内置方案与多方案共用词库
 
-三端统一打包来自 [hazukieq/hkrime-builtin-schemas](https://github.com/hazukieq/hkrime-builtin-schemas) 的 **全部 9 套公开方案**：
+三端统一打包来自 [hazukieq/hkrime-builtin-schemas](https://github.com/hazukieq/hkrime-builtin-schemas) 的 **全部 10 套公开方案**：
 
 - 音码与双拼：`hakka`（高峰客语）、`hakka_tone`（高峰客语·带调）、`rime_ice`（雾凇拼音）、`double_pinyin_flypy`（小鹤双拼）
 - 形码与音标：`wubi86`（五笔 86）、`stroke`（五笔画）、`radical_pinyin`（部件拆字）、`ipa_yunlong`（雲龍國際音標）
-- 英文词典方案：`english_us`（美式英语，内置 5.3 万词频排序词库与 5 万条中国现行标准 IPA 音标/词性释义，支持前缀补全、智能自动空格与大小写跟随；桌面端 IBus / Windows 已支持候选 IPA 与底栏实时词性释义）
+- 外语方案：
+  - `english_us`（美式英语，内置 5.3 万词频排序词库与 5 万条中国现行标准 IPA 音标/词性释义，支持前缀补全、智能自动空格与大小写跟随；桌面端 IBus / Windows 已支持候选 IPA 与底栏实时词性释义）
+  - `japanese`（日本語 26 键罗马音方案，基于 `[transliteration]` 通用 3 列 FST 转写表 + 完整 107.9 万条 Google Mozc OSS 开源词典，支持促音/拨音/长音 `- → ー`、分文节选词与平/片假名/英数转换；外语方案不启用中文手写板）
 
 **共用词典与用户词库机制**（`[lexicon].dict_name` / `user_dict_name`）：
 - `hakka` 与 `hakka_tone` 共用同一份用户词库（`userdb/hakka.hkudb`）。
@@ -42,7 +44,7 @@
 
 - 每台设备在共享同步目录下拥有独立的设备子目录 `<同步目录>/<device_id>/`（如 `android-Pixel`、`linux-workstation`、`win-desktop`），**互不覆盖、无云盘冲突副本**。
 - 触发同步时，引擎会：
-  1. 扫描所有其他设备的子目录，按条目与二元文法（bigram）的最新状态/最大计数**幂等无损合并** `*.hkudb`（二进制格式跨平台完全一致）；
+  1. 扫描所有其他设备的子目录，按条目与二元文法（bigram）的最新状态/最大计数**幂等无损合并** `*.hkudb`（**HKUD v5** 二进制格式跨平台完全一致，内置独立抑制表与有界 LRU；旧版 v1–v4 用户词库可使用 `tools/migrate_hkudb_v5.py` 一键无缝升级并自动备份）；
   2. 合并 `custom_phrase.tsv` 自定义短语与更新时间戳较新的 `themes/*.json` 自定义主题；
   3. 将合并后的本机完整快照原子写回本设备子目录 `<同步目录>/<本机 device_id>/`。
 - **空白新设备迁移**：只需在新设备上将同步目录指向同一共享文件夹并点击一次「立即同步」，即可把旧设备的全部学习词库、自定义短语与主题无缝导入新设备并继续累积。
@@ -96,6 +98,6 @@
 | 现象 | 原因 | 解决办法 |
 |---|---|---|
 | 按空格上屏偶发滞后、粘滞或连击 | 使用 **2.4GHz 无线键盘** 且接收器邻近 **USB 3.0 线缆/接口**（如手机数据线、高速拓展坞）时，USB 3.0 射频干扰会导致无线键盘丢松键包 | 换用有线连接，或使用 USB 2.0 延长线将 2.4GHz 接收器远离 USB 3.0 线缆与端口 |
-| Linux 候选窗主题或页码样式未生效 | 安装或更新 GNOME Shell 扩展 `hkrime-theme@hazukieq` 后，Wayland 会话需重新加载扩展 | 在 Wayland 下注销并重新登录一次桌面会话；可通过 `gnome-extensions info hkrime-theme@hazukieq` 检查状态 |
+| Linux 候选窗主题、选中字色或页码样式未生效 | 安装或更新 GNOME Shell 扩展 `hkrime-theme@hazukieq` 后，Wayland 会话会将已加载的 `extension.js` 缓存在内存中 | 在 Wayland 下注销并重新登录一次桌面会话即可加载新版扩展（已修复选中候选词变黑加粗问题，统一常规字重 `400` + 白色前景）；可通过 `gnome-extensions info hkrime-theme@hazukieq` 检查状态 |
 | Windows 托盘图标在资源管理器重启后消失 | 仅旧版未监听 `TaskbarCreated` | 升级至 `v1.6.1+`（已自动监听 `TaskbarCreated` 并在启动未就绪时定时重试） |
 | 桌面端需要查看运行日志 | — | Linux：`~/.config/ibus/hkrime/logs/ibus-YYYYMMDD.log`；Windows：`%APPDATA%\hkrime\logs\` |
