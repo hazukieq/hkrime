@@ -77,12 +77,13 @@ object CandidateInputBoundary {
         val codes = plan.codes
         if (codes.isEmpty()) return null
         if (tokens.any { token -> token.any { it !in 'a'..'z' } }) return null
-        if (tokens.dropLast(1).any { profile.isSuffixOnlySyllable(it) }) return null
+        // 兒化後綴（如客語 r）不得位於句首（pos == 0），但允許位於句中/詞尾（如 nga den ha r ziu fui ki「我等下儿就回去」）。
+        if (profile.isSuffixOnlySyllable(tokens.first())) return null
         var pos = 0
         var matched = true
         for (token in tokens) {
             if (pos == codes.length) break // 引擎補全的詞尾沒有額外按鍵需要消費。
-            if (profile.isSuffixOnlySyllable(token) && pos + 1 != codes.length) return null
+            if (pos == 0 && profile.isSuffixOnlySyllable(token)) return null
             val end = plan.advance(token, pos)
             if (end == null) { matched = false; break }
             pos = end
