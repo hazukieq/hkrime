@@ -159,7 +159,12 @@ internal object RecommendationLayer {
         single: Boolean = false,
         maxCandidates: Int = PanelTuning.CONFIRM_RECOMMEND_LIMIT,
     ): Result {
-        val bar = directBar(displayFlat, remaining, consumedEnd, BAR_ITEMS)
+        val barSource = if (displayFlat.size > PanelTuning.BAR_CANDIDATES) {
+            displayFlat.subList(0, PanelTuning.BAR_CANDIDATES)
+        } else {
+            displayFlat
+        }
+        val bar = directBar(barSource, remaining, consumedEnd, BAR_ITEMS)
         if (displayFlat.isEmpty()) return Result(barEntries = bar, recommend = emptyList())
         val arranged = recommendWords(
             engineCandidates = displayFlat,

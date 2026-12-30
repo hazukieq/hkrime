@@ -3,8 +3,8 @@ package com.hazukieq.hkrime.core
 import android.graphics.Color
 import com.hazukieq.hkrime.core.multikey.CompositionSession
 import com.hazukieq.hkrime.core.multikey.MultiKeyProfile
+import com.hazukieq.hkrime.core.multikey.MultiKeyTokenBindings
 import com.hazukieq.hkrime.core.multikey.PhoneticSelection
-import com.hazukieq.hkrime.core.twelvekey.TwelveKeyPreedit
 import com.hazukieq.hkrime.data.KeyboardLayoutResolver
 import com.hazukieq.hkrime.ui.keyboard.BuiltinKeyboardSpecs
 import com.hazukieq.hkrime.ui.keyboard.KeyRole
@@ -30,8 +30,8 @@ class AllSchemasAndUiRegressionTest {
 
     @After
     fun tearDown() {
-        TwelveKeyPreedit.updateTokenBindings(emptyMap())
-        MultiKeyProfile.active = MultiKeyProfile.Hakka12Key
+        MultiKeyTokenBindings.update(emptyMap())
+        MultiKeyProfile.active = MultiKeyProfile.forSchemaDriven("12key")
     }
 
     @Test
@@ -67,7 +67,7 @@ class AllSchemasAndUiRegressionTest {
     }
 
     @Test
-    fun allEightBuiltinKeyboardsAreStructurallyValidAndHakka12KeyPreservesCore12() {
+    fun allEightBuiltinKeyboardsAreStructurallyValidAnd12KeyPreservesCore12() {
         val ids = listOf(
             "hakka_12key",
             "letter",
@@ -138,7 +138,7 @@ class AllSchemasAndUiRegressionTest {
             // 故意混入历史/跨键盘重叠句柄 'Z' 含 n/m，验证前向匹配不受污染
             'Z' to listOf("ng", "n", "m"),
         )
-        TwelveKeyPreedit.updateTokenBindings(bindings)
+        MultiKeyTokenBindings.update(bindings)
 
         // wo(AB) men(BCB) zhen(ADCB) de(CC) kai(EFD) xin(ADB) ya(AF)
         val fullCode = "ABBCBADCBCCEFDADBAF"
@@ -192,7 +192,7 @@ class AllSchemasAndUiRegressionTest {
             ),
         )
         MultiKeyProfile.active = dynamic
-        TwelveKeyPreedit.updateTokenBindings(
+        MultiKeyTokenBindings.update(
             mapOf(
                 'A' to listOf("z", "h"),
                 'B' to listOf("e", "n"),

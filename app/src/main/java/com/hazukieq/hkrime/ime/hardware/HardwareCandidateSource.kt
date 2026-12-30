@@ -235,8 +235,8 @@ class UnifiedHardwareCandidateSource : HardwareCandidateSource() {
 
         return when (val code = event.keyCode) {
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> {
-                val slot = code - KeyEvent.KEYCODE_1
-                if (slot < pageSize && pageNo * pageSize + slot < cachedItems.size) {
+                val slot = HardwareCandidatePagination.numberSlot(code, pageNo, pageSize, cachedItems.size)
+                if (slot != null) {
                     if (selectSlot(slot)) KeyAction.COMMITTED else KeyAction.PASS_THROUGH
                 } else {
                     KeyAction.PASS_THROUGH
@@ -321,6 +321,9 @@ class UnifiedHardwareCandidateSource : HardwareCandidateSource() {
 
 /** 物理鍵盤統一抽象層分頁純邏輯（無 Android/Hkrime 依賴，便於 JVM 單測）。 */
 internal object HardwareCandidatePagination {
+    fun numberSlot(code: Int, page: Int, size: Int, count: Int): Int? =
+        (code - KeyEvent.KEYCODE_1).takeIf { it in 0..8 && it < size && page * size + it < count }
+
 
     data class PageSlice(
         val pageNo: Int,

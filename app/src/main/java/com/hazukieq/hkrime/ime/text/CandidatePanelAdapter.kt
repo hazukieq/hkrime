@@ -425,6 +425,7 @@ class CandidatePanelAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val item = items[position]
+        holder.itemView.contentDescription = "candidate:${item.text}"
         // 複用的 ViewHolder 也必須同步最新配色與狀態，避免切換主題色或按鈕複用殘留舊態。
         if (item.isLoadAll) {
             holder.dot.visibility = View.GONE

@@ -137,7 +137,9 @@ sources = [
 
 ```toml
 [lexicon]
-grammar_models = ["zh-hans.klm", "hakka.klm"]
+grammar_models = ["zh-hans.klm"]
+neural_model = "zh-hans_tlm.bin"
+neural_lang_id = 0
 ```
 
 - **顺序含义**：最多同时挂载 2 个模型——**第 1 个为基础通用模型（base）**，**第 2 个为方言/领域模型（domain）**。单语方案只写 1 个即可（如 `["zh-hans.klm"]`）。
@@ -241,7 +243,7 @@ grammar_models = ["zh-hans.klm", "hakka.klm"]
 | 参数 | 类型与默认值 | 说明 |
 |---|---|---|
 | `sources` | `(string \| { file, tier?, mix?, scale? })[]`（**必填**，复用 `dict_name`/`base_phonology` 时可省略） | `.tsv` 词典来源列表；可选 `scale`（`> 0.0`）对单个词典源做概率缩放 |
-| `dict_name` | `string`（默认等于 `schema.id`） | 共用编译词典标识（生成/复用 `build/<dict_name>.hkdict`），例如 `hakka_general` 设为 `"hakka"`、`double_pinyin_flypy` 设为 `"rime_ice"` |
+| `dict_name` | `string`（默认等于 `schema.id`） | 共用编译词典标识（生成/复用 `build/<dict_name>.hkdict`），例如 `double_pinyin_flypy` 设为 `"rime_ice"` |
 | `gloss_file` | `string`（可选） | `dicts/` 下的三列 TSV 音标与词性释义词典（`word<Tab>/IPA/<Tab>词性与释义`，如 `english_us_gloss.tsv`）；桌面端（Linux IBus / Windows）可在方案详情页切换 `音标+释义` / `仅音标` / `关闭`，候选用 `/IPA/` 标注，底栏动态展示高亮词的词性与释义 |
 | `user_dict` | `bool`（音码/双拼默认 `true`，码表默认 `false`） | 是否启用个人动态词频与造词库（`userdb/<user_dict_name>.hkudb`） |
 | `user_dict_name` | `string`（默认等于 `schema.id`；双拼设了 `base_phonology` 时自动继承） | 共用用户词库标识，使关联方案共享个人学习记录与词频 |
@@ -294,8 +296,9 @@ sources = [
 ]
 user_dict = true
 sentence = true
-grammar_models = ["zh-hans.klm", "hakka.klm"]
-neural_lang_id = 1
+grammar_models = ["zh-hans.klm"]
+neural_model = "zh-hans_tlm.bin"
+neural_lang_id = 0
 ```
 
 ### 模板 2：带声调音码方案（如带调客语 / 声调拼音）

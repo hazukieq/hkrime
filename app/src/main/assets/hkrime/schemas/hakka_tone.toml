@@ -1,0 +1,47 @@
+[schema]
+id = "hakka_tone"
+name = "高峰客语·带调（测试）"
+version = "1.0.0"
+author = ["叶月绘梨依", "Uncle光"]
+description = "高峰客家话 26 键带声调测试方案（仅用 ā á ǎ à，独立韵标首字母，入声标前元音）"
+script = "hans"
+paradigm = "phonology"
+layouts = ["qwerty", "physic"]
+
+[phonology]
+multigraph_initials = ["th", "nz", "ng"]
+initial_only_tokens = ["th", "nz", "ng"]
+single_initials = ["b", "c", "d", "f", "g", "h", "j", "k", "l", "m", "n", "p", "q", "s", "t", "v", "z"]
+zero_vowels = ["a", "e", "i", "o", "u"]
+vowels = ["a", "e", "i", "o", "u"]
+syllabic_consonants = ["m", "ng", "mh", "nh", "ngh", "hng", "hngh", "qngh"]
+codas = ["m", "n", "ng", "p", "t", "k"]
+suffix_only = ["r"]
+delimiter = "'"
+abbrev_mode = "initial"
+abbrev_include_zero_vowels = false
+ignore_unused_alpha = true
+
+tones = ["1", "2", "3", "4"]
+tone_optional = true
+tone_default_trigger = ";"
+tone_mark_mode = "vowel"
+tone_vowel_priority = ["a", "o", "e", "i", "u"]
+tone_iu_ui_mark_last = true
+tone_syllabic_mark = "first"
+tone_diacritics = { "1" = "\u0304", "2" = "\u0301", "3" = "\u030C", "4" = "\u0300" }
+tone_display = { "1" = "¹", "2" = "²", "3" = "³", "4" = "⁴" }
+
+[lexicon]
+dict_name = "hakka_tone"
+user_dict_name = "hakka"
+sources = [
+  { file = "hakka_tone_chars.tsv", tier = "core" },
+  { file = "hakka_tone_words.tsv", tier = "dialect" },
+  { file = "hakka_general.tsv", tier = "ext" },
+]
+user_dict = true
+sentence = true
+grammar_models = ["zh-hans.klm"]
+neural_model = "zh-hans_tlm.bin"
+neural_lang_id = 0

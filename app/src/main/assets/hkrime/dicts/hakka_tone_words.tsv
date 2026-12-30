@@ -1,0 +1,5643 @@
+# 高峰客语带声调词语测试词典（严格以当前 hakka_words.tsv 为基音基准）
+# 声调优先级: P1 论文实录整词 > 单字唯一声调精准回填；多调歧义或儿化 r 保留基音
+吾人	ngai2 r	500000
+吾人个	ngai2 r ge4	25000
+汝人	nzia1 r	25000
+汝人个	nzia1 r ge4	25000
+渠人	gia1 r	500000
+渠人个	gia1 r ge4	25000
+齐家	ce2 ga1	25000
+齐家个	ce2 ga1 ge4	25000
+大家	tai4 ga1	500000
+大家个	tai4 ga1 ge4	25000
+亟埕	git1 tang2	500000
+一埕	jit1 tang4	25000
+介埕	gai4 tang4	25000
+亚埕	qa1 tang2	25000
+哪埕	nai4 tang4	500000
+亟只	git1 zak1	500000
+一只	jit1 zak1	500000
+介只	gai4 zak1	25000
+亚只	qa1 zak1	25000
+哪只	nai4 zak1	25000
+亟啲	git1 dit2	150000
+一啲	jit1 dit2	500000
+介啲	gai4 dit2	150000
+亚啲	qa1 dit2	500000
+哪啲	nai4 dit2	25000
+木該	muk1 gai2	25000
+係该	he4 gai2	25000
+作該	zok1 gai1	25000
+让般	nziong4 ban1	25000
+哪人	nai4 nzin2	25000
+哪人	na4 nzin2	25000
+无能	mo2 nen2	150000
+无能	vu2 nen2	150000
+无有用	mo2 jiu1 jung4	150000
+无有用	vu2 jiu1 jung4	150000
+无可取	mo2 ko3 ci3	150000
+无可取	vu2 ko3 ci3	150000
+无必要	mo2 bit1 jau	150000
+无必要	vu2 bit1 jau	150000
+无然	mo2 jen2	150000
+无然	vu2 jen2	150000
+无然个话	mo2 jen2 ge4 va4	150000
+无然个话	mo2 jen2 go4 va4	150000
+无然个话	vu2 jen2 ge4 va4	150000
+无然个话	vu2 jen2 go4 va4	150000
+无法度	mo2 fat1 tu4	150000
+无法度	vu2 fat1 tu4	150000
+冇得	mau2 det1	150000
+冇得冇	mau2 det1 mau2	150000
+冇知	mau2 di1	150000
+冇能够	mau2 nen2 geu4	150000
+吂惗好	men2 nem3 hau	150000
+着係	zok1 he4	150000
+着係	cok2 he4	150000
+著会	zu4 fui4	150000
+著会	zu4 voi4	150000
+著会	zok1 fui4	150000
+著会	zok1 voi4	150000
+著会	cok2 fui4	150000
+著会	cok2 voi4	150000
+著能	zu4 nen2	150000
+著能	zok1 nen2	150000
+著能	cok2 nen2	150000
+著得	zu4 det1	150000
+著得	zok1 det1	150000
+著得	cok2 det1	150000
+著要	zu4 jau	150000
+著要	zok1 jau	150000
+著要	cok2 jau	150000
+著想爱	zu4 thiong3 qoi4	150000
+著想爱	zok1 thiong3 qoi4	150000
+著想爱	cok2 thiong3 qoi4	150000
+正係	zin4 he4	150000
+正係	zang he4	150000
+真係	zin1 he4	150000
+真个	zin1 ge4	150000
+真个	zin1 go4	150000
+就係	ziu4 he4	150000
+就係	ciu4 he4	150000
+可係	ko3 he4	150000
+若係	nziok2 he4	150000
+係冇係	he4 mau2 he4	150000
+晓得	sau3 det1	150000
+早知	zau3 di1	150000
+肯定的	ken3 tin4 dit1	150000
+其係	gi1 he4	150000
+其係	ki2 he4	150000
+物介	vut2 gai4	150000
+做物介	zo4 vut2 gai4	150000
+作物介	zok1 vut2 gai4	150000
+多埕	do1 tang2	150000
+共样	kiung4 jong4	150000
+唵样子	qam3 jong4 zu3	150000
+唵样子	qan3 jong4 zu3	150000
+咁样其	gam jong4 gi1	150000
+咁样其	gam jong4 ki2	150000
+佇多	nen1 do1	150000
+非啲好	fui1 dit2 hau	150000
+非啲低	fui1 dit2 dai1	150000
+有几	jiu1 gi	150000
+一下的	jit1 ha dit1	150000
+一的	jit1 dit1	150000
+有的	jiu1 dit1	150000
+只只	zak1 zak1	150000
+只只	zak1 zit1	150000
+只只	zit1 zak1	150000
+只只	zit1 zit1	150000
+一摆	jit1 bai3	150000
+每摆	mui1 bai3	150000
+好多个	hau do1 ge4	150000
+好多个	hau do1 go4	150000
+差粒儿	ca1 lap2 r2	150000
+差粒儿	ca1 lap2 ji2	150000
+差粒儿	ca1 nap2 r2	150000
+差粒儿	ca1 nap2 ji2	150000
+矣哇	qe1 va3	150000
+矣哇	ji2 va3	150000
+矣啦	qe1 la1	150000
+矣啦	ji2 la1	150000
+矣呐	qe1 nap2	150000
+矣呐	qe1 na2	150000
+矣呐	qe1 not2	150000
+矣呐	qe1 nut2	150000
+矣呐	ji2 nap2	150000
+矣呐	ji2 na2	150000
+矣呐	ji2 not2	150000
+矣呐	ji2 nut2	150000
+矣噜	qe1 lu1	150000
+矣噜	ji2 lu1	150000
+矣也	qe1 ja1	150000
+矣也	ji2 ja1	150000
+矣呢	qe1 ne2	150000
+矣呢	ji2 ne2	150000
+今下	gim1 ha	150000
+今尾	gim1 mui1	150000
+头先	teu2 then1	150000
+紧后	gin3 heu	150000
+接等	ziap1 den3	150000
+清早朝	cin1 zau3 cau2	150000
+清早朝	cin1 zau3 zau1	150000
+晨朝日	sin2 cau2 nzit1	150000
+晨朝日	sin2 zau1 nzit1	150000
+明朝日	min2 cau2 nzit1	150000
+明朝日	min2 zau1 nzit1	150000
+下昼	ha1 ziu4	150000
+参日夜	cam1 nzit1 ja4	150000
+参日夜	them1 nzit1 ja4	150000
+时境	si2 gin4	150000
+亚时	qa1 si2	150000
+转倒	zon3 dau	150000
+落到	lok dau4	150000
+亚僬儿	qa1 ziau3 r	150000
+亚僬儿	qa1 ziau3 ji2	150000
+阿叔儿	qa1 suk1 r	150000
+阿叔儿	qa1 suk1 ji2	150000
+阿叔儿	qo1 suk1 r2	150000
+阿叔儿	qo1 suk1 ji2	150000
+有几发癫	jiu1 gi fat1 den1	150000
+惗法	nem3 fat1	150000
+惗惗	nem3 nem3	150000
+惗得出	nem3 det1 cut1	150000
+梦倒	mung4 dau	150000
+念倒	nziam4 dau	150000
+念倒	nem4 dau	150000
+上齐	song ce2	150000
+来得切	loi2 det1 cet1	150000
+银纸	nziun2 zi3	150000
+心肝	thim1 gon1	150000
+一扑	jit1 pok1	150000
+一扑	jit1 puk1	150000
+工夫	gung1 fu1	150000
+工夫	gung1 pu	150000
+勤力	kin2 lit2	150000
+勤力	kiun2 lit2	150000
+过少	go4 sau	150000
+杭过	hong2 go4	150000
+迒身	hong2 sin1	150000
+擦牙	cat1 nga2	150000
+洗面	the3 men4	150000
+铺头儿	pu4 teu2 r	150000
+铺头儿	pu teu2 ji2	150000
+嫽倒	liau4 dau	150000
+冇得嫽倒	mau2 det1 liau4 dau	150000
+捩头	lit1 teu2	150000
+整得	zin3 det1	150000
+读识书	tuk2 sit1 su1	150000
+听得识	tang det1 sit1	150000
+今朝	gim1 cau2	150000
+今朝	gim1 zau1	150000
+参夜	cam1 ja4	150000
+参夜	them1 ja4	150000
+约莫	jok1 mok2	150000
+约莫	jok1 muk2	150000
+约莫	jok1 mak2	150000
+背尾	boi4 mui1	150000
+背尾	poi4 mui1	150000
+起先	ki3 then1	150000
+有成时	jiu1 sin2 si2	150000
+细时	the4 si2	150000
+夜分头	ja4 bun1 teu2	150000
+夜分头	ja4 fun teu2	150000
+扯常	ce3 song2	150000
+今田地	gim1 ten2 ti4	150000
+亚样子	qa1 jong4 zu3	150000
+亚样	qa1 jong4	150000
+样般	jong4 ban1	150000
+仅知	kiun3 di1	150000
+无单止	mo2 dan1 zi3	150000
+无单止	mo2 san4 zi3	150000
+无单止	vu2 dan1 zi3	150000
+无单止	vu2 san4 zi3	150000
+正得	zin4 det1	150000
+正得	zang det1	150000
+正合适	zin4 hap2 sit1	150000
+正合适	zang hap2 sit1	150000
+正好	zin4 hau	150000
+正好	zang hau	150000
+朝食	cau2 sit2	150000
+朝食	zau1 sit2	150000
+食齐	sit2 ce2	150000
+拜齐	bai4 ce2	150000
+拾好	sip2 hau	150000
+拾齐	sip2 ce2	150000
+颔头	ham teu2	150000
+历历切切	lit2 lit2 cet1 cet1	150000
+奖正	ziong3 zin4	150000
+奖正	ziong3 zang	150000
+搭煞	dap1 that1	150000
+心肚	thim1 du3	150000
+心惊惊	thim1 giang1 giang1	150000
+心里背	thim1 li boi4	150000
+心里背	thim1 li poi4	150000
+一粒儿	jit1 lap2 r2	150000
+一粒儿	jit1 lap2 ji2	150000
+一粒儿	jit1 nap2 r2	150000
+一粒儿	jit1 nap2 ji2	150000
+一下儿	jit1 ha r2	150000
+一下儿	jit1 ha ji2	150000
+几少	gi sau	150000
+几久	gi giu3	150000
+无愿	mo2 nzien4	150000
+无愿	vu2 nzien4	150000
+无满	mo2 man1	150000
+无满	vu2 man1	150000
+无认可	mo2 nzin4 ko3	150000
+无认可	vu2 nzin4 ko3	150000
+无赞成	mo2 zan4 sin2	150000
+无赞成	vu2 zan4 sin2	150000
+无好	mo2 hau	150000
+无好	vu2 hau	150000
+无止	mo2 zi3	150000
+无止	vu2 zi3	150000
+无曾	mo2 cen2	150000
+无曾	mo2 zen1	150000
+无曾	vu2 cen2	150000
+无曾	vu2 zen1	150000
+无得无讲	mo2 det1 mo2 gong3	150000
+无得无讲	mo2 det1 vu2 gong3	150000
+无得无讲	vu2 det1 mo2 gong3	150000
+无得无讲	vu2 det1 vu2 gong3	150000
+冇使	mau2 thu3	150000
+冇容易	mau2 jung2 jit2	150000
+冇容易	mau2 jung2 ji4	150000
+冇至于	mau2 zi4 ji2	150000
+讲䟘身来	gong3 hong4 sin1 loi2	150000
+捻䟘身	nem2 hong4 sin1	150000
+好得个係	hau det1 ge4 he4	150000
+好得个係	hau det1 go4 he4	150000
+并无係	bin4 mo2 he4	150000
+并无係	bin4 vu2 he4	150000
+着实	zok1 sit2	150000
+着实	cok2 sit2	150000
+屋家人	quk1 ga1 nzin2	150000
+细阿僬儿	the4 qa1 ziau3 r2	150000
+细阿僬儿	the4 qa1 ziau3 ji2	150000
+细阿僬儿	the4 qo1 ziau3 r2	150000
+细阿僬儿	the4 qo1 ziau3 ji2	150000
+老弟老妹	lau3 ti4 lau3 moi4	150000
+老弟老妹	lau3 tai1 lau3 moi4	150000
+祖白	zu3 pak2	150000
+公太	gung1 tai4	150000
+一世人	jit1 se4 nzin2	150000
+村巷	cun1 hong4	150000
+净係	ciang4 he4	150000
+咁妮	gam ne4	150000
+咁妮	gam ni1	150000
+咁细	gam the4	150000
+咁迟	gam ci2	150000
+咁夜	gam ja4	150000
+咁久	gam giu3	150000
+难何	nan ho2	150000
+为該	vui2 gai1	150000
+为該	vui2 goi1	150000
+介种	gai4 zung	150000
+亟种	git1 zung	150000
+亟种	ki4 zung	150000
+亟种	kit1 zung	150000
+亚种	qa1 zung	150000
+吾种	ngai2 zung	150000
+吾种	ngo2 zung	150000
+吾种	ngu2 zung	150000
+见倒	gen4 dau	150000
+感倒	gam3 dau	150000
+体会倒	ti3 fui4 dau	150000
+体会倒	ti3 voi4 dau	150000
+受倒	siu4 dau	150000
+打哪来	da3 na3 loi2	150000
+打哪来	da3 nai4 loi2	150000
+颠倒转来	den1 dau zon3 loi2	150000
+吆矣	jau1 qe1	150000
+吆矣	jau1 ji2	150000
+才哇	coi2 va3	150000
+冇得办法	mau2 det1 pan4 fat1	150000
+细儿	the4 r	150000
+细儿	the4 ji2	150000
+山隆孊	than1 lung2 me	150000
+山隆孊	than1 lung2 meng	150000
+两姊妹	liong zi3 moi4	150000
+咁样个	gam jong4 ge4	150000
+咁样个	gam jong4 go4	150000
+我㜷	nga1 meng2	150000
+闩门	con1 mun	150000
+闩门	thon1 mun	150000
+等下儿	den3 ha r2	150000
+等下儿	den3 ha ji2	150000
+阿姊	qa1 zi3	150000
+阿姊	qo1 zi3	150000
+兜凳	deu1 den4	150000
+鸡冚	gai1 kem2	150000
+鸡冚	ge1 kem2	150000
+卡尔	ka3 nzi1	150000
+嘱该	zuk1 goi1	150000
+嘱该	zuk1 gai2	150000
+裙带	kiun2 dai4	150000
+絮倒	thi4 dau	150000
+冇几久儿	mau2 gi giu3 r2	150000
+冇几久儿	mau2 gi giu3 ji2	150000
+一窦鸡	jit1 deu4 gai1	150000
+一窦鸡	jit1 deu4 ge1	150000
+知知嗒嗒	di1 di1 dap1 dap1	150000
+手儿	siu3 r2	150000
+手儿	siu3 ji2	150000
+细姨	the4 ji2	150000
+快啲	kai4 dit2	150000
+酸醋缸	thon1 cu4 gong1	150000
+酸醋缸	thon1 thu4 gong1	150000
+拂倒	but1 dau	150000
+拂倒	fit2 dau	150000
+拂倒	fut1 dau	150000
+拂倒	pat2 dau	150000
+拂倒	pet1 dau	150000
+拂倒	put1 dau	150000
+第二夜	ti4 nzi4 ja4	150000
+铁耙	tet1 pa2	150000
+闸倒	cap2 dau	150000
+啲儿	dit2 r	150000
+啲儿	dit2 ji2	150000
+塘腬	tong2 neu2	150000
+讲分其听	gong3 bun1 gi1 tang	150000
+讲分其听	gong3 bun1 ki2 tang	150000
+讲分其听	gong3 fun gi1 tang	150000
+讲分其听	gong3 fun ki2 tang	150000
+讲分吾知	gong3 bun1 ngai2 di1	150000
+讲分吾知	gong3 bun1 ngo2 di1	150000
+讲分吾知	gong3 bun1 ngu2 di1	150000
+讲分吾知	gong3 fun ngai2 di1	150000
+讲分吾知	gong3 fun ngo2 di1	150000
+讲分吾知	gong3 fun ngu2 di1	150000
+讲分哪人听	gong3 bun1 na3 nzin2 tang	150000
+讲分哪人听	gong3 bun1 nai4 nzin2 tang	150000
+讲分哪人听	gong3 fun na3 nzin2 tang	150000
+讲分哪人听	gong3 fun nai4 nzin2 tang	150000
+讲分哪人知	gong3 bun1 na3 nzin2 di1	150000
+讲分哪人知	gong3 bun1 nai4 nzin2 di1	150000
+讲分哪人知	gong3 fun na3 nzin2 di1	150000
+讲分哪人知	gong3 fun nai4 nzin2 di1	150000
+讲分其知	gong3 bun1 gi1 di1	150000
+讲分其知	gong3 bun1 ki2 di1	150000
+讲分其知	gong3 fun gi1 di1	150000
+讲分其知	gong3 fun ki2 di1	150000
+无使担心	mo2 thu3 dam thim1	150000
+无使担心	vu2 thu3 dam thim1	150000
+无使愁	mo2 thu3 ciu2	150000
+无使愁	mo2 thu3 theu2	150000
+无使愁	vu2 thu3 ciu2	150000
+无使愁	vu2 thu3 theu2	150000
+定着	tin4 zok1	150000
+定着	tin4 cok2	150000
+硬颈	ngang4 giang3	150000
+来得倒	loi2 det1 dau	150000
+无法子	mo2 fat1 zu3	150000
+无法子	vu2 fat1 zu3	150000
+买多的	mai1 do1 dit1	150000
+奖进	ziong3 zin4	150000
+食得落	sit2 det1 lok	150000
+等等儿	den3 den3 r2	150000
+等等儿	den3 den3 ji2	150000
+叔公	suk1 gung1	150000
+讲齐	gong3 ce2	150000
+晓识	sau3 sit1	150000
+等儿	den3 r2	150000
+等儿	den3 ji2	150000
+晓去	sau3 ki	150000
+晓去	sau3 si4	150000
+晓去	sau3 ku4	150000
+无晓去	mo2 sau3 ki	150000
+无晓去	mo2 sau3 si4	150000
+无晓去	mo2 sau3 ku4	150000
+无晓去	vu2 sau3 ki	150000
+无晓去	vu2 sau3 si4	150000
+无晓去	vu2 sau3 ku4	150000
+我埕	nga1 tang2	150000
+汝埕	nzia1 tang2	150000
+大齐家	tai4 ce2 ga1	150000
+当当嗒嗒	dong dong dap1 dap1	150000
+听倒吂	tang dau men2	150000
+听倒矣啦	tang dau qe1 la1	150000
+听倒矣啦	tang dau ji2 la1	150000
+著啱	zu4 ngam1	150000
+著啱	zok1 ngam1	150000
+著啱	cok2 ngam1	150000
+著啱适	zu4 ngam1 sit1	150000
+著啱适	zok1 ngam1 sit1	150000
+著啱适	cok2 ngam1 sit1	150000
+无著啱	mo2 zu4 ngam1	150000
+无著啱	mo2 zok1 ngam1	150000
+无著啱	mo2 cok2 ngam1	150000
+无著啱	vu2 zu4 ngam1	150000
+无著啱	vu2 zok1 ngam1	150000
+无著啱	vu2 cok2 ngam1	150000
+隔离	gak1 li2	150000
+靡个话	me1 ge4 va4	150000
+靡个话	me1 go4 va4	150000
+好食	hau3 sit2	150000
+来著得矣	loi2 zu4 det1 qe1	150000
+来著得矣	loi2 zu4 det1 ji2	150000
+来著得矣	loi2 zok1 det1 qe1	150000
+来著得矣	loi2 zok1 det1 ji2	150000
+来著得矣	loi2 cok2 det1 qe1	150000
+来著得矣	loi2 cok2 det1 ji2	150000
+懒得去	lan1 det1 ki	150000
+懒得去	lan1 det1 si4	150000
+懒得去	lan1 det1 ku4	150000
+清早朝儿	cin1 zau3 cau2 r2	150000
+清早朝儿	cin1 zau3 cau2 ji2	150000
+清早朝儿	cin1 zau3 zau1 r2	150000
+清早朝儿	cin1 zau3 zau1 ji2	150000
+过身	go4 sin1	150000
+埕边	tang2 ben1	150000
+喃无佬	nam1 mo2 lau3	150000
+喃无佬	nam1 vu2 lau3	150000
+后生崽	heu thang1 ze3	150000
+厅下	tang1 ha	150000
+老厅下	lau3 tang1 ha	150000
+天坪下	ten1 piang ha	150000
+成只钟	sin2 zak1 zung1	150000
+成只钟	sin2 zit1 zung1	150000
+成两只钟	sin2 liong zak1 zung1	150000
+成两只钟	sin2 liong zit1 zung1	150000
+肩头背	gen1 teu2 boi4	150000
+肩头背	gen1 teu2 poi4	150000
+冇错	mau2 co4	150000
+卒业	zut1 nziap2	150000
+千惗万惗	cen1 nem3 man4 nem3	150000
+做冇成	zo4 mau2 sin2	150000
+这边向	ze4 ben1 song4	150000
+冇论	mau2 lun4	150000
+成該样	sin2 gai1 jong4	150000
+成該样	sin2 goi1 jong4	150000
+冇准	mau2 zun3	150000
+毋准	mh2 zun3	150000
+毋够	mh2 geu4	150000
+毋使	mh2 thu3	150000
+冇气力	mau2 ki4 lit2	150000
+冇气力	mau2 si lit2	150000
+中意	zung ji4	150000
+无外乎	mo2 ngoi4 fu1	150000
+无外乎	vu2 ngoi4 fu1	150000
+攞毋清	lo1 mh2 cin1	150000
+攞毋清	la3 mh2 cin1	150000
+惹边	nzia1 ben1	150000
+死佬饭	thi3 lau3 fan4	150000
+过火炼	go4 fo3 len4	150000
+白联	pak2 len2	150000
+红联	fung len2	150000
+红联	qung2 len2	150000
+方言字	fong1 nzien2 thu4	150000
+老乡	lau3 song1	150000
+后代	heu4 toi4	150000
+话音	va4 jim1	150000
+摇摆不定	jau2 bai3 but1 tin4	150000
+猛劥	mang1 kang1	25000
+迒过	hong2 go4	450000
+㑜剥	zet1 bok1	25000
+懵憃	mung3 cung4	25000
+湿溚溚	sip1 dap dap	25000
+酸酘酘	thon1 diu4 diu4	25000
+侹手	ten siu3	25000
+网易云	mong3 ji4 jun2	25000
+网易云	mong3 jit2 jun2	25000
+王者荣耀	vong2 zia3 jung2 jau4	150000
+转来	zon3 loi2	150000
+转去	zon3 si4	150000
+落来	lok2 loi2	25000
+落去	lok2 si4	25000
+邋遢	lap2 tap1	25000
+到下儿	dau4 ha4 r	150000
+自家	zu3 ga1	600000
+自家	cu4 ga1	600000
+自家	zi4 ga1	600000
+咁样	gam nziong4	500000
+哪日	nai4 nzit1	25000
+哪人	nan2 nzin2	25000
+做該	zo4 gai1	25000
+做木該	zo4 muk1 gai2	400000
+让边样	nziong4 ben1 nziong4	25000
+非啲	bui1 dit2	500000
+还过	han2 go4	25000
+跟首	gin siu3	150000
+行先	hang2 then1	25000
+傍尾	bong3 mui1	150000
+霎声间	thak2 sang1 gan1	25000
+同紧	tung2 gin3	25000
+一齐	jit1 ce2	25000
+免填	men1 ten2	25000
+免田	men1 ten2	25000
+浏览器	liu lam3 si4	25000
+日头	nzit1 teu2	25000
+月光	nziet2 gong1	25000
+天星	ten1 thin1	25000
+扫把星	thau4 ba3 thin1	25000
+天弓	ten1 giung1	25000
+日头戴枷	nzit1 teu2 dai4 ga1	25000
+月光戴枷	nziet2 gong1 dai4 ga1	25000
+乌云	vu1 jun2	25000
+雷公	lui2 gung1	25000
+罗咒风	lo2 ziu4 fung1	25000
+龙卷风	lung2 gen3 fung1	25000
+冰雹	ben1 bau1	25000
+微水儿	mui1 sui3 r	25000
+落水	lok2 sui3	25000
+落水茫	lok2 sui3 mong1	25000
+阵雨	zin4 ji3	25000
+雾水	mu4 sui3	25000
+日头辣	nzit1 teu2 lat1	25000
+月牙	nziet2 nga2	25000
+七姑星	cit1 gu1 thin1	25000
+天光星	ten1 gong1 thin1	25000
+大风	tai4 fung1	25000
+风台	fung1 toi2	25000
+鱼鳞云	ngh2 lin1 jun2	25000
+火柴叶	fo3 cai2 jap2	25000
+火蛇眨	fo3 sa2 jap2	25000
+沤水	qeu4 sui3	25000
+飘水儿	piau1 sui3 r	25000
+着水淋	cok2 sui3 lim2	25000
+落水天	lok2 sui3 ten1	25000
+回南	fui2 nam2	25000
+吊云水	diau4 jun2 sui3	25000
+日头水	nzit1 teu2 sui3	25000
+天旱	ten1 hon1	25000
+着水浸	cok2 sui3 zim4	25000
+地泥	ti4 nai2	25000
+岭岗	liang1 gong1	25000
+岭顶	liang1 dang3	25000
+岭脚	liang1 giok1	25000
+半岭排	ban4 liang1 pai2	25000
+岭坳	liang1 qau4	25000
+崎壁	ki1 biak1	25000
+菜地	coi4 ti4	25000
+地阞	ti4 lak2	25000
+生地	thang1 ti4	25000
+熟地	suk2 ti4	25000
+黄泥地	vong2 nai2 ti4	25000
+沙地	tha1 ti4	25000
+山地	than1 ti4	25000
+河阞	ho2 lak1	25000
+阞儿	lak1 r	25000
+河阞唇	ho2 lak1 sun2	25000
+塘窝	tong2 vo1	25000
+瀑布	pau4 bu4	25000
+瀑泉	pau4 can2	25000
+水泡	sui3 pau1	25000
+水泵	sui3 dem1	25000
+汲水	nguk2 sui3	25000
+胡阞沟	fu2 lak2 geu1	25000
+水涵窿	sui3 ham2 lung1	25000
+净水	ciang4 sui3	25000
+浼水	me4 sui3	25000
+塘膊	tong2 bok1	25000
+塘唇	tong2 sun2	25000
+浑水	vun2 sui3	25000
+鲜水	then1 sui3	25000
+大水	tai4 sui3	25000
+凉水	liong2 sui3	25000
+起支水	si3 gi1 sui3	25000
+起支水	si3 zi1 sui3	25000
+水沸	sui3 bui4	25000
+泥湴	nai2 pang4	25000
+泥羹	nai2 gang1	25000
+蚊尘	mun1 cin2	25000
+田塍	ten2 sun2	25000
+石渣	sak2 za1	25000
+马卵石	ma1 lon3 sak2	25000
+鹅卵石	ngo2 lon3 sak2	25000
+风化石	fung1 fa4 sak2	25000
+生镥	thang1 lu1	150000
+火谈煤	fo3 tam2 moi2	25000
+镬捞	vok2 lau1	25000
+上高	song4 gau1	500000
+顶高	dang3 gau1	25000
+下背	ha1 boi4	500000
+䐨底	duk1 dai3	25000
+底下	dai3 ha1	25000
+落背	lok2 boi4	150000
+头前	teu2 cen2	25000
+念前	nziam4 cen2	25000
+底背	di1 boi4	500000
+唇边	sun2 ben1	500000
+当中	dong1 zung1	25000
+挨近	qai1 kiun1	25000
+滴滴转	dit1 dit1 zon3	25000
+角落	gok1 lok1	25000
+间堆	gan4 doi1	25000
+旧时	kiu4 si2	25000
+早介时	zau3 gai4 si2	25000
+往时	vong1 si2	500000
+今摆	gim1 bai3	500000
+今那	gin na	150000
+今那	gim1 na4	150000
+跟尾	gen1 mui1	25000
+今那下儿	gim1 na4 ha4 r	25000
+介时	gai4 si2	150000
+时图	si2 tu2	150000
+春头天	cun1 teu2 ten1	25000
+天热天	ten1 nziet2 ten1	25000
+交春	gau1 cun1	25000
+雨水	qu3 sui3	25000
+雨水	ji3 sui3	25000
+惊蛰	giang1 cit2	25000
+春分	cun1 fun1	25000
+清明	cin1 min2	25000
+日历	nzit1 lak2	25000
+利是	li4 si4	25000
+抢青	ciong3 ciang1	25000
+挂纸	ga4 zi3	150000
+铲地	can3 ti4	150000
+香包儿	song1 bau1 r	25000
+年底	nzien2 dai3	25000
+年尾	nzien2 mui1	25000
+成年	sang2 nzien2	25000
+上旬	song4 cun2	25000
+中旬	zung1 cun2	25000
+下旬	ha4 cun2	25000
+上旬	song thun2	25000
+中旬	zung thun2	25000
+下旬	ha thun2	25000
+成日	sang2 nzit1	25000
+嫩日	nun4 nzit1	25000
+论日	lun4 nzit1	25000
+长日	cong2 nzit1	25000
+成夜	sang2 ja4	25000
+哪夜	nai4 ja4	25000
+夜夜	ja4 ja4	25000
+日佮夜	nzit1 gap1 ja4	25000
+日搭夜	nzit1 dap1 ja4	25000
+一世	jit1 se4	25000
+下世	ha1 se4	25000
+捡粪	giam3 bun4	25000
+刮猪屎	gat1 zu1 si3	25000
+地豆麸	ti4 teu4 ku1	25000
+淋水	lim2 sui3	25000
+放水	fong4 sui3	25000
+牛牯	nziu2 gu3	25000
+牛嫲	nziu2 ma2	25000
+猪牯	zu1 gu3	25000
+猪瓜	zu1 ga1	25000
+猪嫲	zu1 ma2	25000
+癫狗	den1 geu3	25000
+猎狗	liap2 geu3	25000
+野兽	ja1 ciu4	25000
+老虎	lau3 fu3	25000
+狮子	thu1 zu3	25000
+山窿孊	than1 lung me	25000
+马骝	ma1 leu1	25000
+长颈鹿	cong2 giang3 luk2	25000
+黄猄	vong2 giang1	25000
+抓鸡狐	za1 gai1 fu2	25000
+水獭	sui3 tap1	25000
+兔儿	tu4 r	25000
+穿山甲	con1 than1 gap1	25000
+老鼠	lau3 cu3	25000
+阉鸡	jam1 gai1	25000
+咟哥包粟	bak2 go1 bau1 thuk1	25000
+滑哥包粟	vak go1 bau1 thuk1	25000
+啄木鸟	diok1 muk1 nziau1	25000
+阿鹊	qa1 thiak1	25000
+屎公鸟	si3 gung1 diau1	25000
+老鸦	lau3 qa1	25000
+鹩哥	liau4 go1	25000
+河碧儿	ho2 bit1 r	25000
+燕儿	jen4 r	25000
+画眉儿	fa4 moi2 r2	25000
+飞鼠	fui1 cu3	25000
+冚喷蛇	kem2 pun4 sa2	25000
+羊叶儿	jong2 jap2 r	25000
+白翼	pak2 jit2	25000
+黄蚁	vong2 ni1	25000
+蝲䗁	la kia	25000
+黄蚻	vong2 cat2	25000
+灶鸡儿	zau4 gai1 r	25000
+火焰虫	fo3 jam4 cung2	25000
+蚁公	ni1 gung1	25000
+白蚁	pak2 ni1	25000
+哜蝘	ze1 jam2	25000
+青哜	ciang1 ze1	25000
+马螂狂	ma1 long2 kong2	25000
+竹节蜢	zuk1 zet1 mang3	25000
+皮风蜢	pi2 fung1 mang3	25000
+皮肤蜢	pi2 fu1 mang3	25000
+蜜蜂	met2 fung1	25000
+罂子蜂	qang1 zu3 fung1	25000
+鼻浓蜂	pi4 nung2 fung1	25000
+乌蝇	vu1 jin2	25000
+蚊家	mun1 ga1	25000
+蚊儿	mun1 r	25000
+阿㜷	qa1 me1	150000
+狗虱	geu3 thit1	25000
+观蜱王	gon1 pi vong2	25000
+虱嫲	thit1 ma2	25000
+滑嘢虫	vat2 je2 cung2	25000
+蛔虫	thai2 cung2	25000
+蟮公	sen3 gung1	25000
+蛤𧊅	gep1 gai3	25000
+蛤嫲	gep1 ma2	25000
+蜈蚣虫	ngh2 gung1 cung2	25000
+蟾蜍	kem2 su2	25000
+噞𧊅儿	nziam4 gai3 r	25000
+念解	nziam4 gai3	25000
+虾公	ha2 gung1	25000
+老蟹	lau3 hai3	25000
+缸靠	gong1 kau4	25000
+鲤鱼	li1 ngh2	25000
+鲤公	ngh gung1	25000
+鲶鱼	nziam2 ngh2	25000
+猫黄	miau4 vong2	25000
+翼拍	jit2 pak1	25000
+鸡髻	gai1 gi4	25000
+鸡䐃	gai1 kin1	25000
+鸡踢	gai1 tiak1	25000
+鸡嗉	gai1 thio4	25000
+鱼鳃	ngh2 thoi1	25000
+鱼鳃	ngh2 thai2	25000
+鱼鳔	ngh2 piau4	25000
+苦楝树	fu3 len4 su4	25000
+树杈	su4 ca1	25000
+树柯	su4 ka3	25000
+果儿	go3 r	25000
+禄覆果	luk2 puk2 go3	25000
+番桃果	fan1 tau2 go3	25000
+番桃果	pan1 tau2 go	25000
+拔子果	pat2 zu3 go3	25000
+山厄	than1 ngat2	25000
+席草	ciak2 cau3	25000
+艾草	nzioi4 cau3	25000
+芦萁	lu1 gi1	25000
+辣蓼	lat2 liau1	25000
+喇叭花	la1 ba1 fa1	25000
+薄荷	pok2 ho2	25000
+溜苔	liu1 toi2	25000
+苎麻	cu1 ma2	25000
+蓖麻	bi1 ma2	25000
+剑麻	giam4 ma2	25000
+芦苇	lu2 vui3	25000
+竹笋	zuk1 thun3	25000
+竹壳	zuk1 hok1	25000
+大簕竹	tai4 net1 zuk1	25000
+细簕竹	the4 net1 zuk1	25000
+庄稼	zong1 ga1	25000
+禾苗	vo2 miau2	25000
+翻子谷	fan1 zu3 guk1	25000
+斜禾	cia2 vo2	25000
+冯谷	pang4 guk1	25000
+禾秆	vo2 gon3	25000
+禾够	vo2 geu4	25000
+禾稿	vo2 gau3	25000
+苞粟	bau1 thuk1	25000
+苞粟芯	bau1 thuk1 thim1	25000
+苞粟渣	bau1 thuk1 za1	25000
+芽兰豆	nga2 lan1 teu4	25000
+苋菜	han4 coi4	25000
+簕心菜	net1 thim1 coi4	25000
+蕹菜	qung4 coi4	25000
+蕹菜	ngh coi4	25000
+芹菜	kiun2 coi4	25000
+芫荽	ngen thui1	25000
+红囊瓜	fung2 nong2 ga1	25000
+苦瓜	fu3 ga1	25000
+葛薯	got1 su2	25000
+淮山	fai2 than1	25000
+芋头	vu4 teu2	25000
+马荠儿	ma1 ci2 r	25000
+莲藕	len2 ngau3	25000
+萝卜	lo2 pet2	25000
+四季豆	thi4 gui4 teu4	25000
+咟果	bak2 go3	25000
+牛㜣果	nziu2 nen4 go3	25000
+盐酸拍	jam2 thon1 pak1	25000
+早禾果	zau3 vo2 go3	25000
+爆芽郎	pau4 nga2 long2	25000
+灯钩簕	den1 geu1 net1	25000
+镬盖簕	vok2 goi4 net1	25000
+木禄果	muk1 luk2 go3	25000
+百枝树	bak1 gi1 su4	25000
+篾拍	met2 pak1	25000
+篾青	met2 ciang1	25000
+荔果	lai4 go3	25000
+菊花	kiuk1 fa1	25000
+芦荟	lu2 fui4	25000
+蒲公英	pu2 gung1 jin1	25000
+痴头婆	ci1 teu2 po2	25000
+完身	von2 sin1	25000
+头那	teu2 na2	25000
+头那顶	teu2 na2 dang3	25000
+额门头	nziat2 mun teu2	25000
+额门头	ngat mun teu2	25000
+额门头	ngak1 mun2 teu2	25000
+头髻	teu2 gi4	25000
+毛辫	mau1 pin1	25000
+面钵	men4 bat1	25000
+眼核	ngan3 fut2	25000
+眼珠仁	ngan3 zu1 jin2	25000
+眼眉毛	ngan3 mi2 mau1	25000
+眼眉毛	ngan3 mui2 mau1	25000
+眼凹毛	ngan3 nziap1 mau1	25000
+鼻公	pi4 gung1	25000
+鼻公窿	pi4 gung1 lung1	25000
+人中	nzin2 zung1	25000
+嘴唇	zoi4 sun2	25000
+胡须	fu2 thi1	25000
+上高啱	song4 gau1 ngam1	25000
+下背啱	ha1 boi4 ngam1	25000
+牙齿	nga2 ci3	25000
+下爬	ha1 pa2	25000
+舌嫲	set2 ma2	25000
+顶中	din3 zung1	25000
+舌苔	set2 toi2	25000
+颈根	giang3 gin1	25000
+颈窝	giang3 vo1	25000
+肩头	gen1 teu2	25000
+背躴	boi4 nong2	25000
+胸脯	sung1 pu2	25000
+肋拆	lak2 cak1	25000
+肋拆窝	lak2 cak1 vo1	25000
+㜣头	nen4 teu2	150000
+肚胈	du3 pat2	25000
+肚脐	du3 ci2	25000
+肚脐瓣	du3 ci2 pan4	25000
+腰骨	jau1 gut1	25000
+手㬹䐨	siu3 zang1 duk1	25000
+手臂	siu3 bi4	25000
+手巴掌	siu3 ba1 zong3	25000
+手儿头	siu3 r teu2	25000
+手嫲公	siu3 ma2 gung1	150000
+手儿罅	siu3 r la4	25000
+手桠	siu3 ja	25000
+脚㬹䐨	giok1 zang1 duk1	25000
+大髀	tai4 bi3	25000
+屎窟	si3 fut1	25000
+屎窟窿	si3 fut1 lung1	25000
+屎窟罅	si3 fut1 la4	25000
+核卵	hak2 lon3	25000
+之䏟	zi1 bet2	25000
+肉水	nziuk1 sui3	25000
+寒毛	hon2 mau1	25000
+骨浆	gut1 ziong4	25000
+掩析骨	jam3 thak1 gut1	25000
+眼泪水	ngan3 lui4 sui3	25000
+眼泪水	ngan3 lu4 sui3	25000
+鼻齈	pi4 nung2	25000
+爷娭	ja2 qoi1	25000
+自家人	zu3 ga1 nzin2	25000
+自家下人	zu3 ga1 ka1 nzin2	25000
+夫娘嫲	bu1 nziong2 ma2	25000
+阿僬儿	qa1 ziau3 r2	25000
+仇人	siu2 nzin2	25000
+奴隶	nu2 ti4	25000
+做先礼个人	zo4 then1 li1 ge3 nzin2	25000
+劏猪佬	tong1 zu1 lau3	25000
+乞儿佬	hat1 r lau3	25000
+跛脚佬	bai1 giok1 lau3	25000
+痀腰	keu1 jau1	25000
+撮人佬	cot1 nzin2 lau3	25000
+主席	zu3 cit2	25000
+部长	pu4 zong3	25000
+省长	then3 zong3	25000
+书记	su1 gi4	25000
+县长	jen4 zong3	25000
+区长	ki1 zong3	25000
+百姓	bak1 thiang4	25000
+模范	mu1 fan4	25000
+屋家	quk1 ka1	500000
+间阆	gan nong4	150000
+间巷	gan1 hong4	25000
+正间	zin4 gan1	25000
+烟囱	jen1 tung1	25000
+粪缸	bun4 gong1	25000
+禾埕	vo2 tang2	25000
+鸡置	gai1 zi4	25000
+屋檐	quk1 jam2	25000
+屋背	quk1 boi4	25000
+作栋	zok1 tung	25000
+桁条	hang2 tiau2	25000
+模板	mu1 ban3	25000
+门闩	mun thon1	25000
+门闩棍	mun thon1 gun4	25000
+门槛	mun kam4	25000
+门槛	mun2 kiam1	25000
+光窗	gong1 cung1	25000
+壁钉	biak1 dang1	25000
+土坯	tu3 poi1	25000
+火水	fo3 sui3	25000
+鬼祟	gui3 sui	25000
+岔路	ca4 lu4	25000
+车轮	ca lun2	25000
+车轮	ca1 lin2	25000
+轴承	cuk2 sin2	25000
+凹墿	nziap1 dok1	25000
+凹墿	ngap1 dok1	25000
+坎墿	kam dok1	25000
+茅苓屋	mau2 lem1 quk1	25000
+冷褂	lang1 ga4	25000
+蓑衣	tho1 ji1	25000
+衫楁	tham1 gak2	25000
+裤欜	fu4 nong4	25000
+裤榤	fu4 kak2	25000
+裤杰	fu4 ket2	25000
+口水瓜	heu3 sui3 ga1	25000
+口水瓜	keu3 sui3 ga1	25000
+缠脚	can2 giok1	25000
+缠脚	cen2 giok1	25000
+补拿	bu3 na1	25000
+木屐	muk1 kiak2	25000
+眠帐	min1 zong4	25000
+手鈪	siu3 qak1	25000
+碗栈	von3 can4	25000
+饭匙	fan4 si2	25000
+蒲生	pu2 thang1	25000
+火钵	fo3 bat1	25000
+灰摥	foi1 tong4	25000
+火挟	fo3 gap1	25000
+柴劈	cai2 piak1	25000
+茶罂	ca2 qang1	25000
+盘儿	pan2 r	25000
+罂煲	qang1 bau1	25000
+桶箍	tung3 ku1	25000
+簸箕	boi4 gi1	25000
+畚箕	bun4 gi1	25000
+箩盖	lo gak	25000
+箩隔	lo2 gak1	25000
+砧板	zem1 ban3	25000
+眠床	min2 cong2	150000
+带儿	dai4 r	25000
+火充	fo3 cung1	25000
+火柴	fo3 cai2	25000
+撑棍	cang4 gun4	25000
+秤砣	cin4 to2	25000
+秤盘	cin4 pun	25000
+酒汲	ziu3 gep1	25000
+锑锅	toi1 go1	25000
+摥拍	tong4 pak1	25000
+熨斗	vui deu	25000
+耳挖	nzi3 vet1	25000
+锹掰	ciau1 bai1	25000
+摥耙	tong4 pa2	25000
+锄头	co2 teu2	25000
+辘轴	luk2 cuk2	25000
+禾架	vo2 ga4	25000
+担边	dan ben1	25000
+插箕	cap1 gi1	25000
+铡刀	cet1 dau1	25000
+禾簝	vo2 liau2	25000
+石碾	sak2 len4	25000
+浮筒儿	feu2 tung2 r	25000
+䉂儿	lui3 r	25000
+钓钩	diau4 geu1	25000
+蛇挟	sa2 giap2	25000
+树槌	su4 cui2	25000
+斧头	bu3 teu2	25000
+潜锹	ciam2 ciau1	25000
+锯铗	gi4 giap2	25000
+钻儿	zon4 r	25000
+批摥	pai1 tong4	25000
+铁跕	tet1 zam	25000
+铁钳	tet1 kiam2	25000
+老虎钳	lau3 fu3 kiam2	25000
+火钳	fo3 kiam2	25000
+榫头	thun3 teu2	25000
+机器	gi1 si4	25000
+㧡担	kai1 dan	25000
+打谷机	da3 guk1 gi1	25000
+收割机	siu1 got1 gi1	25000
+打禾机	da3 vo2 gi1	25000
+攞筢	la3 pa2	25000
+钩镰	geu1 liam2	25000
+先礼	then1 li1	25000
+铅笔	jen2 bit1	25000
+水笔	sui3 bit1	25000
+浆糊	ziong1 fu2	25000
+对子	dui4 zu3	25000
+掞滟逸	jam4 jam2 jat1	25000
+挼滟逸	nui4 jam2 jat1	25000
+纸鹞	zi3 jau4	25000
+风筝	fung1 zang1	25000
+纸鸢	zi3 jon2	25000
+纸鸢	zi3 jen2	25000
+世界	se4 gai4	25000
+世界	si4 gai4	25000
+村寨	cun1 cai4	25000
+魂魄	fun2 pak1	25000
+香炉钵	song1 lu2 bat1	25000
+纸炮	zi3 pau4	25000
+风俗	fung1 cuk2	25000
+拣日子	gan3 nzit1 zu3	25000
+年纪	nzien2 gi3	25000
+去礼	si4 li1	25000
+下更水	ha4 gang1 sui3	25000
+带有身个分娘嫲	dai4 jiu1 sin1 ge3 bun1 nziong2 ma2	25000
+有身	jiu1 sin1	25000
+拜三朝	bai4 tham1 zau1	25000
+对岁	doi4 thoi4	25000
+办十二朝	pan4 sip2 nzi4 zau1	25000
+金元宝	gim1 nzien2 bau3	25000
+跨火钵	kia2 fo3 bat1	25000
+发冷	bot1 lang1	25000
+屙痢肚	qo1 li4 du3	25000
+屙飙	qo1 biau1	150000
+发瘟	bot1 vun1	25000
+发酒疯	bot1 ziu3 fung1	25000
+发羊癫	bot1 jong2 den1	25000
+发抽筋	bot1 ciu1 gin1	25000
+烂疤	lan4 ba1	25000
+结厣	get1 jam3	25000
+发财	bot1 coi2	25000
+贡脓	gung4 nung2	25000
+萝卜手	lo2 pet2 siu3	25000
+萝卜脚	lo2 pet2 giok1	25000
+热痱	nziet2 mui4	25000
+鸡眼	gai1 ngan3	25000
+发青更	bot1 ciang1 gang4	25000
+龅牙	pau4 nga2	25000
+罯血	qam3 set1	25000
+留医	liu2 ji1	25000
+晕车	fun2 ca1	25000
+中暑	zung4 cu3	25000
+上火	song1 fo3	25000
+发痨瘦	bot1 lau2 theu4	25000
+单追	dan1 zui1	25000
+独眼龙	tuk2 ngan3 lung2	25000
+近视眼	kiun4 si4 ngan3	25000
+甚视眼	sim4 si4 ngan3	25000
+摄舐眼	sap2 se1 ngan3	25000
+笡眼	cia4 ngan3	25000
+沾米	zam1 mi3	25000
+糯米	no4 mi3	25000
+饭㸊	fan4 lat1	25000
+油餈	jiu2 ci2	25000
+糖环	tang van2	25000
+糖环	tong2 van2	25000
+饲料	cu2 liau4	25000
+燶饭	nung1 fan4	25000
+发粄	fat1 ban3	25000
+咸卷	ham2 gen3	25000
+肉丸	nziuk1 jen2	25000
+脚印	giok1 jang4	25000
+揞递耳公	qem1 ti4 nzi3 gung1	25000
+应声	jin4 sang1	25000
+惯世	gan4 se4	25000
+共产党	kiung4 than3 dong3	25000
+政治	zin4 ci4	25000
+政治	zin4 zi4	25000
+卫生	vui3 thang1	25000
+平等	pin2 den3	25000
+企业	ki1 nziap2	25000
+技术	ki2 sut2	25000
+利益	li4 jit1	25000
+整风	zin3 fung1	25000
+态度	tai4 tu4	25000
+经验	gin1 nziam4	25000
+意见	ji4 gen4	25000
+计划	ge4 vak2	25000
+错误	co4 ngu4	25000
+错误	co4 mu4	25000
+缺点	ket1 diam3	25000
+证据	zin4 ki3	25000
+觉悟	gok1 ngu4	25000
+觉悟	gok1 mu4	25000
+成分	sin2 fun4	25000
+元旦	jen2 dan4	25000
+立场	lip2 cong2	25000
+成绩	sin2 zit1	25000
+水利	sui3 li4	25000
+试验田	si4 nziam4 ten2	25000
+卫星	vui3 thin1	25000
+佮伙	gap1 fo3	25000
+搕斗	kep1 deu3	25000
+倒闭	dau bi4	25000
+得转本	det1 zon3 bun3	25000
+找散纸	zau3 than3 zi3	25000
+分钱	bun1 cen2	25000
+一文纸	jit1 mun1 zi3	25000
+五文纸	ngh3 mun2 zi3	25000
+十文纸	sip2 mun1 zi3	25000
+二十文纸	nzi4 sip2 mun2 zi3	25000
+五十文纸	ngh3 sip2 mun2 zi3	25000
+百文纸	bak1 mun1 zi3	25000
+磅秤	bong3 cin4	25000
+放朝	fong4 zau1	25000
+放夜	fong4 ja4	25000
+偷走	teu1 zeu3	25000
+暑假	cu3 ga3	25000
+惯尺	gan4 cak1	25000
+胶擦	gau1 cat1	25000
+笔踏	bit1 tap1	25000
+笔筒	bit1 tung2	25000
+肄业	thu nziap2	25000
+肄业	ji4 nziap2	25000
+一捺	jit1 na	25000
+一挑	jit1 tiau1	25000
+一画	jit1 fa4	25000
+偏旁	pen1 pong2	25000
+弹榄角核	dek2 lam3 gok1 fut2	25000
+打水撇	da3 sui3 pet1	25000
+撇水撇	pet1 sui3 pet1	25000
+跳飞机	tiau4 fui1 gi1	25000
+跳绳	tiau4 sun2	25000
+搒掹	bang1 mang4	25000
+搒缆	bang1 lam4	25000
+㔷伏儿	biang4 puk2 r	25000
+㔷伏儿	biang bung	25000
+㔷伏儿	biang pung	25000
+告杰落	gau4 ket2 lok2	25000
+考手儿	kau3 siu3 r2	25000
+石头剪刀布	sak2 teu2 zen3 dau1 bu4	25000
+不倒翁	but1 dau3 jung1	25000
+麻雀	ma2 ziok1	25000
+杰炮	ket2 pau4	25000
+杰炮儿	ket2 pau4 r	25000
+水唧筒	sui3 zet2 tung2	25000
+影相	jang3 thiong	25000
+作棋	zok1 ki2	25000
+老帅	lau3 thai4	25000
+坐上	co1 song1	25000
+坐落	co1 lok	25000
+牌儿	pe1 r	25000
+打牌儿	da3 pe1 r	25000
+打扑克	da3 puk1 ket1	25000
+翻困斗	fan1 kun4 deu3	25000
+夜暮	la2 ma2	25000
+水推	sui3 tui1	25000
+水冲	sui3 cung1	25000
+结冰	get1 ben1	25000
+浸死	zim4 thi3	25000
+爆罅	bau4 la4	25000
+粘手	nziam2 siu3	25000
+粘手	net2 siu3	25000
+铺铺散	pia1 pia1 than3	25000
+钩嘣	ngeu1 bung3	25000
+扑通	bung	25000
+挭嘣	gang4 bung3	25000
+洗身子儿	the3 sin1 zu3 r2	25000
+沕水	mi4 sui3	25000
+踩水	cai3 sui3	25000
+打仰铲	da3 ngong1 can3	25000
+跌跤	det1 gau1	25000
+跉倾	lin1 kin1	25000
+嗒䨿	dap1 thap	25000
+答杀	dap1 that1	25000
+佮煞	gap1 thap	25000
+搄人	gin nzin2	25000
+霅碎	thap1 thui4	25000
+矮㾑㾑	qai3 dep1 dep1	25000
+矮䂐䂐	qai3 dut1 dut1	25000
+盫仆	qem1 puk2	25000
+拖蹋	to1 tep2	25000
+沉底	cin dai3	25000
+捩捩转	lit1 lit1 zon3	25000
+捻乌火	nem2 vu1 fo3	25000
+捻乌灯	nem2 vu1 den1	25000
+熄火	thit1 fo3	25000
+熄灯	thit1 den1	25000
+馧死矣	vut2 thi3 qe1	25000
+记得	gi4 det1	25000
+大忘形	tai4 mong4 sin2	25000
+心痛	thim1 tung4	25000
+心仍	thim1 jin2	25000
+心仍	thim1 nzin2	25000
+发恶	bot1 qok1	25000
+焗气	guk2 si4	25000
+火起	fo3 si3	25000
+咧㜣	le4 nen4	25000
+头那昏	teu2 na2 fun2	25000
+冇知人事	mau2 di1 nzin2 thu4	25000
+气紧	si4 gin3	25000
+屙屎	qo1 si3	25000
+肚胈坏	du3 pat2 fai4	25000
+迣倒	ce4 dau3	150000
+发癫	bot1 den1	500000
+过位	go4 vui4	25000
+冇在	mau2 coi1	25000
+少年亡	sau nzien2 vong2	25000
+少年亡	sau4 nzien2 mong2	25000
+发瘟死	bot1 vun1 thi3	25000
+救生矣	giu4 thang1 qe1	25000
+做媒	zo4 moi2	25000
+卜卦	puk1 ga4	25000
+打醮	da3 ziau4	25000
+喃无	nam1 mo1	25000
+侧头	zet1 teu2	25000
+扭面	niu3 men4	25000
+捩面	lit1 men4	25000
+笑喂喂	thiau4 ve1 ve1	25000
+噭嘴	giau4 zoi4	25000
+唓大炮	ce1 tai4 pau4	25000
+应承	jin1 sin2	25000
+讲分汝人听	gong3 bun1 nzia1 r tang	25000
+讲分尔听	gong3 bun1 nzi1 tang	25000
+同尔惗下儿	tung2 nzi1 nem3 ha r2	25000
+做其嘛	zo4 gi2 ma3	25000
+告状	gau4 cong4	25000
+撮人	cot1 nzin2	25000
+冇分知	mau2 bun1 di1	25000
+䪯苦	cem1 ku3	25000
+争交	zang1 gau1	25000
+眯紧嘴来	mi1 gin3 zoi4 loi2	25000
+咧口水	le4 heu3 sui3	25000
+盪嘴	long1 zoi4	25000
+打哈啾	da3 hap2 ciu1	25000
+打哈浪	da3 hap1 long4	25000
+斟嘴	zim1 zoi4	25000
+伸手	cun1 siu3	25000
+抻脚	cun1 giok1	25000
+餩啄	qet2 duk1	25000
+拂眼	fut2 ngan3	25000
+眼拂拂	ngan3 fut1 fut1	25000
+眯眼	mi1 ngan3	25000
+漏眼泪水	leu4 ngan3 lui4 sui3	25000
+漏眼露水	leu4 ngan3 lu4 sui3	25000
+听倒	tang1 dau3	500000
+看倒	kon4 dau3	25000
+鼻倒	pi4 dau	25000
+敨攰	teu3 kioi	25000
+䟘身	hong4 sin1	500000
+迒升	hong2 sin1	25000
+发梦	bot1 mung4	25000
+督眼睡	duk1 ngan3 soi4	25000
+啮牙	ngat2 nga2	25000
+等便	den3 pen4	25000
+底水	dai3 sui3	25000
+沕落去	mi4 lok si4	25000
+打棚打类	da3 pang2 da3 lui4	25000
+屙尿	qo1 nziau4	25000
+漦尿	lai2 nziau4	25000
+去村	si4 cun1	25000
+碰倒	pung3 dau3	25000
+着鬼迷	cok2 gui3 mui2	25000
+蓬眯头	pung2 mi1 teu2	25000
+盖递头	goi4 ti4 teu2	25000
+着人哈	cok2 nzin2 ha1	25000
+摸暗么	mia3 qam4 mo1	25000
+僅知摸	gun1 di1 mia3	25000
+䏠𢶍	lap cap	25000
+挤落去	ziam1 lok si4	25000
+尖落去	ziam1 lok si4	25000
+躐上去	liap song si4	25000
+趜上去	giuk2 song si4	25000
+捞阿僬儿	lau1 qa1 ziau3 r2	25000
+著鞋	zok1 hai2	25000
+光身	gong1 sin1	25000
+脱零光	tot1 lin gong1	25000
+併凳儿	bin4 den4 r2	25000
+搬凳儿	bin4 den4 r2	25000
+咯哚	gut1 dok2	25000
+揹人	bi4 nzin2	25000
+炙火	zak1 fo3	25000
+歕乌火	pun vu1 fo3	25000
+捊紧来	bui1 gin3 loi2	25000
+捊做	bui1 zo4	25000
+晾衫裤	long4 tham1 fu4	25000
+傍饭	bong3 fan4	25000
+影倒吾	jang3 dau ngai2	25000
+㧻穿窿	duk1 con1 lung	25000
+拾东西	zap2 dung1 thi1	25000
+收倒	siu1 dau3	500000
+搤手	jat2 siu3	25000
+搤手	jak1 siu3	25000
+搬头揇颈	ban1 teu2 nam3 giang3	25000
+揇迒升	nam3 hong2 sin1	25000
+握紧	qak2 gin3	25000
+拔开去	but hoi1 si4	25000
+掰开	mak1 hoi1	25000
+一遮	jit1 za1	25000
+挜遮东西食	ja za1 dung1 thi1 sit2	25000
+扑手	pok1 siu3	25000
+拔开去	pat2 hoi1 si4	25000
+揞紧耳公	qem1 gin3 nzi3 gung1	25000
+揿紧	kim gin3	25000
+镊迒升	nziap1 hong2 sin1	25000
+闩门地铺	con1 mun ti4 pu	25000
+綯索	tau2 thok1	25000
+折被	zat1 pi1	25000
+挖耳公	vet1 nzi3 gung1	25000
+冇着灯	mau2 cok2 den1	25000
+捝乌灯	dui3 vu1 den1	25000
+撑移遮	cang ji2 za1	25000
+迎移遮	nziang2 ji2 za1	25000
+绾东西	van dung1 thi1	25000
+劏猪	tong1 zu1	25000
+打记认	da3 gi4 nzin4	25000
+记认	gi4 nzin4	25000
+安瓿	qon1 bu	25000
+安瓿	qon1 peu	25000
+安纽扣	qon1 neu3 keu4	25000
+放火	fong4 fo3	25000
+破开	po4 hoi1	25000
+破开边	po4 hoi1 ben1	25000
+徛稳	ki4 vun3	25000
+整热来食	zang3 nziet2 loi2 sit2	25000
+巷价	hong4 ga4	25000
+舌抵	set2 dai3	25000
+蚀本	set2 bun3	25000
+整噻	zang3 thai1	500000
+争好远才	zang1 hau jen3 coi2	25000
+僅知	gun1 di1	25000
+闪开	sam3 hoi1	25000
+併空	bin4 kung1	25000
+好得係尔	hau3 det1 he4 nzi2	25000
+搏命	bok1 miang4	25000
+冇服	mau2 fuk2	25000
+青天老爷	ciang1 ten1 lau3 ja2	25000
+行贿	hang2 kui4	25000
+打靶	da3 ba4	25000
+坐监	co1 gam1	25000
+哞监	meu1 gam1	25000
+探监	tam4 gam1	25000
+捧大脚	bung3 tai4 giok1	25000
+过家嫽	go4 ga1 liau4	25000
+看得起	kon4 det1 si3	25000
+看冇起	kon4 mau2 si3	25000
+头嗒嗒	teu2 dap1 dap1	25000
+漉漉转	luk1 luk1 zon3	25000
+打眼解	da3 ngan3 gai3	25000
+嘴长长	zoi4 cong2 cong2	25000
+嘴嗲嗲	zoi4 dia3 dia3	25000
+努嘴	nu4 zoi4	25000
+眨眼	jap2 ngan3	25000
+烂噭	lan4 giau4	25000
+烂叫包	lan4 giau4 bau1	25000
+讲笑	gong3 thiau4	25000
+握手	qak2 siu3	25000
+握手	vok1 siu3	25000
+甩手	fit2 siu3	25000
+叉紧手	ca1 gin3 siu3	25000
+紧手	gin3 siu3	25000
+敲紧手	kau1 gin3 siu3	25000
+骨凿	gut1 cok2	25000
+刮凿	gat1 cok2	25000
+揞紧	qem1 gin3	25000
+搦喏动	nzit nziak tung	25000
+搦喏动	nit2 nak1 tung	25000
+搦喏动	nit2 nziak tung	25000
+搦惄动	nit2 nuk2 tung	25000
+动得咁势	tung det1 gam se	25000
+咁势	gam se	25000
+印厌动	jin4 jam4 tung1	25000
+齐家落力	ce2 ga1 lok2 lit2	25000
+落力	lok2 lit2	500000
+眯眯摸摸	mi1 mi1 mo1 mo1	25000
+冇时停	mau2 si2 tin2	25000
+颤脚	tan2 giok1	25000
+紧係颤	gin3 he4 tan2	25000
+嘢嘢曳曳	je2 je2 je4 je4	25000
+四边磷	thi4 ben1 lin1	25000
+行来行去	hang2 loi2 hang2 si4	25000
+慢摸	man4 mo1	25000
+行开	hang2 hoi1	25000
+走汝个	zeu3 nzia1 ge3	25000
+行近路	hang2 kiun1 lu4	25000
+唰鼻齈	sot1 pi4 nung2	25000
+缠迒升	cen2 hong4 sin1	25000
+要紧	jau4 gin3	500000
+紧係惗倒	gin3 he4 nem3 dau3	25000
+好望	hau3 mong4	25000
+难得	nan2 det1	150000
+嫌之嫌北	sam2 zi1 sam2 bet1	25000
+记紧	gi4 gin3	25000
+看小	kon4 thiau3	25000
+看好	kon4 hau3	25000
+焗火	guk2 fo3	25000
+翻生	fan1 thang1	25000
+炒旧饭	cau3 kiu4 fan4	25000
+旧饭	kiu4 fan4	25000
+解放	gai3 fong4	25000
+领导	liang1 tau3	25000
+挂帅	ga4 thai4	25000
+动员	tung4 jen2	25000
+号召	hau4 zau	25000
+失败	sit1 pai4	25000
+侵略	cim1 liok2	25000
+压逼	qat1 bit1	25000
+剥削	bok1 thiok1	25000
+下放	ha4 fong4	25000
+招待	zau1 toi4	25000
+保证	bau3 zin4	25000
+乌色	vu1 thet1	25000
+红色	fung thet1	25000
+紫色	cu3 thet1	25000
+镜儿	giang4 r	25000
+鲜美	then1 mui1	25000
+臭尿	ciu4 nziau4	25000
+臭尿熏	ciu4 nziau4 hen1	25000
+窄嗨㗱㗱	kiap2 hai1 zip1 zip1	25000
+㗱㗱	zip1 zip1	25000
+一窝一窟	jit1 vo1 jit1 fut1	25000
+著翻矣	zok1 fan1 qe1	25000
+拈倒	diam1 dau3	25000
+秽死	ve1 thi3	25000
+秽死矣	ve1 thi3 qe1	25000
+浼死	me4 thi3	25000
+浼死矣	me4 thi3 qe1	25000
+刀瘑欸	dau1 go1 qe	25000
+尔莫吭其	nzi1 muk2 hang1 gi1	25000
+亢該	gong1 gai1	500000
+係亢該	he4 gong1 gai1	500000
+潮湿	cau2 sip1	25000
+不啲多	but1 dit2 do1	25000
+非啲多	bui1 dit2 do1	25000
+真架多	zin1 ga4 do1	25000
+真架	zin1 ga4	25000
+冇得闲	mau2 det1 han2	25000
+得闲	det1 han2	25000
+颈渴	giang3 hot1	25000
+眼睡	ngan3 soi4	25000
+攰开㗼㗼	kioi hoi1 nziap2 nziap2	25000
+打肝跃	da3 gon1 jok1	25000
+喉咙㸊	heu2 lung2 lat	25000
+喉咙䠽	heu2 lung2 hoi2	25000
+䠽过該	hoi2 go4 gai1	25000
+合着	hap2 zok1	25000
+僸使	kin1 thu3	25000
+咛声发财	nen2 sang1 fat1 coi2	25000
+佇久	nen1 giu3	25000
+乖过该	goi1 go4 gai2	25000
+整济	zang3 ce2	25000
+整齐	zin3 ce2	25000
+权形	ken2 sin2	25000
+听讲	tang1 gong3	25000
+只管	zi3 gon3	25000
+欣贤	sun1 sen2	25000
+旬瑄	sun2 sen1	25000
+做生	zo4 thang1	25000
+孤丝	gu1 thi1	25000
+难教	nan2 gau1	25000
+咁戆	gam ngong4	25000
+谵憎	zam1 zen1	25000
+莫做声	muk2 zo4 sang1	25000
+高悭	gau1 gan1	25000
+巧嘻	kiau3 si3	25000
+慊许	kiap1 si3	25000
+业侕	nziap2 nzie1	25000
+棒颈	bang4 giang3	25000
+肥嗨肭肭矣	pui2 hai1 nep2 nep2 qe1	25000
+闹热	nau4 nziet2	25000
+顶得	din3 det1	25000
+抵得	dai3 det1	25000
+拔烂	bat2 lan4	25000
+朦邪邪	mung2 thia2 thia2	25000
+止止管管	zi3 zi3 gon3 gon3	25000
+皑板	ngoi2 ban3	25000
+痴痴啐啐	ci1 ci1 cut2 cut2	25000
+好逞	hau3 sin3	25000
+恶教	qok1 gau1	25000
+怄斗	qeu4 deu4	25000
+真架得	zin1 ga4 det1	25000
+发恇	bot1 kong2	25000
+咛逞	nen1 sin3	25000
+咁逞	gam sin3	25000
+好搞	hau3 gau3	25000
+伢攰	nga2 kioi	25000
+不啲攰	but1 dit2 kioi	25000
+一方长	jit1 pang1 cong2	25000
+一𨂾长	jit1 nam4 cong2	25000
+一抓	jit1 za1	25000
+一堀	jit1 kut2	25000
+一督	jit1 duk	25000
+一瘩	jit1 dap1	25000
+只钟	zak1 zung1	25000
+介窿	gai4 lung1	25000
+下儿	han	25000
+让边样	nziong4 ben1 jong4	25000
+哪窿	nai4 lung	25000
+奈窿	nai4 lung	25000
+还过係吁	han2 go4 he4 qu1	25000
+争啲儿	zang1 dit2 r	25000
+扯长	ca3 cong2	150000
+来嫽	loi2 liau4	25000
+跟首	gen1 siu3	150000
+还有	han2 jiu1	25000
+接紧	ziap1 gin3	25000
+吂曾才	men2 ten coi2	25000
+冇填才	mau2 ten2 coi2	25000
+捞过	lau1 go4	150000
+捞过係	lau1 go4 he4	25000
+也不知	ja1 but1 di1	25000
+假使讲	ga3 thu3 gong3	25000
+处係	cu4 he4	25000
+为了	vui2 liau3	25000
+燥爽	zau3 thong3	25000
+志诚	zi4 sin2	25000
+至诚	zi4 sin2	25000
+迒瘭	hong2 piau1	25000
+上瘭	hong4 piau1	25000
+鱼啩	ngh2 gak	25000
+拨款	but1 kan3	25000
+拨钱	but1 cen2	25000
+绂满来	but1 man1 loi2	25000
+㪛迒升	sim hong2 sin1	25000
+㪛迒升	sin hong2 sin1	25000
+抌脚	dem3 giok1	25000
+之䏟罅	zi1 bet2 la4	150000
+捰草	la cau3	25000
+罅草	la4 cau3	25000
+敛捡	liam1 giam3	25000
+廉捡	liam2 giam3	25000
+领捡	liang1 giam3	25000
+莫咁尢呢	muk2 gam qong1 ni2	25000
+浪世	nong se4	25000
+出浪世	cut1 nong se4	25000
+囊世	nong2 se4	25000
+大声囔	tai4 sang1 nang3	25000
+千祈	cen1 ki2	25000
+殒欸矣	jen1 qe qe1	25000
+殒矣	jen1 qe1	150000
+栋栋徛来	dung4 dung4 ki4 loi2	25000
+睥倒免	pe4 dau men1	25000
+讶喳	nga4 ca	25000
+煞胜	that1 thang4	25000
+壅稳来	qung vun3 loi2	25000
+咟烟	bak2 jen1	25000
+酸忟忟	thon1 vin vin	25000
+腥忟忟	thiang1 vin vin	25000
+腥嗨忟忟	thiang1 hai1 vin vin	25000
+在哪人家侱	coi1 nai4 nzin2 ka1 tin	25000
+哪人家	nai4 nzin2 ka1	25000
+渠家	gia1 ka1	25000
+我家	nga1 ka1	500000
+吾人家	ngai2 r ka1	25000
+汝家	nzia1 ka1	25000
+弥吾著	me1 ngai2 zu4	25000
+弥尔著	me1 nzi1 zu4	25000
+弥其著	me1 gi1 zu4	25000
+弥吾人著	me1 ngai2 r zu4	25000
+弥汝人著	me1 nzia1 r zu4	25000
+弥渠人著	me1 gia1 r zu4	25000
+扞交	gan4 gau1	25000
+甯声发财	nen4 sang1 fat1 coi2	25000
+咛声	nen2 sang1	25000
+甯声	nen4 sang1	25000
+捊迒升	bui2 hong2 sin1	25000
+荫唧	jim1 zit1	25000
+酸醋	thon1 thu4	25000
+䜙缠	ngam2 can2	25000
+苴满	ca2 man1	25000
+高甘	gau1 gam1	25000
+心吟	thim1 nzim2	25000
+溹水	thok1 sui3	25000
+溹落去	thok1 lok si4	25000
+别二埕	pet2 nzi4 tang2	150000
+搁来埕来	gok1 loi2 tang2 loi2	25000
+踔在埕	dok1 coi1 tang2	25000
+差火	ca1 fo3	25000
+儆嘴	kiang4 zoi4	25000
+迒过係	hong2 go4 he4	500000
+冇係	mau2 he4	25000
+人家	ngh2 ga1	25000
+人家家人	ngh ga1 ka1 nzin2	25000
+咁样子	gam nziong4 zu3	500000
+哪样	nai4 jong4	500000
+真架係	zin1 ga4 he4	25000
+真架係个	zin1 ga4 he4 ge4	150000
+几多	gi3 do1	150000
+几多只	gi do1 zak1	25000
+几只	gi zak1	500000
+几时	gi si2	25000
+总之呢	zung3 di1 ni2	25000
+总抵呢	zung3 di3 ni2	25000
+著有	zu4 jiu1	25000
+知得	di1 det1	500000
+著知得係	zu4 di1 det1 he4	25000
+著知得	zu4 di1 det1	25000
+著係	zu4 he4	500000
+其个	gi1 ge4	500000
+渠个	gia1 ge4	25000
+汝个	nzia1 ge4	25000
+我个	nga1 ge4	500000
+哪儿其个	nai4 r2 gi1 ge4	25000
+哪儿	nai4 r2	25000
+係該	he4 gai1	25000
+棉田	men2 ten2	25000
+在埕	coi1 tang2	25000
+计倒	gai4 dau3	25000
+汝㜷	nzia1 me2	25000
+汝父	nzia1 ba	25000
+汝公	nzia1 gung1	25000
+汝婆	nzia1 po2	25000
+瘑髍	go1 mo3	25000
+过迥	go4 fang3	25000
+之䏟䏢	zi1 bet2 be	25000
+肢屄	zi1 bet	25000
+膦僖	lin1 si1	25000
+膦屎	lin1 si3	25000
+扚啜	diau3 cot1	25000
+扚戳	diau3 cok1	25000
+朘腬	zoi neu2	25000
+謃响颤	thin thang tan2	25000
+䁙倒	qen1 dau	25000
+吂曾	men2 ten2	150000
+吂有才	men2 jiu1 coi2	25000
+还吂	han2 men2	25000
+噭咷	kiau diau4	25000
+醒水	thiang3 sui3	25000
+讲个	gong3 ge4	500000
+係个哇	he4 ge4 va3	500000
+喝其	ho gi1	25000
+其喂	gi1 ve	25000
+啓下儿人喂	ke han nzin ve	25000
+啓下儿	ke3 ha r2	25000
+啓下儿	ke han	25000
+差粒粒儿	ca nap nam	25000
+差点点	ca1 niam3 niam3	25000
+冇有	mau2 jiu1	500000
+哪人	nan ngh	25000
+哪人知	nan ngh di1	25000
+哪儿	nan	25000
+攰嗨业业	kioi hai1 nziap2 nziap2	25000
+攰嗨哈哈	kioi hai1 ha1 ha1	25000
+监得	gam det1	25000
+倪儿	neng	25000
+倪儿	ne2 r2	25000
+咁雀	gam ziok1	25000
+莫咁	mok2 gam	150000
+莫咁	muk2 gam	150000
+恁係啰	nim1 he4 lo1	25000
+筢灰	pa2 foi1	25000
+契弟	ke4 ti4	25000
+契弟	ki ti4	25000
+膎僖	hai2 si1	25000
+开吂	hoi1 men2	25000
+吂才	men2 coi2	25000
+吾去	ngai2 si4	25000
+尔去	nzi1 si4	25000
+其去	gi1 si4	25000
+汝人去	nzia1 r si4	25000
+渠人去	gia1 r si4	25000
+吾人去	ngai2 r si4	25000
+去嫽	si4 liau4	25000
+时认	si2 nzin4	25000
+寔认	si2 nzin4	25000
+急啲該	zi1 dit2 gai1	25000
+竭羹	ket2 gang1	25000
+欸矣	qe qe1	25000
+膝头	thit1 teu2	150000
+其哦	gi1 qo2	25000
+尔哦	nzi1 qo2	25000
+吾哦	ngai2 qo2	25000
+齐家哦	ce2 ga1 qo2	25000
+大家哦	tai4 ga1 qo2	25000
+诶诶诶	qe1 qe1 qe1	25000
+係个也	he4 ge4 ja1	25000
+个也	ge4 ja1	25000
+圂紧	vun4 gin3	25000
+自在	thu4 cai4	25000
+谷歌	gu go1	25000
+捋喉	lot2 heu2	25000
+做儿	zong	25000
+紊斗斯	vin4 deu si	25000
+握普主	qak2 pu1 zu3	25000
+阿婆主	qa1 po2 zu3	25000
+永远个神	jun3 jen3 ge4 sin2	25000
+英替里	jin1 te4 li	25000
+卖科罗烁乎拖	mai4 ko1 lo2 sok1 fu1 to1	25000
+坑珓	gong kau	25000
+厌恶	jam4 vu4	25000
+事在	thu4 cai4	150000
+争在	zang1 cai4	25000
+自在	cu4 cai4	25000
+啧啧啧	ze ze ze	25000
+九宫格	giu3 giung1 gak	25000
+屏幕	pin2 muk	25000
+屏幕	pin2 mu4	25000
+笋嫩	thun3 nun4	25000
+砱脚	lang giok1	25000
+硽脚	qang giok1	25000
+䟰脚	qang giok1	25000
+打滑塌	da3 vat2 tap1	25000
+滑塌	vat2 tap1	25000
+里捞蹸	li lau1 lin1	25000
+里捞	li lau1	25000
+半烂灿	ban4 lan4 can	25000
+握掣	qak2 zai	25000
+刹掣	that1 zai	25000
+砖榤	zon1 kak2	25000
+竹棍	zuk1 gun4	25000
+竹鞭	zuk1 bin1	25000
+海碗	hoi3 von3	25000
+夫娘	bu1 nziong2	25000
+反鬼	fan3 gui3	150000
+轻平	kiang1 pin2	25000
+哏哏滚	hen hen gun3	25000
+哏哏	hen hen	25000
+一铺	jit1 pu	25000
+葫儿	kun	25000
+栲叉	kau3 ca1	25000
+繁澜	pan lan	25000
+辉定	kui1 tin4	25000
+挥定	kui1 tin4	25000
+靓水	ziang4 sui3	25000
+人家家	ngh ga1 ka1	25000
+一侪	jit1 tha2	25000
+帮啷	bong1 long2	25000
+勒石	lak2 sak	25000
+自间	zi4 gan	25000
+自家儿	zi gan	25000
+自家儿	zu gan	25000
+子家儿	zi ga1 r2	25000
+子家儿	zu3 ga1 r2	25000
+硽脚	qam giok1	25000
+让免	nziong4 men1	25000
+让弥儿	nziong4 me1 r2	25000
+肕皮	nziun pi2	25000
+韧皮	nziun4 pi2	25000
+娇领	giau1 liang1	25000
+侹嘴	ten zoi4	25000
+一家啦	jit1 ga1 la1	25000
+笋嫩儿	thun3 nun4 r2	25000
+蚊嫩儿	mun1 nun4 r2	25000
+着火炳	cok2 fo3 piang3	25000
+摙出	len3 cut1	25000
+拎出	lem cut1	25000
+拎衫袋	lem tham1 toi4	25000
+蕨蒌	gep neu1	25000
+蕨蒌	get1 neu1	25000
+吱吱唧唧	zi4 zi4 zet2 zet2	25000
+吱吱諁諁	zi4 zi4 zot zot	25000
+啜啜	zot1 zot1	25000
+董係	dung3 he4	25000
+花楼沟	fa1 leu2 geu1	150000
+反洪	fan3 fung2	150000
+行脚钱	hang2 giok1 cen2	150000
+行脚钱	hong2 giok1 cen2	150000
+水脚	sui3 giok1	150000
+热水	nziet2 sui3	150000
+冷水	lang1 sui3	150000
+冬下天	dung1 ha1 ten1	150000
+天冷天	ten1 lang1 ten1	150000
+旧背年	kiu4 boi4 nzien2	150000
+旧背年	kiu4 poi4 nzien2	150000
+前年时	cen2 nzien2 si2	150000
+五月节	ngh3 nziet2 zet1	150000
+六月六	luk1 nziet2 luk1	150000
+七月十四	cit1 nziet2 sip2 thi4	150000
+八月十五	bat1 nziet2 sip2 ngh3	150000
+三十分夜	tham1 sip2 bun1 ja4	150000
+三十分夜	tham1 sip2 fun ja4	150000
+正月	zin4 nziet2	150000
+正月	zang1 nziet2	150000
+上只月	song4 zak1 nziet2	150000
+上只月	song zit1 nziet2	150000
+下只月	ha1 zak1 nziet2	150000
+下只月	ha zit1 nziet2	150000
+今日	gim1 nzit1	150000
+参日	cam1 nzit1	150000
+参日	them1 nzit1	150000
+前分日	cen2 bun1 nzit1	150000
+前分日	cen2 fun nzit1	150000
+大前分日	tai4 cen2 bun1 nzit1	150000
+大前分日	tai4 cen2 fun nzit1	150000
+对去介日	dui4 ki gai4 nzit1	150000
+对去介日	dui4 si4 gai4 nzit1	150000
+对去介日	dui4 ku4 gai4 nzit1	150000
+后日	heu1 nzit1	150000
+大后日	tai4 heu1 nzit1	150000
+对转介日	dui4 zon3 gai4 nzit1	150000
+日间头	nzit1 gan1 teu2	150000
+日辰头	nzit1 sin2 teu2	150000
+夜间头	ja4 gan1 teu2	150000
+落暗	lok2 qam4	150000
+昼间头	ziu4 gan1 teu2	150000
+上昼	song1 ziu4	150000
+谷雨	guk1 ji3	150000
+立夏	lip2 ha4	150000
+小满	thiau3 man1	150000
+芒种	mong2 zung4	150000
+夏至	ha4 zi4	150000
+小暑	thiau3 cu3	150000
+大暑	tai4 cu3	150000
+立秋	lip2 ciu1	150000
+立秋	lip2 zung3	150000
+处暑	cu4 cu3	150000
+白露	pak2 lu4	150000
+秋分	ciu1 bun1	150000
+秋分	ciu1 fun1	150000
+秋分	zung3 bun1	150000
+秋分	zung3 fun	150000
+寒露	hon2 lu4	150000
+霜降	thong1 gong4	150000
+立冬	lip2 dung1	150000
+小雪	thiau3 thet1	150000
+大雪	tai4 thet1	150000
+冬至	dung1 zi4	150000
+小寒	thiau3 hon2	150000
+大寒	tai4 hon2	150000
+回南天	fui2 nam2 ten1	150000
+拜月光	bai4 nziet2 gong1	150000
+烧衣	sau1 ji1	150000
+上半年	song4 ban4 nzien2	150000
+下半年	ha4 ban4 nzien2	150000
+月初	nziet2 co1	150000
+月半	nziet2 ban4	150000
+月底	nziet2 dai3	150000
+对时	dui4 si2	150000
+双抢	thung1 ciong3	150000
+六月春	luk1 nziet2 cun1	150000
+秋收	ciu1 siu1	150000
+秋收	zung3 siu1	150000
+早秋	zau3 ciu1	150000
+早秋	zau3 zung3	150000
+晚秋	man1 ciu1	150000
+晚秋	man1 zung3	150000
+割禾	got1 vo2	150000
+打谷	da3 guk1	150000
+鸡屎	gai1 si3	150000
+鸡屎	ge1 si3	150000
+鸭屎	qap1 si3	150000
+草皮灰	cau3 pi2 foi1	150000
+铲草皮	can3 cau3 pi2	150000
+大象	tai4 thiong4	150000
+山猪	than1 zu1	150000
+箭猪	zen4 zu1	150000
+刺猬	ci4 vui4	150000
+麝香	sa4 song1	150000
+野猫	ja1 miau4	150000
+狐狸	fu2 li2	150000
+鸡公	gai1 gung1	150000
+鸡公	ge1 gung1	150000
+鸡嫲	gai1 ma2	150000
+鸡嫲	ge1 ma2	150000
+鸡乱	gai1 lon4	150000
+鸡乱	ge1 lon4	150000
+山鸡	than1 gai1	150000
+山鸡	than1 ge1	150000
+田鸡	ten2 gai1	150000
+田鸡	ten2 ge1	150000
+鸟儿	diau1 r	150000
+鸟儿	diau3 ji2	150000
+鸟儿	nziau1 r2	150000
+鸟儿	nziau1 ji2	150000
+大雁	tai4 ngan4	150000
+大雁	tai4 ngen4	150000
+白鹭	pak2 lu4	150000
+白鹤	pak2 hok2	150000
+鸳鸯	jen1 jong1	150000
+鸳鸯	jen1 qiong1	150000
+青翠	ciang1 cui4	150000
+鹧鸪儿	za4 gu1 r	150000
+鹧鸪儿	za4 gu1 ji2	150000
+斑鸠	ban1 geu1	150000
+斑鸠	ban1 giu1	150000
+四脚蛇	thi4 giok1 sa2	150000
+狗嫲蛇	geu3 ma2 sa2	150000
+盐蛇儿	jam2 sa2 r	150000
+盐蛇儿	jam2 sa2 ji2	150000
+水南蛇	sui3 nam2 sa2	150000
+金包铁	gim1 bau1 tet1	150000
+银包铁	nziun2 bau1 tet1	150000
+草花蛇	cau3 fa1 sa2	150000
+青竹蛇	ciang1 zuk1 sa2	150000
+泥蛇	nai2 sa2	150000
+黄狗牯	vong2 geu3 gu3	150000
+竹筒蜂	zuk1 tung2 fung1	150000
+地蜜儿	ti4 met2 r	150000
+地蜜儿	ti4 met2 ji2	150000
+地蜜儿	ti4 mit2 r2	150000
+地蜜儿	ti4 mit2 ji2	150000
+草鞋蜂	cau3 hai2 fung1	150000
+阿啤虫	qa1 be1 cung2	150000
+阿啤虫	qa1 pi2 cung2	150000
+阿啤虫	qo1 be1 cung2	150000
+阿啤虫	qo1 pi2 cung2	150000
+臭屁虫	ciu4 pi4 cung2	150000
+喷屎公	pun4 si3 gung1	150000
+志蚱虫	zi4 za4 cung2	150000
+志蚱虫	zi4 zak1 cung2	150000
+花罗虫	fa1 lo2 cung2	150000
+阿惯娇	qa1 gan4 giau1	150000
+阿惯娇	qa1 gon4 giau1	150000
+阿惯娇	qo1 gan4 giau1	150000
+阿惯娇	qo1 gon4 giau1	150000
+牛角虫	nziu2 gok1 cung2	150000
+牛拜	nziu2 bai4	150000
+沙虫	tha1 cung2	150000
+落心虫	lok2 thim1 cung2	150000
+冻木虫	dung4 muk1 cung2	150000
+谷虫	guk1 cung2	150000
+冻毛虫	dung4 mau1 cung2	150000
+蚕虫	cam2 cung2	150000
+鲤嫲	li1 ma2	150000
+鲫鱼	zit1 ngh2	150000
+鲩鱼	fun4 ngh2	150000
+鲩鱼	van1 ngh2	150000
+大头鱼	tai4 teu2 ngh2	150000
+塘角鱼	tong2 gok1 ngh2	150000
+黄阿角	vong2 qa1 gok1	150000
+黄阿角	vong2 qo1 gok1	150000
+划哥鱼	vak2 go1 ngh2	150000
+秤星鱼	cin4 thin1 ngh2	150000
+斑鱼	ban1 ngh2	150000
+黄鳝	vong2 sen1	150000
+胡鳅鱼	fu2 ciu1 ngh2	150000
+鱼鳞	ngh2 lin1	150000
+鱼刺	ngh2 ci4	150000
+鱼鳍	ngh2 ki2	150000
+膜儿	mok1 r2	150000
+膜儿	mok1 ji2	150000
+畜生	cuk1 thang1	150000
+崽儿	ze3 r2	150000
+崽儿	ze3 ji2	150000
+孵窦	fu1 deu4	150000
+孵窦	pu4 deu4	150000
+赖孵鸡	lai4 fu1 gai1	150000
+赖孵鸡	lai4 fu1 ge1	150000
+赖孵鸡	lai4 pu4 gai1	150000
+赖孵鸡	lai4 pu4 ge1	150000
+鸡春	gai1 cun1	150000
+鸡春	ge1 cun1	150000
+箭𧊅	zen4 gai3	150000
+柏树	pak1 su4	150000
+松树	thung1 su4	150000
+松树	cung2 su4	150000
+松光	thung1 gong1	150000
+松光	cung2 gong1	150000
+松毛	thung1 mau1	150000
+松毛	cung2 mau1	150000
+松鸡果	thung1 gai1 go	150000
+松鸡果	thung1 ge1 go	150000
+松鸡果	cung2 gai1 go3	150000
+松鸡果	cung2 ge1 go	150000
+杉树	cam4 su4	150000
+杉树	tham1 su4	150000
+樟树	zong1 su4	150000
+臭珠	ciu4 zu1	150000
+枫树	fung1 su4	150000
+漆树	cit1 su4	150000
+磁漆	cu2 cit1	150000
+磁漆	sak1 cit1	150000
+棕树	zung1 su4	150000
+桑树	thong1 su4	150000
+榕树	jung2 su4	150000
+桐油树	tung2 jiu2 su4	150000
+木棉树	muk1 men2 su4	150000
+树头	su4 teu2	150000
+树够	su4 geu4	150000
+蕉果	ziau1 go3	150000
+香蕉	song1 ziau1	150000
+板栗	ban3 lit2	150000
+桃儿果	tau2 r go3	150000
+桃儿果	tau2 ji2 go	150000
+梅儿果	moi2 r go3	150000
+梅儿果	moi2 ji2 go	150000
+柿饼果	thu4 biang3 go3	150000
+梨儿果	li2 r go3	150000
+梨儿果	li2 ji2 go	150000
+桃李果	tau2 li3 go3	150000
+雪梨	thet1 li2	150000
+沙梨	tha1 li2	150000
+青梨	ciang1 li2	150000
+杨梅	jong2 moi2	150000
+稔儿	nem3 r	150000
+稔儿	nem3 ji2	150000
+稔儿	nzim1 r2	150000
+稔儿	nzim1 ji2	150000
+枇杷	pi2 pa2	150000
+沙田柚	tha1 ten2 jiu4	150000
+橙子	cang2 zu3	150000
+桔子	git1 zu3	150000
+柑子	gam1 zu3	150000
+石榴果	sak2 liu2 go3	150000
+甘蔗	gam1 za4	150000
+竹蔗	zuk1 za4	150000
+水露菜	sui3 lu4 coi4	150000
+水葫芦	sui3 fu2 lu2	150000
+毒蒜	tuk2 thon4	150000
+米粽叶	mi3 zung4 jap2	150000
+金银花	gim1 nziun2 fa1	150000
+黄果树	vong2 go3 su4	150000
+五倍子	ngh3 pui4 zu3	150000
+五倍子	ngh3 boi4 zu3	150000
+车前草	ca1 cen2 cau3	150000
+金针花	gim1 zim1 fa1	150000
+狗尾草	geu3 mui1 cau3	150000
+木耳	muk1 nzi3	150000
+香菇	song1 ku1	150000
+秧苗	jong1 miau2	150000
+早春谷	zau3 cun1 guk1	150000
+出谷	cut1 guk1	150000
+浪花	long4 fa1	150000
+谷芒	guk1 mong1	150000
+谷粒	guk1 lap2	150000
+谷粒	guk1 nap2	150000
+苞粟梗	bau1 thuk1 gang3	150000
+麦儿	mak2 r	150000
+麦儿	mak ji2	150000
+鸭脚粟	qap1 giok1 thuk1	150000
+高粱粟	gau1 liong2 thuk1	150000
+狗尾粟	geu3 mui1 thuk1	150000
+麦豆	mak2 teu4	150000
+豆角	teu4 gok1	150000
+豆芽	teu4 nga2	150000
+地豆	ti4 teu4	150000
+青菜	ciang1 coi4	150000
+白菜	pak2 coi4	150000
+芥菜	gai4 coi4	150000
+菠菜	bo1 coi4	150000
+番茄	fan1 ke2	150000
+番茄	fan1 kio2	150000
+海瓜	hoi3 ga1	150000
+胡麦菜	fu2 mak1 coi4	150000
+竹筒青	zuk1 tung2 ciang1	150000
+玻璃生	bo1 li1 thang1	150000
+牛牙白	nziu2 nga2 pak2	150000
+同勺菜	tung2 sok2 coi4	150000
+菜心	coi4 thim1	150000
+唐蒿菜	tong2 gau1 coi4	150000
+韭菜	giu3 coi4	150000
+葱子	cung1 zu3	150000
+姜嫲	giong1 ma2	150000
+油麻	jiu2 ma2	150000
+冬瓜	dung1 ga1	150000
+石瓜	sak2 ga1	150000
+金瓜	gim1 ga1	150000
+黄瓜	vong2 ga1	150000
+青瓜	ciang1 ga1	150000
+丝瓜	thi1 ga1	150000
+瓜米	ga1 mi3	150000
+番薯	fan1 cu4	150000
+番薯	fan1 su2	150000
+百眼芋	bak1 ngan3 vu4	150000
+马铃薯	ma1 lang2 cu4	150000
+马铃薯	ma1 lang2 su2	150000
+马铃薯	ma1 leng2 cu4	150000
+马铃薯	ma1 leng2 su2	150000
+田勾儿	ten2 geu1 r	150000
+田勾儿	ten2 geu1 ji2	150000
+葫芦儿	fu2 lu2 r	150000
+葫芦儿	fu2 lu2 ji2	150000
+油甘果	jiu2 gam1 go3	150000
+瓜米儿	ga1 mi3 r	150000
+瓜米儿	ga1 mi ji2	150000
+葵花米	kui2 fa1 mi3	150000
+野芋	ja1 vu4	150000
+木薯	muk1 cu4	150000
+木薯	muk1 su2	150000
+荷包豆	ho2 bau1 teu4	150000
+木瓜	muk1 ga1	150000
+洋葱	jong2 cung1	150000
+灯笼椒	den1 lung2 ziau1	150000
+胡椒粉	fu2 ziau1 fun3	150000
+油麦梗	jiu2 mak1 gang3	150000
+咸卜	ham2 pok1	150000
+咸卜	ham2 puk1	150000
+咸卜	ham2 buk1	150000
+西蓝花	thi1 lam2 fa1	150000
+薯叶	cu4 jap2	150000
+薯叶	su2 jap2	150000
+雷公根	lui2 gung1 gin1	150000
+路边青	lu4 ben1 ciang1	150000
+臭草	ciu4 cau3	150000
+田基草	ten2 gi1 cau3	150000
+五色花	ngh3 thet1 fa1	150000
+牛尾果	nziu2 mui1 go3	150000
+黄霜簕	vong2 thong1 net1	150000
+狗儿树	geu3 r su4	150000
+狗儿树	geu3 ji2 su4	150000
+甘果儿	gam1 go3 r	150000
+甘果儿	gam1 go ji2	150000
+桉树	qon1 su4	150000
+扇树	sen4 su4	150000
+锥子树	zui1 zu3 su4	150000
+榄儿树	lam3 r su4	150000
+榄儿树	lam3 ji2 su4	150000
+桂树	gui4 su4	150000
+葡萄树	pu2 tau2 su4	150000
+榄角树	lam3 gok1 su4	150000
+牛脚果树	nziu2 giok1 go3 su4	150000
+洗手果	the3 siu3 go3	150000
+枣子	zau3 zu3	150000
+枣儿	zau3 r	150000
+枣儿	zau3 ji2	150000
+龙眼果	lung2 ngan3 go3	150000
+芒果	mong1 go3	150000
+菠萝	bo1 lo2	150000
+黄皮果	vong2 pi2 go3	150000
+无花果	mo2 fa1 go	150000
+无花果	vu2 fa1 go3	150000
+万寿果	man4 siu4 go	150000
+牛脚果	nziu2 giok1 go3	150000
+罗汉果	lo2 hon4 go3	150000
+仙人掌	then1 nzin2 zong3	150000
+金针薯	gim1 zim1 cu4	150000
+金针薯	gim1 zim1 su2	150000
+脑心	nau3 thim1	150000
+脑浆	nau3 ziong1	150000
+头发毛	teu2 fat1 mau1	150000
+鸡毛毽	gai1 mau1 gen	150000
+鸡毛毽	ge1 mau1 gen	150000
+太阳穴	tai4 jong2 set2	150000
+面墩骨	men4 dun1 gut1	150000
+酒杯窝	ziu3 bui1 vo1	150000
+耳公	nzi3 gung1	150000
+耳垂儿	nzi3 cui2 r	150000
+耳垂儿	nzi3 cui2 ji2	150000
+眼皮	ngan3 pi2	150000
+眼角	ngan3 gok1	150000
+鼻梁	pi4 liong2	150000
+大牙	tai4 nga2	150000
+食指	sit2 zi3	150000
+中指	zung1 zi3	150000
+无名指	mo2 miang2 zi3	150000
+无名指	vu2 miang2 zi3	150000
+手尾指儿	siu3 mui1 zi3 r	150000
+手尾指儿	siu3 mui1 zi3 ji2	150000
+手崽儿	siu3 ze3 r	150000
+手崽儿	siu3 ze3 ji2	150000
+多手儿	do1 siu3 r	150000
+多手儿	do1 siu3 ji2	150000
+手甲	siu3 gap1	150000
+手甲	siu3 gak1	150000
+手纹	siu3 mun2	150000
+手纹	siu3 vun2	150000
+手印	siu3 jin4	150000
+拳头	ken2 teu2	150000
+脚眼	giok1 ngan3	150000
+脚趾	giok1 zi3	150000
+之䏟液	zi1 bet2 jit2	150000
+之䏟液	di1 bet2 jit2	150000
+之䏟窿	zi1 bet2 lung	150000
+之䏟窿	di1 bet2 lung	150000
+尾椎骨	mui1 zui1 gut1	150000
+上祖公	song4 zu3 gung1	150000
+阿公太	qa1 gung1 tai4	150000
+阿公太	qo1 gung1 tai4	150000
+阿婆太	qa1 po2 tai4	150000
+阿婆太	qo1 po2 tai4	150000
+公白	gung1 pak2	150000
+婆白	po2 pak2	150000
+阿叔	qa1 suk1	150000
+阿叔	qo1 suk1	150000
+阿爸	qa1 ba1	150000
+阿爸	qo1 ba1	150000
+阿嫂	qa1 thau3	150000
+阿嫂	qo1 thau3	150000
+后来娭	heu4 loi2 qoi1	150000
+两公婆	liong3 gung1 po2	150000
+阿嫂儿	qa1 thau3 r	150000
+阿嫂儿	qa1 thau3 ji2	150000
+阿嫂儿	qo1 thau3 r2	150000
+阿嫂儿	qo1 thau3 ji2	150000
+兄弟	sung1 ti4	150000
+兄弟	sung1 tai1	150000
+兄弟	hiung1 ti4	150000
+兄弟	hiung1 tai1	150000
+姊妹	zi3 moi4	150000
+姊夫	zi3 fu1	150000
+姊夫	zi3 pu	150000
+姐夫	zia3 fu1	150000
+姐夫	zia3 pu	150000
+赖子	lai4 zu3	150000
+赖儿	lai4 r2	150000
+赖儿	lai4 ji2	150000
+晚崽	man1 ze3	150000
+晚妹	man1 moi4	150000
+细妹	the4 moi4	150000
+雪子	thet1 zu3	150000
+阿伯	qa1 bak1	150000
+阿伯	qo1 bak1	150000
+伯㜷	bak1 meng2	150000
+叔㜷儿	suk1 meng2 r2	150000
+叔㜷儿	suk1 meng2 ji2	150000
+侄儿	cit2 r	150000
+侄儿	cit2 ji2	150000
+侄女	cit2 ngh3	150000
+大姑	tai4 gu1	150000
+阿姑	qa1 gu1	150000
+阿姑	qo1 gu1	150000
+大姑爷	tai4 gu1 ja2	150000
+姑爷儿	gu1 ja2 r	150000
+姑爷儿	gu1 ja2 ji2	150000
+大姨	tai4 ji2	150000
+阿姨儿	qa1 ji2 r	150000
+阿姨儿	qa1 ji2 ji2	150000
+阿姨儿	qo1 ji2 r2	150000
+阿姨儿	qo1 ji2 ji2	150000
+大姨昌	tai4 ji2 cong1	150000
+姐公	zia3 gung1	150000
+姐婆	zia3 po2	150000
+大舅	tai4 kiu1	150000
+舅爷	kiu1 ja2	150000
+舅㜷	kiu1 meng2	150000
+外甥	ngoi4 thang1	150000
+家官爷	ga1 gon1 ja2	150000
+家官婆	ga1 gon1 po2	150000
+昌年婆	cong1 nzien2 po2	150000
+昌年佬	cong1 nzien2 lau3	150000
+契爷	ke4 ja2	150000
+契娭	ke4 qoi1	150000
+亲家	cin1 ga1	150000
+城市人	sang2 si1 nzin2	150000
+乡下人	song1 ha4 nzin2	150000
+八婆	bat1 po2	150000
+剃头	tai4 teu2	150000
+剃头	ti4 teu2	150000
+剃头佬	tai4 teu2 lau3	150000
+剃头佬	ti4 teu2 lau3	150000
+轿夫佬	giau4 fu1 lau3	150000
+轿夫佬	giau4 pu lau3	150000
+轿夫佬	kiau4 fu1 lau3	150000
+轿夫佬	kiau4 pu lau3	150000
+脚筋	giok1 gin1	150000
+和尚	fo2 song4	150000
+尼姑	nai2 gu1	150000
+尼姑	ni2 gu1	150000
+继父	gi4 fu4	150000
+亲家爷	cin1 ga1 ja2	150000
+亲家娭	cin1 ga1 qoi1	150000
+阿㜷家	qa1 meng2 ga1	150000
+阿㜷家	qo1 meng2 ga1	150000
+老儿	lau3 r	150000
+老儿	lau3 ji2	150000
+老孊	lau3 me2	150000
+老孊	lau3 meng	150000
+大只人	tai4 zak1 nzin2	150000
+大只人	tai4 zit1 nzin2	150000
+细只人	the4 zak1 nzin2	150000
+细只人	the4 zit1 nzin2	150000
+男子佬	nam2 zu3 lau3	150000
+后生	heu4 thang1	150000
+妹儿	moi4 r	150000
+妹儿	moi4 ji2	150000
+寡牯佬	ga3 gu3 lau3	150000
+捡妹	giam3 moi4	150000
+寡母婆	ga3 mu1 po2	150000
+孤寒崽	gu1 hon2 ze3	150000
+医师	ji1 thu1	150000
+先生	then1 thang1	150000
+校长	gau3 cong2	150000
+校长	gau3 zong3	150000
+校长	gau3 dang2	150000
+师傅	thu1 fu4	150000
+徒弟	tu2 ti4	150000
+徒弟	tu2 tai1	150000
+学生	hok2 thang1	150000
+恩人	qen1 nzin2	150000
+长工	cong2 gung1	150000
+长工	zong3 gung1	150000
+长工	dang2 gung1	150000
+短工	don3 gung1	150000
+匠人	thiong4 nzin2	150000
+木工佬	muk1 gung1 lau3	150000
+银匠	nziun2 thiong4	150000
+打铁佬	da3 tet1 lau3	150000
+补镬佬	bu3 vok2 lau3	150000
+厨师	cu2 thu1	150000
+问食佬	mun4 sit2 lau3	150000
+哑佬	qa3 lau3	150000
+盲眼佬	mang2 ngan3 lau3	150000
+痀腰佬儿	keu1 jau1 lau3 r	150000
+痀腰佬儿	keu1 jau1 lau3 ji2	150000
+耳聋佬	nzi3 lung1 lau3	150000
+傻佬	so2 lau3	150000
+三八货	tham1 bat1 fo4	150000
+花面龟	fa1 men4 gui1	150000
+发癫佬	fat1 den1 lau3	150000
+发癫嫲	fat1 den1 ma2	150000
+鬼公	gui3 gung1	150000
+鬼婆	gui3 po2	150000
+仙婆	then1 po2	150000
+道佬儿	tau4 lau3 r	150000
+道佬儿	tau4 lau3 ji2	150000
+吹笛佬	cui1 tak2 lau3	150000
+土匪头	tu3 fui1 teu2	150000
+贼佬	cet2 lau3	150000
+白拈	pak2 nziam1	150000
+白拈	pak2 zam2	150000
+总理	zung3 li1	150000
+乡长	song1 cong2	150000
+乡长	song1 zong3	150000
+乡长	song1 dang2	150000
+社长	sa1 cong2	150000
+社长	sa1 zong3	150000
+社长	sa1 dang2	150000
+社员	sa1 jen2	150000
+党员	dong3 jen2	150000
+团员	ton2 jen2	150000
+同志	tung2 zi4	150000
+干部	gon4 pu4	150000
+当事人	dong1 thu4 nzin2	150000
+当事人	dang4 thu4 nzin2	150000
+群众	kiun2 zung4	150000
+人民	nzin2 min2	150000
+工人	gung1 nzin2	150000
+英雄	jin1 sung2	150000
+学校	hok2 gau3	150000
+书房	su1 fong2	150000
+礼堂	li1 tong2	150000
+礼堂	le1 tong2	150000
+课堂	ko4 tong2	150000
+教室	gau4 sit1	150000
+办公室	pan4 gung1 sit1	150000
+办公厅	pan4 gung1 tang1	150000
+商店	song1 diam4	150000
+旅社	li1 sa1	150000
+幼儿园	jiu4 r2 jen2	150000
+幼儿园	jiu4 ji2 jen2	150000
+监牢	gam1 lau2	150000
+灶下	zau4 ha1	150000
+灶头	zau4 teu2	150000
+草屋	cau3 quk1	150000
+灰屋	foi1 quk1	150000
+屋栋顶	quk1 dung4 din3	150000
+屋栋顶	quk1 dung4 dang3	150000
+围园	vui2 jen2	150000
+楼梯	leu2 toi1	150000
+门轨儿	mun2 gui3 r	150000
+门轨儿	mun gui3 ji2	150000
+天井	ten1 ziang3	150000
+火砖	fo3 zon1	150000
+砖坯	zon1 poi1	150000
+砖坯	zon1 pui1	150000
+瓦光	nga3 gong1	150000
+检漏	giam3 leu4	150000
+车路	ca1 lu4	150000
+公路	gung1 lu4	150000
+单车	dan1 ca1	150000
+单车	san4 ca	150000
+斗车	deu3 ca1	150000
+竹排	zuk1 pai2	150000
+木排	muk1 pai2	150000
+竹篙	zuk1 gau1	150000
+城肚	sang2 du3	150000
+巷口儿	hong4 keu3 r2	150000
+巷口儿	hong4 keu3 ji2	150000
+大路	tai4 lu4	150000
+柏油路	pak1 jiu2 lu4	150000
+路唇边	lu4 sun2 ben1	150000
+大路唇	tai4 lu4 sun2	150000
+后机动	heu gi1 tung	150000
+救护车	giu4 fu4 ca1	150000
+摩托车	mo1 tok1 ca1	150000
+摩托儿	mo1 tok1 r2	150000
+摩托儿	mo1 tok1 ji2	150000
+三脚鸡	tham1 giok1 gai1	150000
+三脚鸡	tham1 giok1 ge1	150000
+鸡公车	gai1 gung1 ca1	150000
+鸡公车	ge1 gung1 ca	150000
+横屋	vang2 quk1	150000
+客厅	hak1 tang1	150000
+跳首	tiau4 siu3	150000
+仙桥	then1 kiau2	150000
+镜屏	giang4 pin2	150000
+走廊	zeu3 long2	150000
+私塾	thu1 suk2	150000
+禾撩	vo2 liau1	150000
+牛撩	nziu2 liau1	150000
+棉衫	men2 tham1	150000
+褂儿	ga4 r	150000
+褂儿	ga4 ji2	150000
+衫袖	tham1 ciu4	150000
+纽扣	niu3 keu4	150000
+纽扣	niu3 kau4	150000
+纽扣	nziu1 keu4	150000
+纽扣	nziu1 kau4	150000
+衫纽	tham1 niu3	150000
+衫纽	tham1 nziu1	150000
+衫袋	tham1 toi4	150000
+大裤	tai4 ku4	150000
+大裤	tai4 fu4	150000
+裤头	ku4 teu2	150000
+裤头	fu4 teu2	150000
+裤脚	ku4 giok1	150000
+裤脚	fu4 giok1	150000
+裤带	ku4 dai4	150000
+裤带	fu4 dai4	150000
+凉靴	liong2 tho1	150000
+凉靴	liong2 so1	150000
+靴踭	tho1 zang1	150000
+靴踭	so1 zang1	150000
+手袜	siu3 mat1	150000
+单被	dan1 pi1	150000
+单被	san4 pi1	150000
+棉被	men2 pi1	150000
+被面	pi1 men4	150000
+枕头	zim3 teu2	150000
+笠嫲	lip1 ma2	150000
+笠嫲	lit1 ma2	150000
+包袱	bau1 fuk2	150000
+包袱	bau1 puk2	150000
+戒指儿	gai4 zi3 r	150000
+戒指儿	gai4 zi3 ji2	150000
+首饰	siu3 sit1	150000
+发簪	fat1 zam1	150000
+发簪	fat1 zim1	150000
+手表	siu3 biau1	150000
+耳环	nzi3 van2	150000
+银簪	nziun2 zam1	150000
+银簪	nziun2 zim4	150000
+手袖	siu3 ciu4	150000
+夹靴	gap1 tho1	150000
+夹靴	gap1 so1	150000
+拖靴	to1 tho1	150000
+拖靴	to1 so1	150000
+扣针	keu4 zim1	150000
+扣针	kau4 zim1	150000
+移遮	ji2 za1	150000
+水衣	sui3 ji1	150000
+碗柜	von3 kui4	150000
+饭勺	fan4 sok2	150000
+瓢羹	piau2 gang1	150000
+镬头	vok2 teu2	150000
+镬铲	vok2 can3	150000
+火吹筒	fo3 cui1 tung2	150000
+打气筒	da3 ki4 tung2	150000
+打气筒	da3 si tung2	150000
+气筒	ki4 tung2	150000
+气筒	si tung2	150000
+勺嫲	sok2 ma2	150000
+米筛	mi thai1	150000
+米筛	mi3 thi1	150000
+谷筛	guk1 thai1	150000
+谷筛	guk1 thi1	150000
+刀柄	dau1 biang4	150000
+长凳	cong2 den4	150000
+长凳	zong3 den4	150000
+长凳	dang2 den4	150000
+墩头	dun1 teu2	150000
+椅儿	ji3 r	150000
+椅儿	ji3 ji2	150000
+梁梯	liong2 toi1	150000
+拖斗	to1 deu3	150000
+盒儿	hap2 r	150000
+盒儿	hap2 ji2	150000
+篮儿	lam2 r	150000
+篮儿	lam2 ji2	150000
+米筒	mi2 tung2	150000
+米升	mi3 sin1	150000
+扫把	thau4 ba3	150000
+扫把	thau4 pa2	150000
+蛇皮袋	sa2 pi2 toi4	150000
+电筒	ten4 tung2	150000
+蜡烛	lap2 zuk1	150000
+秤杆	cin4 gon3	150000
+厘顶秤	li2 din3 cin4	150000
+厘顶秤	li2 dang3 cin4	150000
+漏斗	leu4 deu3	150000
+耳儿	nzi3 r2	150000
+耳儿	nzi3 ji2	150000
+射箭	sa4 zen4	150000
+弓箭	giung1 zen4	150000
+弓箭	gung1 zen4	150000
+红缨枪	fung2 jin1 ciong1	150000
+红缨枪	qung2 jin1 ciong1	150000
+尿桶	nziau4 tung3	150000
+桶吊	tung3 diau4	150000
+衫柜	tham1 kui4	150000
+台盆	toi2 pun2	150000
+椅便	ji3 pen4	150000
+凳崽儿	den4 ze3 r	150000
+凳崽儿	den4 ze3 ji2	150000
+垫被	tiam4 pi1	150000
+草席	cau3 ciak2	150000
+草席	cau3 cit2	150000
+竹席	zuk1 ciak2	150000
+竹席	zuk1 cit2	150000
+晒衫架	thai4 tham1 ga4	150000
+晒衫挂	thai4 tham1 gak	150000
+晒衫挂	thai4 tham1 ga4	150000
+衫叉	tham1 ca1	150000
+脚盆	giok1 pun2	150000
+草角	cau3 gok1	150000
+泥刀	nai2 dau1	150000
+灰拍	foi1 pak1	150000
+洗身	the3 sin1	150000
+香枧	song1 gan3	150000
+香枧	song1 gen3	150000
+洗衫粉	the3 tham1 fun3	150000
+火水灯	fo3 sui3 den1	150000
+谷耙	guk1 pa2	150000
+手扶儿	siu3 fu2 r	150000
+手扶儿	siu3 fu2 ji2	150000
+手扶儿	siu3 pu2 r2	150000
+手扶儿	siu3 pu2 ji2	150000
+手拖	siu3 to1	150000
+中拖	zung1 to1	150000
+拖拉机	to1 lai1 gi1	150000
+风柜	fung1 kui4	150000
+镰子	liam2 zu3	150000
+拦江网	lan2 gong1 mong3	150000
+虾挟儿	ha2 gap1 r2	150000
+虾挟儿	ha2 gap1 ji2	150000
+虾挟儿	ha2 giap2 r2	150000
+虾挟儿	ha2 giap2 ji2	150000
+扁笠	ben3 lip1	150000
+扁笠	ben3 lit1	150000
+扁笠	pen lip1	150000
+扁笠	pen lit1	150000
+䉂公	lui3 gung1	150000
+墨斗	met2 deu3	150000
+铁锤	tet1 cui2	150000
+铁线	tet1 then4	150000
+树板	su4 ban3	150000
+算盘	thon4 pan2	150000
+印儿	jin4 r2	150000
+印儿	jin4 ji2	150000
+古儿	gu3 r	150000
+古儿	gu3 ji2	150000
+二胡	nzi4 fu2	150000
+二弦	nzi4 sen2	150000
+横箫	vang2 thiau1	150000
+鸡儿	gai1 r	150000
+鸡儿	gai1 ji2	150000
+鸡儿	ge1 r2	150000
+鸡儿	ge1 ji2	150000
+国家	get1 ga1	150000
+社头伯公	sa1 teu2 bak1 gung1	150000
+庙屋	miau4 quk1	150000
+看日子	kon4 nzit1 zu3	150000
+宝儿	bau3 r	150000
+宝儿	bau3 ji2	150000
+鸡钱	gai1 cen2	150000
+鸡钱	ge1 cen2	150000
+纸宝蜡烛香	zi3 bau3 lap2 zuk1 song1	150000
+烧香	sau1 song1	150000
+送嫁娘	thung4 ga4 nziong2	150000
+打脉	da3 mak1	150000
+药单	jok2 dan1	150000
+药单	jok san4	150000
+捡药	giam3 jok2	150000
+煲药	bau1 jok2	150000
+药片	jok2 pen3	150000
+药粉	jok2 fun3	150000
+吊针	diau4 zim1	150000
+打针	da3 zim1	150000
+吃热	hat1 nziet2	150000
+食热	sit2 nziet2	150000
+食昼	sit2 ziu4	150000
+食夜	sit2 ja4	150000
+烧酒	sau1 ziu3	150000
+灰水粽	foi1 sui3 zung4	150000
+臭馊	ciu4 theu1	150000
+月饼	nziet2 biang3	150000
+肚货	du3 fo4	150000
+猪下水	zu1 ha4 sui3	150000
+粉肠	fun3 cong2	150000
+大肠	tai4 cong2	150000
+猪湿	zu1 sip1	150000
+豆腐	teu4 fu4	150000
+豆豉	teu4 si4	150000
+火机	fo3 gi1	150000
+共产主义	kiung4 than3 zu3 nzi4	150000
+共产主义	kiung4 than3 zu3 ji4	150000
+社会主义	sa1 fui4 zu3 nzi4	150000
+社会主义	sa1 fui4 zu3 ji4	150000
+社会主义	sa1 voi4 zu3 nzi4	150000
+社会主义	sa1 voi4 zu3 ji4	150000
+资本主义	zu1 bun3 zu3 nzi4	150000
+资本主义	zu1 bun3 zu3 ji4	150000
+工人阶级	gung1 nzin2 gai1 kip1	150000
+共青团	kiung4 ciang1 ton2	150000
+经济	gin1 zi4	150000
+教育	gau4 juk1	150000
+政府	zin4 fu3	150000
+革命	gak1 miang4	150000
+运动	jun4 tung4	150000
+政策	zin4 cak1	150000
+民主	min2 zu3	150000
+自由	cu4 jiu2	150000
+自由	zi4 jiu2	150000
+和平	fo2 pin2	150000
+工业	gung1 nziap2	150000
+工厂	gung1 cong3	150000
+困难	kun4 nan2	150000
+优点	jiu2 diam3	150000
+任务	nzim4 mu4	150000
+报告	bau4 gau4	150000
+思想	thu1 thiong3	150000
+国庆节	get1 kin4 zet1	150000
+儿童节	r2 tung2 zet1	150000
+儿童节	ji2 tung2 zet1	150000
+问题	mun4 ti2	150000
+科学	ko1 hok2	150000
+火箭	fo3 zen4	150000
+摆摊	bai3 tan1	150000
+旷课	kong4 ko4	150000
+寒假	hon2 ga3	150000
+讲台	gong3 toi2	150000
+黑板擦	het1 ban3 cat1	150000
+温习	vun1 thip2	150000
+默写	met2 thia3	150000
+一点	jit1 diam3	150000
+一横	jit1 vang2	150000
+一竖	jit1 su4	150000
+一撇	jit1 pet1	150000
+一勾	jit1 geu1	150000
+单人旁	dan1 nzin2 pong2	150000
+单人旁	san4 nzin2 pong2	150000
+双人旁	thung1 nzin2 pong2	150000
+方框旁	fong1 kong1 pong2	150000
+宝盖头	bau3 goi4 teu2	150000
+假宝盖	ga3 bau3 goi4	150000
+竖心旁	su4 thim1 pong2	150000
+硬狗耳	ngang4 geu3 nzi3	150000
+狗耳旁	geu3 nzi3 pong2	150000
+左狗耳	zo3 geu3 nzi3	150000
+右狗耳	jiu4 geu3 nzi3	150000
+反文旁	fan3 vun2 pong2	150000
+提土旁	ti2 tu3 pong2	150000
+竹枝头	zuk1 gi1 teu2	150000
+竹枝头	zuk1 zi1 teu2	150000
+火字旁	fo3 thu4 pong2	150000
+四点底	thi4 diam3 dai3	150000
+病床边	piang4 cong2 ben1	150000
+走之底	zeu3 zi1 dai3	150000
+走之底	zeu3 di1 dai3	150000
+扭丝旁	niu3 thi1 pong2	150000
+扭丝旁	neu3 thi1 pong2	150000
+扭丝旁	nziu1 thi1 pong2	150000
+提手旁	ti2 siu3 pong2	150000
+草字头	cau3 thu4 teu2	150000
+踢鸡毛毽儿	tiak1 gai1 mau1 gen r2	150000
+踢鸡毛毽儿	tiak1 gai1 mau1 gen ji2	150000
+踢鸡毛毽儿	tiak1 ge1 mau1 gen r2	150000
+踢鸡毛毽儿	tiak1 ge1 mau1 gen ji2	150000
+打石儿	da3 sak2 r	150000
+打石儿	da3 sak ji2	150000
+卒过河当车使	zut1 go4 ho2 dong ca thu3	150000
+卒过河当车使	zut1 go4 ho2 dang4 ca thu3	150000
+京剧	gin1 git1	150000
+京剧	gin1 gi2	150000
+桂剧	gui4 git1	150000
+桂剧	gui4 gi2	150000
+演员	jen3 jen2	150000
+演员	jin2 jen2	150000
+天朦朦光	ten1 mung1 mung1 gong1	150000
+天光	ten1 gong1	150000
+落岭	lok2 liang1	150000
+打水鼓	da3 sui3 gu3	150000
+光头勺	gong1 teu2 sok2	150000
+四边摆	thi4 ben1 bai3	150000
+生硵	thang1 lu	150000
+欢喜	fon1 si3	150000
+得冇	det1 mau2	150000
+惗倒	nem3 dau	150000
+舍得	sa3 det1	150000
+惊跳	giang1 tiau4	150000
+怕丑	pa4 ciu3	150000
+冇面	mau2 men4	150000
+发愁	fat1 ciu2	150000
+发愁	fat1 theu2	150000
+心服	thim1 fuk2	150000
+凉倒	liong2 dau	150000
+转老屋	zon3 lau3 quk1	150000
+八字佮	bat1 thu4 gap1	150000
+招上门	zau1 song1 mun2	150000
+带有身	dai4 jiu1 sin1	150000
+做月	zo4 nziet2	150000
+拱手	gung3 siu3	150000
+保佑	bau3 jiu4	150000
+当天拜	dong1 ten1 bai4	150000
+当天拜	dang4 ten1 bai4	150000
+绝鬼	cet2 gui3	150000
+仰头	ngong1 teu2	150000
+转头	zon3 teu2	150000
+搬古儿	ban1 gu3 r	150000
+搬古儿	ban1 gu3 ji2	150000
+咒骂	ziu4 ma4	150000
+问食	mun4 sit2	150000
+打交	da3 gau1	150000
+剪手甲	zen3 siu3 gap1	150000
+剪手甲	zen3 siu3 gak1	150000
+打侧睡	da3 zet1 soi4	150000
+打侧睡	da3 cet1 soi4	150000
+仰天睡	ngong1 ten1 soi4	150000
+伏紧睡	puk2 gin3 soi4	150000
+伏紧睡	fuk2 gin3 soi4	150000
+座枕	co4 zim3	150000
+发梦话	fat1 mung4 va4	150000
+开夜车	hoi1 ja4 ca1	150000
+开夜车	koi1 ja4 ca	150000
+行亲戚	hang2 cin1 cit1	150000
+行亲戚	hong2 cin1 cit1	150000
+去圩	ki si1	150000
+去圩	si4 si1	150000
+去圩	ku4 si1	150000
+过油镬	go4 jiu2 vok2	150000
+炒热	cau3 nziet2	150000
+熬汤	ngau2 tong1	150000
+冇著鞋	mau2 zu4 hai2	150000
+冇著鞋	mau2 zok1 hai2	150000
+冇著鞋	mau2 cok2 hai2	150000
+光咧脚	gong1 le1 giok1	150000
+结屋	get1 quk1	150000
+放石炮	fong4 sak2 pau4	150000
+打夯	da3 hang1	150000
+敬水	gin4 sui3	150000
+打鞋底	da3 hai2 dai3	150000
+绱鞋	song3 hai2	150000
+绱鞋	ziong hai2	150000
+抁谷	vai4 guk1	150000
+抁谷	ve1 guk1	150000
+惯苗	gan4 miau2	150000
+惯苗	gon4 miau2	150000
+搒草	bang1 cau3	150000
+落肥	lok2 pui2	150000
+戽水	fu4 sui3	150000
+耘田	jun2 ten2	150000
+煠米粽	thap2 mi zung4	150000
+米粽	mi3 zung4	150000
+散圩	than4 si1	150000
+做得过	zo4 det1 go4	150000
+抵手	dai3 siu3	150000
+抵手	di3 siu3	150000
+讲好	gong3 hau3	150000
+翻面	fan1 men4	150000
+死赖	thi3 lai4	150000
+过堂	go4 tong2	150000
+家务事	ga1 mu4 thu4	150000
+摆酒	bai3 ziu3	150000
+请帖	ciang3 tiap1	150000
+出菜	cut1 coi4	150000
+拉平	lai1 pin2	150000
+做作	zo4 zok1	150000
+摆老脚	bai3 lau3 giok1	150000
+装傻	zong1 so2	150000
+诈懵	za4 mung3	150000
+出洋相	cut1 jong2 thiong4	150000
+丑死人	ciu3 thi3 nzin2	150000
+出奇	cut1 ki2	150000
+客气	hak1 ki4	150000
+客气	hak1 si4	150000
+冇做声	mau2 zo4 sang1	150000
+死食	thi3 sit2	150000
+贪食	tam1 sit2	150000
+冇蓬	mau2 pung1	150000
+心肝反	thim1 gon1 fan3	150000
+合心水	hap2 thim1 sui3	150000
+心水	thim1 sui3	150000
+啱适	ngam1 sit1	150000
+咛多	nen2 do1	150000
+矣係冇	qe1 he4 mau2	150000
+矣係冇	ji2 he4 mau2	150000
+矣个	qe1 ge4	150000
+矣个	qe1 go4	150000
+矣个	ji2 ge4	150000
+矣个	ji2 go4	150000
+矣那	qe1 na	150000
+矣那	ji2 na	150000
+紧多	gin3 do1	150000
+一沓	jit1 tap1	150000
+一榤	jit1 kak2	150000
+头摆	teu2 bai3	150000
+下摆儿	ha bai3 r2	150000
+下摆儿	ha bai3 ji2	150000
+往摆	vong1 bai3	150000
+埕只	tang4 zak1	150000
+埕只	tang2 zit1	150000
+奈日	nai4 nzit1	150000
+紧得紧	gin3 det1 gin3	150000
+至好	zi4 hau3	150000
+一下	jit1 ha4	150000
+同紧尔行	tung2 gin3 nzi1 hang2	150000
+同紧尔行	tung2 gin3 nzi1 hong2	150000
+特钉	tit2 dang1	150000
+另事	lang4 thu4	150000
+另自	lang4 cu4	150000
+另自	lang4 zi4	150000
+好得係	hau det1 he4	150000
+跟紧	gen1 gin3	150000
+发火起	fat1 fo3 ki3	150000
+子嫂	zu3 thau3	150000
+刀瘑矣	dau1 go1 qe1	150000
+刀瘑矣	dau1 go1 ji2	150000
+湖洋田	fu2 jong2 ten2	150000
+回洋田	fui2 jong2 ten2	150000
+落水微	lok sui3 mi2	150000
+落水微	lok sui3 mui1	150000
+甚止	sim4 zi3	150000
+哽倒矣	gang3 dau qe1	150000
+哽倒矣	gang3 dau ji2	150000
+哽倒矣	kang3 dau qe1	150000
+哽倒矣	kang3 dau ji2	150000
+迳谷	gin guk1	150000
+胫倒东西矣	gin4 dau dung1 thi1 qe1	150000
+胫倒东西矣	gin4 dau dung1 thi1 ji2	150000
+胫倒东西矣	sin4 dau dung1 thi1 qe1	150000
+胫倒东西矣	sin4 dau dung1 thi1 ji2	150000
+攮下来	nong ha loi2	150000
+攮下来	nung4 ha loi2	150000
+渠人家	gia1 nzin2 ga1	150000
+渠人家	ki2 nzin2 ga1	150000
+汝人家	nzia1 nzin2 ga1	150000
+弥有	me1 jiu1	150000
+死矣	thi3 qe1	150000
+死矣	thi3 ji2	150000
+济矣	zi4 qe1	150000
+济矣	zi4 ji2	150000
+济冇济	zi4 mau2 zi4	150000
+偌么过	nzia4 mo1 go4	150000
+阴质	jim1 zit1	150000
+剐倒	ga3 dau	150000
+剐倒手儿矣	ga3 dau siu3 r2 qe1	150000
+剐倒手儿矣	ga3 dau siu3 r2 ji2	150000
+剐倒手儿矣	ga3 dau siu3 ji2 qe1	150000
+剐倒手儿矣	ga3 dau siu3 ji2 ji2	150000
+吾係	ngai2 he4	150000
+吾係	ngo2 he4	150000
+吾係	ngu2 he4	150000
+我係	nga1 he4	150000
+尔係	nzi1 he4	150000
+渠係	gia1 he4	150000
+渠係	ki2 he4	150000
+汝係	nzia1 he4	150000
+吾人係	ngai2 nzin2 he4	150000
+吾人係	ngo2 nzin2 he4	150000
+吾人係	ngu2 nzin2 he4	150000
+渠人係	gia1 nzin2 he4	150000
+渠人係	ki2 nzin2 he4	150000
+汝人係	nzia1 nzin2 he4	150000
+烂䏢	lan4 be	150000
+烂膎	lan4 hai2	150000
+䏢罅	be la4	150000
+䏢坜	be lak1	150000
+之䏟坜	zi1 bet2 lak1	150000
+之䏟坜	di1 bet2 lak1	150000
+膎罅	hai2 la4	150000
+膎䏢	hai2 be	150000
+膎坜	hai2 lak1	150000
+契弟勺	ke4 ti4 sok2	150000
+契弟勺	ke4 tai1 sok2	150000
+倒其个	dau gi1 ge4	150000
+倒其个	dau gi1 go4	150000
+倒其个	dau ki2 ge4	150000
+倒其个	dau ki2 go4	150000
+瘑髍倒其个	go1 mo3 dau gi1 ge4	150000
+瘑髍倒其个	go1 mo3 dau gi1 go4	150000
+瘑髍倒其个	go1 mo3 dau ki2 ge4	150000
+瘑髍倒其个	go1 mo3 dau ki2 go4	150000
+发太憎	fat1 tai4 zen1	150000
+发太箭	fat1 tai4 zen4	150000
+难得佮煞吁	nan det1 gap1 that1 qu1	150000
+难得吁	nan det1 qu1	150000
+看倒尔哦	kon4 dau nzi1 qo2	150000
+吾佟	ngai2 dung2	150000
+吾佟	ngo2 dung2	150000
+吾佟	ngu2 dung2	150000
+吾人佟係	ngai2 nzin2 dung2 he4	150000
+吾人佟係	ngo2 nzin2 dung2 he4	150000
+吾人佟係	ngu2 nzin2 dung2 he4	150000
+吾人佟	ngai2 nzin2 dung2	150000
+吾人佟	ngo2 nzin2 dung2	150000
+吾人佟	ngu2 nzin2 dung2	150000
+吾人著佟係	ngai2 nzin2 zu4 dung2 he4	150000
+尔佟	nzi1 dung2	150000
+汝人佟	nzia1 nzin2 dung2	150000
+汝人佟係	nzia1 nzin2 dung2 he4	150000
+汝人著佟係	nzia1 nzin2 zu4 dung2 he4	150000
+汝人著佟係	nzia1 nzin2 zok1 dung2 he4	150000
+汝人著佟係	nzia1 nzin2 cok2 dung2 he4	150000
+其佟	gi1 dung2	150000
+其佟	ki2 dung2	150000
+渠人佟係	gia1 nzin2 dung2 he4	150000
+渠人佟係	ki2 nzin2 dung2 he4	150000
+渠人佟	gia1 nzin2 dung2	150000
+渠人佟	ki2 nzin2 dung2	150000
+渠人著佟係	gia1 nzin2 zu4 dung2 he4	150000
+渠人著佟係	gia1 nzin2 zok1 dung2 he4	150000
+渠人著佟係	gia1 nzin2 cok2 dung2 he4	150000
+渠人著佟係	ki2 nzin2 zu4 dung2 he4	150000
+渠人著佟係	ki2 nzin2 zok1 dung2 he4	150000
+渠人著佟係	ki2 nzin2 cok2 dung2 he4	150000
+著佟係	zu4 dung2 he4	150000
+著佟係	zok1 dung2 he4	150000
+著佟係	cok2 dung2 he4	150000
+冇佟係	mau2 dung2 he4	150000
+冇止	mau2 zi3	150000
+冇止吆个	mau2 zi3 jau1 ge4	150000
+冇止吆个	mau2 zi3 jau1 go4	150000
+盛指	sin4 zi3	150000
+尔莫咁	nzi1 mok2 gam	150000
+尔莫咁	nzi1 muk2 gam	150000
+尔莫咁	nzi1 mak2 gam	150000
+其冇敢个	gi1 mau2 gam3 ge4	150000
+其冇敢个	gi1 mau2 gam3 go4	150000
+其冇敢个	ki2 mau2 gam3 ge4	150000
+其冇敢个	ki2 mau2 gam3 go4	150000
+莫咁盛指	mok2 gam sin4 zi3	150000
+莫咁盛指	muk2 gam sin4 zi3	150000
+莫咁盛指	mak2 gam sin4 zi3	150000
+咁吆	gam jau1	150000
+咁逞作該也	gam cin3 zok1 gai1 ja1	150000
+咁逞作該也	gam cin3 zok1 goi1 ja1	150000
+咁逞作該也	gam sin3 zok1 gai1 ja1	150000
+咁逞作該也	gam sin3 zok1 goi1 ja1	150000
+尔怕汝家非有钱	nzi1 pa4 nzia1 ga1 fui1 jiu1 cen2	150000
+我著怕	nga1 zu4 pa4	150000
+我著怕	nga1 zok1 pa4	150000
+我著怕	nga1 cok2 pa4	150000
+其著怕	gi1 zu4 pa4	150000
+其著怕	gi1 zok1 pa4	150000
+其著怕	gi1 cok2 pa4	150000
+其著怕	ki2 zu4 pa4	150000
+其著怕	ki2 zok1 pa4	150000
+其著怕	ki2 cok2 pa4	150000
+著怕	zu4 pa4	150000
+著怕	zok1 pa4	150000
+著怕	cok2 pa4	150000
+非有	fui1 jiu1	150000
+倒其	dau gi1	150000
+倒其	dau ki2	150000
+其呜	gi1 qu1	150000
+其呜	ki2 qu1	150000
+其吁	gi1 qu1	150000
+其吁	ki2 qu1	150000
+係冇个	he4 mau2 ge4	150000
+係冇个	he4 mau2 go4	150000
+係冇	he4 mau2	150000
+係冇也	he4 mau2 ja1	150000
+著冇係	zu4 mau2 he4	150000
+著冇係	zok1 mau2 he4	150000
+著冇係	cok2 mau2 he4	150000
+著冇係个呢	zu4 mau2 he4 ge4 ne2	150000
+著冇係个呢	zu4 mau2 he4 go4 ne2	150000
+著冇係个呢	zok1 mau2 he4 ge4 ne2	150000
+著冇係个呢	zok1 mau2 he4 go4 ne2	150000
+著冇係个呢	cok2 mau2 he4 ge4 ne2	150000
+著冇係个呢	cok2 mau2 he4 go4 ne2	150000
+个呢	ge4 ne2	150000
+个呢	go4 ne2	150000
+冇該冇	mau2 gai1 mau2	150000
+冇該冇	mau2 goi1 mau2	150000
+著係哇	zu4 he4 va3	150000
+著係哇	zok1 he4 va3	150000
+著係哇	cok2 he4 va3	150000
+个呜	ge4 qu1	150000
+个呜	go4 qu1	150000
+个哦	ge4 qo2	150000
+个哦	go4 qo2	150000
+个呭	ge4 se4	150000
+个呭	go4 se4	150000
+係无呭	he4 mo2 se4	150000
+係无呭	he4 vu2 se4	150000
+係无哜	he4 mo2 ze4	150000
+係无哜	he4 mo2 ci4	150000
+係无哜	he4 vu2 ze4	150000
+係无哜	he4 vu2 ci4	150000
+係冇哜	he4 mau2 ze4	150000
+係冇哜	he4 mau2 ci4	150000
+係矣咯	he4 qe1 lok1	150000
+係矣咯	he4 qe1 lo1	150000
+係矣咯	he4 ji2 lok1	150000
+係矣咯	he4 ji2 lo1	150000
+係矣个哇	he4 qe1 ge4 va3	150000
+係矣个哇	he4 qe1 go4 va3	150000
+係矣个哇	he4 ji2 ge4 va3	150000
+係矣个哇	he4 ji2 go4 va3	150000
+著冇	zu4 mau2	150000
+著冇	zok1 mau2	150000
+著冇	cok2 mau2	150000
+之家	zi1 ga1	150000
+之家	di1 ga1	150000
+著冇恇	zu4 mau2 kong1	150000
+著冇恇	zok1 mau2 kong1	150000
+著冇恇	cok2 mau2 kong1	150000
+啲該也	dit2 gai1 ja1	150000
+啲該也	dit2 goi1 ja1	150000
+啲該	dit2 gai1	150000
+啲該	dit2 goi1	150000
+哪啲也	na3 dit2 ja1	150000
+哪啲也	nai4 dit2 ja1	150000
+这啲儿	ze4 dit2 r2	150000
+这啲儿	ze4 dit2 ji2	150000
+亚啲儿	qa1 dit2 r2	150000
+亚啲儿	qa1 dit2 ji2	150000
+介啲儿	gai4 dit2 r2	150000
+介啲儿	gai4 dit2 ji2	150000
+埕啲儿	tang2 dit2 r2	150000
+埕啲儿	tang2 dit2 ji2	150000
+尔又係	nzi1 jiu4 he4	150000
+其又係	gi1 jiu4 he4	150000
+其又係	ki2 jiu4 he4	150000
+我又係	nga1 jiu4 he4	150000
+係哪人也	he4 na3 nzin2 ja1	150000
+係哪人也	he4 nai4 nzin2 ja1	150000
+又係哪埕也	jiu4 he4 na3 tang2 ja1	150000
+又係哪埕也	jiu4 he4 nai4 tang2 ja1	150000
+又係做該个也	jiu4 he4 zo4 gai1 ge4 ja1	150000
+又係做該个也	jiu4 he4 zo4 gai1 go4 ja1	150000
+又係做該个也	jiu4 he4 zo4 goi1 ge4 ja1	150000
+又係做該个也	jiu4 he4 zo4 goi1 go4 ja1	150000
+係做該个也	he4 zo4 gai1 ge4 ja1	150000
+係做該个也	he4 zo4 gai1 go4 ja1	150000
+係做該个也	he4 zo4 goi1 ge4 ja1	150000
+係做該个也	he4 zo4 goi1 go4 ja1	150000
+又係哪人也	jiu4 he4 na3 nzin2 ja1	150000
+又係哪人也	jiu4 he4 nai4 nzin2 ja1	150000
+又作該也	jiu4 zok1 gai1 ja1	150000
+又作該也	jiu4 zok1 goi1 ja1	150000
+又作該矣	jiu4 zok1 gai1 qe1	150000
+又作該矣	jiu4 zok1 gai1 ji2	150000
+又作該矣	jiu4 zok1 goi1 qe1	150000
+又作該矣	jiu4 zok1 goi1 ji2	150000
+又做啲該	jiu4 zo4 dit2 gai1	150000
+又做啲該	jiu4 zo4 dit2 goi1	150000
+又做	jiu4 zo4	150000
+又去	jiu4 ki	150000
+又去	jiu4 si4	150000
+又去	jiu4 ku4	150000
+又发性矣	jiu4 fat1 thin4 qe1	150000
+又发性矣	jiu4 fat1 thin4 ji2	150000
+咁盛指作該	gam sin4 zi3 zok1 gai1	150000
+咁盛指作該	gam sin4 zi3 zok1 goi1	150000
+咁盛指	gam sin4 zi3	150000
+吾记紧矣	ngai2 gi4 gin3 qe1	150000
+吾记紧矣	ngai2 gi4 gin3 ji2	150000
+吾记紧矣	ngo2 gi4 gin3 qe1	150000
+吾记紧矣	ngo2 gi4 gin3 ji2	150000
+吾记紧矣	ngu2 gi4 gin3 qe1	150000
+吾记紧矣	ngu2 gi4 gin3 ji2	150000
+尔记紧吆	nzi1 gi4 gin3 jau1	150000
+记紧吆	gi4 gin3 jau1	150000
+记紧舀	gi4 gin3 jau3	150000
+吆噜	jau1 lu1	150000
+矣喻	qe1 ji4	150000
+矣喻	qe1 lu4	150000
+矣喻	ji2 ji4	150000
+矣喻	ji2 lu4	150000
+个喻	ge4 ji4	150000
+个喻	ge4 lu4	150000
+个喻	go4 ji4	150000
+个喻	go4 lu4	150000
+个噜	ge4 lu1	150000
+个噜	go4 lu1	150000
+矣吆	qe1 jau1	150000
+矣吆	ji2 jau1	150000
+同吾	tung2 ngai2	150000
+同吾	tung2 ngo2	150000
+同吾	tung2 ngu2	150000
+同尔	tung2 nzi1	150000
+同其	tung2 gi1	150000
+同其	tung2 ki2	150000
+同吾人	tung2 ngai2 nzin2	150000
+同吾人	tung2 ngo2 nzin2	150000
+同吾人	tung2 ngu2 nzin2	150000
+同汝人	tung2 nzia1 nzin2	150000
+同渠人	tung2 gia1 nzin2	150000
+同渠人	tung2 ki2 nzin2	150000
+捞吾	lau1 ngai2	150000
+捞吾	lau1 ngo2	150000
+捞吾	lau1 ngu2	150000
+捞吾	leu2 ngai2	150000
+捞吾	leu2 ngo2	150000
+捞吾	leu2 ngu2	150000
+捞尔	lau1 nzi1	150000
+捞尔	leu2 nzi1	150000
+捞其	lau1 gi1	150000
+捞其	lau1 ki2	150000
+捞其	leu2 gi1	150000
+捞其	leu2 ki2	150000
+捞人	lau1 nzin2	150000
+捞人	leu2 nzin2	150000
+捞吾人	lau1 ngai2 nzin2	150000
+捞吾人	lau1 ngo2 nzin2	150000
+捞吾人	lau1 ngu2 nzin2	150000
+捞吾人	leu2 ngai2 nzin2	150000
+捞吾人	leu2 ngo2 nzin2	150000
+捞吾人	leu2 ngu2 nzin2	150000
+捞渠人	lau1 gia1 nzin2	150000
+捞渠人	lau1 ki2 nzin2	150000
+捞渠人	leu2 gia1 nzin2	150000
+捞渠人	leu2 ki2 nzin2	150000
+捞汝人	lau1 nzia1 nzin2	150000
+捞汝人	leu2 nzia1 nzin2	150000
+同吾去	tung2 ngai2 ki	150000
+同尔去	tung2 nzi1 ki	150000
+同尔去	tung2 nzi1 si4	150000
+同尔去	tung2 nzi1 ku4	150000
+同其去	tung2 gi1 ki	150000
+同其去	tung2 gi1 si4	150000
+同其去	tung2 gi1 ku4	150000
+同其去	tung2 ki2 ki	150000
+同其去	tung2 ki2 si4	150000
+同其去	tung2 ki2 ku4	150000
+同汝人去	tung2 nzia1 nzin2 ki	150000
+同汝人去	tung2 nzia1 nzin2 si4	150000
+同汝人去	tung2 nzia1 nzin2 ku4	150000
+同渠人去	tung2 gia1 nzin2 ki	150000
+同渠人去	tung2 gia1 nzin2 si4	150000
+同渠人去	tung2 gia1 nzin2 ku4	150000
+同渠人去	tung2 ki2 nzin2 ki	150000
+同渠人去	tung2 ki2 nzin2 si4	150000
+同渠人去	tung2 ki2 nzin2 ku4	150000
+汝人又係	nzia1 nzin2 jiu4 he4	150000
+渠人又係	gia1 nzin2 jiu4 he4	150000
+渠人又係	ki2 nzin2 jiu4 he4	150000
+吾人又係	ngai2 nzin2 jiu4 he4	150000
+吾人又係	ngo2 nzin2 jiu4 he4	150000
+吾人又係	ngu2 nzin2 jiu4 he4	150000
+又冇係	jiu4 mau2 he4	150000
+董冇係	dung3 mau2 he4	150000
+渠瘟	gia1 vun1	150000
+渠瘟	ki2 vun1	150000
+汝瘟	nzia1 vun1	150000
+发汝瘟	fat1 nzia1 vun1	150000
+发渠瘟	fat1 gia1 vun1	150000
+发渠瘟	fat1 ki2 vun1	150000
+太瘟	tai4 vun1	150000
+发太瘟	fat1 tai4 vun1	150000
+瘑髍绝代	go1 mo3 cet2 toi4	150000
+咁盲	gam mang2	150000
+作該尔	zok1 gai1 nzi1	150000
+作該尔	zok1 goi1 nzi1	150000
+作該其	zok1 gai1 gi1	150000
+作該其	zok1 gai1 ki2	150000
+作該其	zok1 goi1 gi1	150000
+作該其	zok1 goi1 ki2	150000
+渠㜷	gia1 meng2	150000
+渠㜷	ki2 meng2	150000
+渠爸	gia1 ba1	150000
+渠爸	ki2 ba1	150000
+渠老妹	gia1 lau3 moi4	150000
+渠老妹	ki2 lau3 moi4	150000
+渠公	gia1 gung1	150000
+渠公	ki2 gung1	150000
+渠婆	gia1 po2	150000
+渠婆	ki2 po2	150000
+渠姨昌	gia1 ji2 cong1	150000
+渠姨昌	ki2 ji2 cong1	150000
+姨昌	ji2 cong1	150000
+渠姨夫	gia1 ji2 fu1	150000
+渠姨夫	gia1 ji2 pu	150000
+渠姨夫	ki2 ji2 fu1	150000
+渠姨夫	ki2 ji2 pu	150000
+渠乃之公	gia1 nai1 zi1 gung1	150000
+渠乃之公	gia1 nai1 di1 gung1	150000
+渠乃之公	ki2 nai1 zi1 gung1	150000
+渠乃之公	ki2 nai1 di1 gung1	150000
+乃之公	nai1 zi1 gung1	150000
+乃之公	nai1 di1 gung1	150000
+之公	zi1 gung1	150000
+之公	di1 gung1	150000
+渠乃其个	gia1 nai1 gi1 ge4	150000
+渠乃其个	gia1 nai1 gi1 go4	150000
+渠乃其个	gia1 nai1 ki2 ge4	150000
+渠乃其个	gia1 nai1 ki2 go4	150000
+渠乃其个	ki2 nai1 gi1 ge4	150000
+渠乃其个	ki2 nai1 gi1 go4	150000
+渠乃其个	ki2 nai1 ki2 ge4	150000
+渠乃其个	ki2 nai1 ki2 go4	150000
+渠乃儿	gia1 nai1 r2	150000
+渠乃儿	gia1 nai1 ji2	150000
+渠乃儿	ki2 nai1 r2	150000
+渠乃儿	ki2 nai1 ji2	150000
+只㜣	zak1 nen4	150000
+只㜣	zit1 nen4	150000
+偌么过腍	nzia4 mo1 go4 nem1	150000
+偌么过腍	nzia4 mo1 go4 nen2	150000
+只䏢	zak1 be	150000
+只䏢	zit1 be	150000
+只膎	zak1 hai2	150000
+只膎	zit1 hai2	150000
+㜣罩	nen4 zau4	150000
+㜣水	nen4 sui3	150000
+喂㜣	voi2 nen4	150000
+喂㜣	vui4 nen4	150000
+食开吂	sit2 hoi1 men2	150000
+食开吂	sit2 koi1 men2	150000
+食开免	sit2 hoi1 men1	150000
+食开免	sit2 koi1 men1	150000
+煮饭食	zu3 fan4 sit2	150000
+煮夜食	zu3 ja4 sit2	150000
+煮朝食	zu3 cau2 sit2	150000
+煮朝食	zu3 zau1 sit2	150000
+煮朝	zu3 cau2	150000
+煮朝	zu3 zau1	150000
+煮夜	zu3 ja4	150000
+煮昼	zu3 ziu4	150000
+煮昼食	zu3 ziu4 sit2	150000
+食开昼	sit2 hoi1 ziu4	150000
+食开昼	sit2 koi1 ziu4	150000
+食开夜	sit2 hoi1 ja4	150000
+食开夜	sit2 koi1 ja4	150000
+食开朝	sit2 hoi1 cau2	150000
+食开朝	sit2 hoi1 zau1	150000
+食开朝	sit2 koi1 cau2	150000
+食开朝	sit2 koi1 zau1	150000
+蹶迒身	ket2 hong2 sin1	150000
+蹶迒身	kui hong2 sin1	150000
+䏢毛	be mau1	150000
+䏢液	be jit2	150000
+膦毛	lin1 mau1	150000
+捽屎窟	cut2 si3 fut1	150000
+捽屎窟	zut2 si3 fut1	150000
+跌烂欸矣	det1 lan4 qe qe1	150000
+跌烂欸矣	det1 lan4 qe ji2	150000
+勒拆毛	let2 cak1 mau1	150000
+脚嫲公	giok1 ma2 gung1	150000
+早晨	zau3 sin2	150000
+咁昼	gam ziu4	150000
+好昼矣	hau ziu4 qe1	150000
+好昼矣	hau ziu4 ji2	150000
+好昼	hau ziu4	150000
+昼欸矣	ziu4 qe qe1	150000
+昼欸矣	ziu4 qe ji2	150000
+尔还吂	nzi1 han2 men2	150000
+尔还吂	nzi1 fan2 men2	150000
+其还吂	gi1 han2 men2	150000
+其还吂	gi1 fan2 men2	150000
+其还吂	ki2 han2 men2	150000
+其还吂	ki2 fan2 men2	150000
+尔还免	nzi1 han2 men1	150000
+尔还免	nzi1 fan2 men1	150000
+其还免	gi1 han2 men1	150000
+其还免	gi1 fan2 men1	150000
+其还免	ki2 han2 men1	150000
+其还免	ki2 fan2 men1	150000
+吾还吂	ngai2 han2 men2	150000
+吾还吂	ngai2 fan2 men2	150000
+吾还吂	ngo2 han2 men2	150000
+吾还吂	ngo2 fan2 men2	150000
+吾还吂	ngu2 han2 men2	150000
+吾还吂	ngu2 fan2 men2	150000
+吾还免	ngai2 han2 men1	150000
+吾还免	ngai2 fan2 men1	150000
+吾还免	ngo2 han2 men1	150000
+吾还免	ngo2 fan2 men1	150000
+吾还免	ngu2 han2 men1	150000
+吾还免	ngu2 fan2 men1	150000
+还吂才	han2 men2 coi2	150000
+还吂才	fan2 men2 coi2	150000
+还免才	han2 men1 coi2	150000
+还免才	fan2 men1 coi2	150000
+才哦	coi2 qo2	150000
+在哦	zai4 qo2	150000
+在哦	coi1 qo2	150000
+在也	zai4 ja1	150000
+在也	coi1 ja1	150000
+也冇知	ja1 mau2 di1	150000
+也冇正	ja1 mau2 zin4	150000
+也冇正	ja1 mau2 zang	150000
+也冇正知得	ja1 mau2 zin4 di1 det1	150000
+也冇正知得	ja1 mau2 zang di1 det1	150000
+冇知得	mau2 di1 det1	150000
+冇渴	mau2 hot1	150000
+冇颈渴	mau2 giang3 hot1	150000
+冇食	mau2 sit2	150000
+好著冇好	hau zu4 mau2 hau	150000
+好著冇好	hau zok1 mau2 hau	150000
+好著冇好	hau cok2 mau2 hau	150000
+好著冇好食	hau zu4 mau2 hau sit2	150000
+好著冇好食	hau zok1 mau2 hau sit2	150000
+好著冇好食	hau cok2 mau2 hau sit2	150000
+好著冇好料	hau zu4 mau2 hau liau4	150000
+好著冇好料	hau zok1 mau2 hau liau4	150000
+好著冇好料	hau cok2 mau2 hau liau4	150000
+好著冇好嫽	hau zu4 mau2 hau liau4	150000
+好著冇好嫽	hau zok1 mau2 hau liau4	150000
+好著冇好嫽	hau cok2 mau2 hau liau4	150000
+冇好嫽个	mau2 hau liau4 ge4	150000
+冇好嫽个	mau2 hau liau4 go4	150000
+做济开	zo4 zi4 hoi1	150000
+做济开	zo4 zi4 koi1	150000
+做济免	zo4 zi4 men1	150000
+做齐吂	zo4 ce2 men2	150000
+做济开吂	zo4 zi4 hoi1 men2	150000
+做济开吂	zo4 zi4 koi1 men2	150000
+做齐开免	zo4 ce2 hoi1 men1	150000
+做齐开免	zo4 ce2 koi1 men1	150000
+做齐开吂	zo4 ce2 hoi1 men2	150000
+做齐开吂	zo4 ce2 koi1 men2	150000
+做济开免	zo4 zi4 hoi1 men1	150000
+做济开免	zo4 zi4 koi1 men1	150000
+齐开免	ce2 hoi1 men1	150000
+齐开免	ce2 koi1 men1	150000
+齐开吂	ce2 hoi1 men2	150000
+齐开吂	ce2 koi1 men2	150000
+济开吂	zi4 hoi1 men2	150000
+济开吂	zi4 koi1 men2	150000
+济开免	zi4 hoi1 men1	150000
+济开免	zi4 koi1 men1	150000
+济开	zi4 hoi1	150000
+济开	zi4 koi1	150000
+齐开	ce2 hoi1	150000
+齐开	ce2 koi1	150000
+冇正得	mau2 zin4 det1	150000
+冇正得	mau2 zang det1	150000
+冇正有	mau2 zin4 jiu1	150000
+冇正有	mau2 zang jiu1	150000
+有冇	jiu1 mau2	150000
+有冇尔	jiu1 mau2 nzi1	150000
+有冇其	jiu1 mau2 gi1	150000
+有冇其	jiu1 mau2 ki2	150000
+係冇其	he4 mau2 gi1	150000
+係冇其	he4 mau2 ki2	150000
+係冇尔	he4 mau2 nzi1	150000
+冇行	mau2 hang2	150000
+冇行	mau2 hong2	150000
+冇来	mau2 loi2	150000
+冇去	mau2 ki	150000
+冇去	mau2 si4	150000
+冇去	mau2 ku4	150000
+著去	zu4 ki	150000
+去著去	ki zu4 ki	150000
+去著	ki zu4	150000
+也冇	ja1 mau2	150000
+迒过係吁	hong2 go4 he4 qu1	150000
+个係	ge4 he4	150000
+个係	go4 he4	150000
+过該	go4 gai1	150000
+过該	go4 goi1	150000
+今架	gim1 ga4	150000
+今架係	gim1 ga4 he4	150000
+靡係喔	me1 he4 vo1	150000
+靡係喔	me1 he4 qok1	150000
+紧得	gin3 det1	150000
+冇着	mau2 zok1	150000
+冇着	mau2 cok2	150000
+啲冇	dit2 mau2	150000
+冇著	mau2 zu4	150000
+冇著	mau2 zok1	150000
+冇著	mau2 cok2	150000
+冇正	mau2 zin4	150000
+冇正	mau2 zang	150000
+啡哩花啦	fui3 li1 fa1 la1	150000
+啡哩花冷	fui3 li1 fa1 lang1	150000
+颔頕	ham dam1	150000
+巴坜	ba1 lak1	150000
+扳巴坜	ban3 ba1 lak1	150000
+扳巴坜	pan1 ba1 lak1	150000
+並蹦响	pin4 bang4 song3	150000
+並蹦响	pin4 ben1 song3	150000
+並蹦	pin4 bang4	150000
+並蹦	pin4 ben1	150000
+更另	gang lang4	150000
+青里更另	ciang1 li gang lang4	150000
+青漓更另	ciang1 li2 gang lang4	150000
+有阵	jiu1 cin4	150000
+有儭	jiu1 cin4	150000
+收款码	siu1 kan3 ma1	150000
+收付款	siu1 fu4 kan3	150000
+收付	siu1 fu4	150000
+扫码	thau4 ma1	150000
+扫码支付	thau4 ma1 zi1 fu4	150000
+扫码支付	thau4 ma1 gi1 fu4	150000
+扫码收钱	thau4 ma1 siu1 cen2	150000
+二维码	nzi4 vui2 ma1	150000
+沪江网校	fu4 gong1 mong3 gau3	150000
+叮叮	dang1 dang1	150000
+央视频	jong1 si4 pin2	150000
+央视频	qiong1 si4 pin2	150000
+便签	pen ciam1	150000
+电子书	ten4 zu3 su1	150000
+云服务	jun2 fuk2 mu4	150000
+黎明危机	lai2 min2 ngui gi1	150000
+黎明危机	lai2 min2 vui2 gi1	150000
+黎明危机	li2 min2 ngui gi1	150000
+黎明危机	li2 min2 vui2 gi1	150000
+明日之后	min2 nzit1 zi1 heu	150000
+明日之后	min2 nzit1 di1 heu	150000
+英雄联盟	jin1 sung2 len2 men2	150000
+英雄联盟	jin1 sung2 len2 min2	150000
+健康系统	ken4 kong1 hai3 tung3	150000
+付款码	fu4 kan3 ma1	150000
+发说说	fat1 sot1 sot1	150000
+说说	sot1 sot1	150000
+群主	kiun2 zu3	150000
+群号	kiun2 hau4	150000
+群管理员	kiun2 gon3 li1 jen2	150000
+点赞	diam3 zan4	150000
+为尔点赞	vui2 nzi1 diam3 zan4	150000
+科学上网	ko1 hok2 song mong3	150000
+翻墙	fan1 thiong2	150000
+叶月绘梨依	jap2 nziet2 fui4 li2 ji1	150000
+绘梨依	fui4 li2 ji1	150000
+喉连	heu2 len2	150000
+做儿該	zo4 r gai2	150000
+做儿該	zo4 r2 goi1	150000
+做儿該	zo4 ji2 gai1	150000
+做儿該	zo4 ji2 goi1	150000
+一键三连	jit1 ken4 tham1 len2	150000
+联想	len2 thiong3	150000
+笋啩虫	thun3 gak cung2	150000
+僗过	lau4 go4	150000
+多之	do1 zi1	150000
+多之	do1 di1	150000
+多之整	do1 zi1 zin3	150000
+多之整	do1 di1 zin3	150000
+摼书包	kan1 su1 bau1	150000
+摼书包	kiang1 su1 bau1	150000
+臭肨肨	ciu4 pang4 pang4	150000
+啧啧称赞	zak1 zak1 cin zan4	150000
+大王卡	tai4 vong2 ka3	150000
+网卡亢該	mong3 ka3 hong2 gai1	150000
+网卡亢該	mong3 ka3 hong2 goi1	150000
+网卡亢該	mong3 ka3 gong1 gai1	150000
+网卡亢該	mong3 ka3 gong1 goi1	150000
+开热点	hoi1 nziet2 diam3	150000
+开热点	koi1 nziet2 diam3	150000
+开手机热点	hoi1 siu3 gi1 nziet2 diam3	150000
+开手机热点	koi1 siu3 gi1 nziet2 diam3	150000
+拉黑	lai1 het1	150000
+乌名单	qo1 miang2 dan1	150000
+乌名单	qo1 miang2 san4	150000
+乌名单	qu1 miang2 dan1	150000
+乌名单	qu1 miang2 san4	150000
+乌名单	vu1 miang2 dan1	150000
+乌名单	vu1 miang2 san4	150000
+黑名单	het1 miang2 dan1	150000
+黑名单	het1 miang2 san4	150000
+饭卡	fan4 ka3	150000
+充饭卡	cung1 fan4 ka3	150000
+充话费	cung1 va4 fui4	150000
+买英雄	mai1 jin1 sung2	150000
+买英雄皮肤	mai1 jin1 sung2 pi2 fu1	150000
+搞游戏	gau3 jiu2 si4	150000
+搞手机	gau3 siu3 gi1	150000
+熄屏	thit1 pin2	150000
+乌屏	qo1 pin2	150000
+乌屏	qu1 pin2	150000
+乌屏	vu1 pin2	150000
+光屏	gong1 pin2	150000
+撚乌	nen3 qo1	150000
+撚乌	nen3 qu1	150000
+撚乌	nen3 vu1	150000
+撚乌开	nen3 qo1 hoi1	150000
+撚乌开	nen3 qo1 koi1	150000
+撚乌开	nen3 qu1 hoi1	150000
+撚乌开	nen3 qu1 koi1	150000
+撚乌开	nen3 vu1 hoi1	150000
+撚乌开	nen3 vu1 koi1	150000
+撚乌屏幕	nen3 qo1 pin2 mu4	150000
+撚乌屏幕	nen3 qu1 pin2 mu4	150000
+撚乌屏幕	nen3 vu1 pin2 mu4	150000
+时辰钟	si2 sin2 zung1	150000
+定判	tin4 pun4	150000
+定判	tin4 pan4	150000
+定准	tin4 zun3	150000
+㪞崩	mau3 ben1	150000
+整殒开	zin3 jen1 hoi1	150000
+整殒开	zin3 jen1 koi1	150000
+整殒开	zin3 jun1 hoi1	150000
+整殒开	zin3 jun1 koi1	150000
+整殒	zin3 jen1	150000
+整殒	zin3 jun1	150000
+摁䏟	qen1 bet2	150000
+摁屄	qen1 bet	150000
+烂之䏟	lan4 zi1 bet2	150000
+烂之䏟	lan4 di1 bet2	150000
+之䏟货	zi1 bet2 fo4	150000
+之䏟货	di1 bet2 fo4	150000
+䏢货	be fo4	150000
+臭膎	ciu4 hai2	150000
+臭䏢	ciu4 be	150000
+排插	pai2 cap1	150000
+插头	cap1 teu2	150000
+闸刀	cap2 dau1	150000
+跳闸	tiau4 cap2	150000
+脚踏	giok1 tap2	150000
+前掣	cen2 cet2	150000
+前掣	cen2 zai	150000
+后掣	heu cet2	150000
+后掣	heu zai	150000
+芯缩绞	thim1 thuk1 gau3	150000
+芯缩带	thim1 thuk1 dai4	150000
+竹榤	zuk1 kak2	150000
+苏芒	thu1 mong2	150000
+树梗	su4 gang	150000
+鞋踭	hai2 zang1	150000
+踭䐨	zang1 duk2	150000
+㬹䐨	zang duk2	150000
+堂蒸饭	tong2 zin1 fan4	150000
+坏坏子	fai4 fai4 zu3	150000
+绝绝子	cet2 cet2 zu3	150000
+甜甜子	tiam2 tiam2 zu3	150000
+太㖨	tai4 luk1	150000
+析食	thit1 sit2	150000
+析食	thak1 sit2	150000
+一下间	jit1 ha gan	150000
+一下子	jit1 ha zu3	150000
+一下家伙	jit1 ha ga1 fo	150000
+咁烦得	gam fan2 det1	150000
+咁烦	gam fan2	150000
+於下去	ji1 ha ki	150000
+於下	ji1 ha	150000
+於下	jo1 ha	150000
+於下	qu1 ha	150000
+沌出去	tun cut1 ki	150000
+沌出去	tun cut1 si4	150000
+沌出去	tun cut1 ku4	150000
+沌出	tun cut1	150000
+好声好气	hau sang1 hau ki4	150000
+好声好气	hau sang1 hau si	150000
+吾咋讲	ngai2 za4 gong3	150000
+咋讲	za4 gong3	150000
+咋讲	cok1 gong3	150000
+咋讲	tha4 gong3	150000
+时係	si2 he4	150000
+是係	si4 he4	150000
+卒稳	zut1 vun3	150000
+瓮卒	qang4 zut1	150000
+瓮卒	qung3 zut1	150000
+瓮卒	vung4 zut1	150000
+咟怪	bak2 gai4	150000
+胡明白事	fu2 min2 pak2 thu4	150000
+上枪	song ciong1	150000
+水窦	sui3 deu4	150000
+让免得	nziong4 men1 det1	150000
+咁韧	gam nzin4	150000
+咁韧	gam nziun4	150000
+其定	gi1 tin4	150000
+其定	ki2 tin4	150000
+事定	thu4 tin4	150000
+老踔	lau3 diau4	150000
+老踔	lau3 dok1	150000
+老踔	lau3 zok1	150000
+有排	jiu1 pai2	150000
+不的帝	but1 dit1 di4	150000
+三年三介月	tham1 nzien2 tham1 gai4 nziet2	150000
+真装货	zin1 zong1 fo4	150000
+真装	zin1 zong1	150000
+定盼	tin4 pan4	150000
+专门	zon1 mun	150000
+莫订只	mok2 dang zak1	150000
+莫订只	mok2 dang zit1	150000
+莫订只	muk2 dang zak1	150000
+莫订只	muk2 dang zit1	150000
+莫订只	mak2 dang zak1	150000
+莫订只	mak2 dang zit1	150000
+订只	dang zak1	150000
+订只	dang zit1	150000
+凑阵	ceu4 cin4	150000
+凑齐	ceu4 ce2	150000
+凑倒	ceu4 dau	150000
+凑得	ceu4 det1	150000
+炳倒矣	biang3 dau qe1	150000
+炳倒矣	biang3 dau ji2	150000
+炳倒	biang3 dau	150000
+拎倒	lem dau	150000
+吱吱	gi4 gi4	150000
+吱吱	gi4 zi4	150000
+吱吱	zi4 gi4	150000
+吱吱	zi4 zi4	150000
+董冇	dung3 mau2	150000
+壁啱	biak1 ngam1	150000
+灯茄	den1 ke2	150000
+灯茄	den1 kio2	150000
+食饭	sit2 pan4	500000
+讲话	gong3 va4	500000
+屋家话	quk1 ka1 va4	500000
+客家人	hak1 ga1 nzin2	500000
+客家话	hak1 ga1 va4	500000
+遇倒	nzi4 dau	500000
+睥倒	pe4 dau	500000
+无知	vu2 di1	500000
+无有	vu2 jiu1	500000
+吂有	men2 jiu1	500000
+咁样	gam jong4	500000
+咁多	gam do1	500000
+哪样子	nai4 jong4 zu3	500000
+返转	fan3 zon3	500000
+细人	the4 nzin2	500000
+阿婆	qo1 po2	500000
+咁样子	gam jong4 zu3	500000
+咁啱	gam ngam1	500000
+假使	ga3 thu3	500000
+无识	mo2 sit1	500000
+无识	vu2 sit1	500000
+试下子	ci4 ha zu3	500000
+罢矣	ba3 qe1	500000
+紧惗	gin3 nem3	500000
+查倒	ca2 dau	500000
+讲倒	gong3 dau	500000
+客话	hak1 va4	500000
+客音	hak1 jim1	500000
+方典	fong1 den3	200000
+客音方典	hak1 jim1 fong1 den3	500000
+梅县腔	moi2 jen4 kiong1	200000
+四县腔	thi4 jen4 kiong1	200000
+做无成	zo4 vu2 sin2	300000
+爱去	qoi4 ki	500000
+爱去	qoi4 si4	500000
+无係	vu2 he4	500000
+无係	mo2 he4	500000
+佟係	dung2 he4	500000
+下子	ha zu3	300000
+无知	mo2 di1	500000
+无有	mo2 jiu1	500000
+无晓	mo2 sau3	500000
+无晓	vu2 sau3	500000
+做无成	zo4 mo2 sin2	300000
+无知得	mo2 di1 det1	500000
+无知得	vu2 di1 det1	500000
+我家	nga1 ga1	500000
+吾个	ngai2 ge4	500000
+尔个	nzi1 ge4	500000
+喊做	ham4 zo4	500000
+喊做	hem1 zo4	500000
+无个话	mo2 ge4 va4	500000
+转屋家	zon3 quk1 ka1	500000
+可无可以	ko3 mo2 ko3 ji1	500000
+无要紧	mo2 jau gin3	500000
+无办法	mo2 pan4 fat1	500000
+无使	mo2 su	500000
+无使	mo2 si	500000
+无会	mo2 voi4	500000
+无会	mo2 fui4	500000
+无明白	mo2 min2 pak2	500000
+著不过	zu4 but1 go4	500000
+好识不识	hau sit1 but1 sit1	300000
+弥著	me1 zu4	500000
+靡係	me1 he4	500000
+係靡	he4 me1	500000
+係吁	he4 qu1	450000
+除开	cu2 hoi1	450000
+故所	gu4 tho3	400000
+恁多	nzim do1	400000
+恁大	nzim tai4	400000
+恁久	nzim giu3	400000
+恁好	nzim hau	400000
+偌多	nzia4 do1	400000
+偌大	nzia4 tai4	400000
+偌久	nzia4 giu3	400000
+偌好	nzia4 hau	400000
+偌远	nzia4 jen3	400000
+亢該	hong2 gai1	500000
+係亢該	he4 hong2 gai1	500000
+毋过	mh2 go4	500000
+毋单止	mh2 dan1 zi3	400000
+毋管	mh2 gon3	500000
+完只	van2 zak1	350000
+学晓	hok2 sau3	400000
+前先	cen2 then1	400000
+埕先	tang2 then1	400000
+打小	da3 thiau3	350000
+打上高	da3 song gau1	350000
+作木该	zok1 muk1 gai2	400000
+係无咯	he4 mo2 lo1	450000
+係无咯	he4 mo2 lok1	450000
+为开	vui2 hoi1	550000
+平常时	pin2 song2 si2	550000
+想爱	thiong3 qoi4	550000
+爱使	qoi4 thu3	500000
+去念	si4 nziam4	550000
+无晓读	mo2 sau3 tuk2	500000
+天河	ten1 ho2	25000
+咒罗风	ziu4 lo2 fung1	25000
+日头晒倒	nzit1 teu2 thai4 dau3	25000
+天火	ten1 fo3	25000
+晒倒	thai4 dau3	25000
+月光照倒	nziet2 gong1 zau4 dau3	25000
+葫芦星	pu2 lu2 thin1	25000
+天星射屎	ten1 thin1 sa4 si3	25000
+台风	toi2 fung1	25000
+薄云	pok2 jun2	25000
+小雨	thiau3 ji3	25000
+雷阵雨	lui2 cin4 ji3	25000
+落雪	lok2 thet1	25000
+雾水大	mu4 sui3 tai4	25000
+落雾	lok2 mu4	25000
+天气	ten1 si4	25000
+好天	hau3 ten1	25000
+晴天	ciang2 ten1	25000
+阴天	jim1 ten1	25000
+窝𡊿	vo1 cung1	25000
+山坡	than1 po1	25000
+山洞	than1 tung4	25000
+牛暗窝	nziu2 qam4 vo1	25000
+平原	pin2 nzien2	25000
+旱地	hon1 ti4	25000
+荒地	fong1 ti4	25000
+斜坡	cia2 po1	25000
+沙土	tha1 tu3	25000
+沟坜	geu1 lak1	25000
+田沟	ten2 geu1	25000
+陂头	bi1 teu2	25000
+波浪	bo1 long4	25000
+罗咒卷	lo2 ziu4 gen3	25000
+水井	sui3 ziang3	25000
+水渠	sui3 ki2	25000
+胡坜坑	fu2 lak1 hang1	25000
+生水	thang1 sui3	25000
+塘碶	tong2 ce4	25000
+水窝	sui3 vo1	25000
+水库	sui3 ku4	25000
+江底	gong1 dai3	25000
+水头	sui3 teu2	25000
+泉水	can2 sui3	25000
+蒸馏水	zin1 liu2 sui3	25000
+泥浆	nai2 ziong1	25000
+平托	piang2 tok1	25000
+石头	sak2 teu2	25000
+沙滩	tha1 tan1	25000
+石板	sak2 ban3	25000
+石坎	sak2 kon2	25000
+石砢	sak2 keu2	25000
+石米	sak2 mi3	25000
+花岗岩	fa1 gong1 ngam2	25000
+石灰岩	sak2 foi1 ngam2	25000
+大理石	tai4 li1 sak2	25000
+牛皮石	nziu2 pi2 sak2	25000
+青石	ciang1 sak2	25000
+矿物	kong4 vut2	25000
+水银	sui3 nziun2	25000
+硫磺	liu2 vong2	25000
+枧水	gan3 sui3	25000
+酸矾	thon1 fan2	25000
+火石	fo3 sak2	25000
+火药	fo3 jok2	25000
+火炭	fo3 tan4	25000
+火焰	fo3 jam4	25000
+火花	fo3 fa1	25000
+火种	fo3 zung3	25000
+以上	ji1 song4	25000
+以下	ji1 ha4	25000
+正面	zin4 men4	25000
+背面	boi4 men4	25000
+对面	dui4 men4	25000
+右边	jiu4 ben1	25000
+左边	zo3 ben1	25000
+中间	zung1 gan1	25000
+中央	zung1 jong1	25000
+半路	ban4 lu4	25000
+地方	ti4 fong1	25000
+以前	ji1 cen2	25000
+以后	ji1 heu4	25000
+后来	heu4 loi2	25000
+平时	pin2 si2	25000
+今年	gim1 nzien2	25000
+明年	min2 nzien2	25000
+大前年	tai4 cen2 nzien2	25000
+后年	heu1 nzien2	25000
+大后年	tai4 heu1 nzien2	25000
+往年	vong1 nzien2	25000
+过年	go4 nzien2	25000
+二月	nzi4 nziet2	25000
+三月	tham1 nziet2	25000
+四月	thi4 nziet2	25000
+五月	ngh3 nziet2	25000
+六月	luk1 nziet2	25000
+七月	cit1 nziet2	25000
+八月	bat1 nziet2	25000
+九月	giu3 nziet2	25000
+十月	sip2 nziet2	25000
+十一月	sip2 jit1 nziet2	25000
+十二月	sip2 nzi4 nziet2	25000
+半夜	ban4 ja4	25000
+初一	co1 jit1	25000
+初二	co1 nzi4	25000
+初三	co1 tham1	25000
+初四	co1 thi4	25000
+初五	co1 ngh3	25000
+初六	co1 luk1	25000
+初七	co1 cit1	25000
+初八	co1 bat1	25000
+初九	co1 giu3	25000
+初十	co1 sip2	25000
+十一	sip2 jit1	25000
+十五	sip2 ngh3	25000
+十六	sip2 luk1	25000
+三十	tham1 sip2	25000
+节气	zet1 si4	25000
+台历	toi2 lak2	25000
+挂历	ga4 lak2	25000
+开门炮	hoi1 mun2 pau4	25000
+拜年	bai4 nzien2	25000
+红包	fung1 bau1	25000
+分利是	fun1 li4 si4	25000
+拜土地	bai4 tu3 ti4	25000
+划龙船	vak2 lung2 son2	25000
+食新	sit2 thin1	25000
+七月初七	cit1 nziet2 co1 cit1	25000
+重阳节	cung2 jong2 zet1	25000
+灶孊儿上天	zau4 me2 r song1 ten1	25000
+灶孊儿转	zau4 me2 r zon3	25000
+年头	nzien2 teu2	25000
+一年多	jit1 nzien2 do1	25000
+闰月	jun4 nziet2	25000
+月大	nziet2 tai4	25000
+月小	nziet2 thiau3	25000
+一星期	jit1 thin1 ki2	25000
+上半夜	song4 ban4 ja4	25000
+下半夜	ha1 ban4 ja4	25000
+到时间	dau4 si2 gan1	25000
+过时间	go4 si2 gan1	25000
+较钟	gau4 zung1	25000
+早造	zau3 cau4	25000
+晚造	man1 cau4	25000
+过节索	go4 zet1 thok1	25000
+甲牛屎	gap1 nziu2 si3	25000
+甲猪屎	gap1 zu1 si3	25000
+氨水	qon1 sui3	25000
+牛屎	nziu2 si3	25000
+牛栏屎	nziu2 lan2 si3	25000
+猪屎	zu1 si3	25000
+烧草皮	sau1 cau3 pi2	25000
+改水落田	goi3 sui3 lok2 ten2	25000
+打水	da3 sui3	25000
+接水	ziap1 sui3	25000
+沙牛	tha1 nziu2	25000
+水牛	sui3 nziu2	25000
+阉牛牯	jam1 nziu2 gu3	25000
+牛牸	nziu2 ci4	25000
+绵羊	men2 jong2	25000
+山羊	than1 jong2	25000
+山卢孊	than1 lu2 me2	25000
+果子狸	go3 zu3 li2	25000
+松鼠	cung2 cu3	25000
+鸡头	gai1 teu2	25000
+野鸭	ja1 qap1	25000
+白鸽儿	pak2 gap1 r	25000
+老鹰	lau3 jin1	25000
+鹞婆	jau4 po2	25000
+猫头鹰	miau4 teu2 jin1	25000
+滑哥苞粟	vat2 go1 bau1 thuk1	25000
+凤凰	fung4 vong2	25000
+红边泥蛇	fung2 ben1 nai2 sa2	25000
+蝲䗁	lia2 kia2	25000
+大哜	tai4 ze1	25000
+蜂王	fung1 vong2	25000
+黄牯狗	vong2 gu3 geu3	25000
+地蜜	ti4 met2	25000
+阿啤窦	qa1 be1 deu4	25000
+土狗儿	tu3 geu3 r	25000
+瓢虫	piau2 cung2	25000
+绿虻	luk2 mang1	25000
+观碑王	gon1 bi1 vong2	25000
+牛虱	nziu2 thit1	25000
+鼻齉虫	pi4 nung2 cung2	25000
+蛆虫	cu1 cung2	25000
+樟树蚕	zong1 su4 cam2	25000
+蛤解儿	gep1 gai3 r	25000
+石螺	sak2 lo2	25000
+田螺	ten2 lo2	25000
+鱼子	ngh2 zu3	25000
+红鲤	fung2 li1	25000
+金鱼	gim1 ngh2	25000
+山猫黄	than1 miau4 vong2	25000
+牛角	nziu2 gok1	25000
+牛皮	nziu2 pi2	25000
+牛筋	nziu2 gin1	25000
+沙牛墩	tha1 nziu2 dun1	25000
+水牛墩	sui3 nziu2 dun1	25000
+马鬃	ma1 zung1	25000
+猪鬃	zu1 zung1	25000
+鸡瘌痢	gai1 lat1 li2	25000
+鸟嘴	diau1 zoi4	25000
+蝲䗁网	lia2 kia2 mong3	25000
+蝲䗁丝	lia2 kia2 thi1	25000
+蚕蠒	cam2 le4	25000
+蚕蛹	cam2 jung3	25000
+黄蜂浸	vong2 fung1 zim4	25000
+羊崽	jong3 ze3	25000
+狗牯	geu3 gu3	25000
+狗嫲	geu3 ma2	25000
+狗崽儿	geu3 ze3 r	25000
+猫嫲	miau4 ma2	25000
+猫崽	miau4 ze3	25000
+猫崽儿	miau4 ze3 r	25000
+猪崽儿	zu1 ze3 r	25000
+猪儿	zu1 r	25000
+猪花	zu1 fa1	25000
+杂生鸡	cap2 thang1 gai1	25000
+菢窦鸡	pu4 deu4 gai1	25000
+土鸡	tu3 gai1	25000
+饲料鸡	cu2 liau4 gai1	25000
+芦花鸡	lu2 fa1 gai1	25000
+三黄鸡	tham1 vong2 gai1	25000
+软壳春	nzion1 hok1 cun1	25000
+鸡爪	gai1 nziau3	25000
+鸭公	qap1 gung1	25000
+鸭嫲	qap1 ma2	25000
+鸭儿	qap1 r	25000
+鸭掌	qap1 zong3	25000
+鸭春	qap1 cun1	25000
+老虎嫲	lau3 fu3 ma2	25000
+鱼春	ngh2 cun1	25000
+鱼生	ngh2 thang1	25000
+鱼花	ngh2 fa1	25000
+虾皮	ha2 pi2	25000
+淡菜	tam1 coi4	25000
+螺肉	lo2 nziuk1	25000
+缸撬	gong1 kiau4	25000
+山魈	than1 thiau4	25000
+杉树皮	cam4 su4 pi2	25000
+柳树	liu1 su4	25000
+红磁漆	fung2 cu2 cit1	25000
+乌磁漆	vu1 cu2 cit1	25000
+棕树皮	zung1 su4 pi2	25000
+椿树	cung1 su4	25000
+桐油	tung2 jiu2	25000
+寄生	gi4 thang1	25000
+树皮	su4 pi2	25000
+树尾	su4 mui1	25000
+节眼	zet1 ngan3	25000
+茅爷藤	mau2 ja2 ten2	25000
+葡萄	pu2 tau2	25000
+粉蕉	fun3 ziau1	25000
+三华李	tham1 fa2 li3	25000
+白肉蔗	pak2 nziuk1 za4	25000
+乌肉蔗	vu1 nziuk1 za4	25000
+向日葵	song4 nzit1 kui2	25000
+三厄草	tham1 ngat2 cau3	25000
+三瓣草	tham1 liam4 cau3	25000
+茅草	mau2 cau3	25000
+杨蓝	jong2 lam2	25000
+盖蓝	goi4 lam2	25000
+鸡冠花	gai1 gon4 fa1	25000
+莲藕花	len2 ngau3 fa1	25000
+八角	bat1 gok1	25000
+香丝	song1 thi1	25000
+茴香	fui2 song1	25000
+棉花	men2 fa1	25000
+棉桃	men2 tau2	25000
+黄麻	vong2 ma2	25000
+竹膜	zuk1 mok1	25000
+竹节	zuk1 zet1	25000
+毛竹	mau1 zuk1	25000
+晚春谷	man1 cun1 guk1	25000
+谷种	guk1 zung3	25000
+稗子	pai4 zu3	25000
+苞粟苗	bau1 thuk1 miau2	25000
+面麦	men4 mak2	25000
+豆儿	teu4 r	25000
+黄豆	vong2 teu4	25000
+刀豆	dau1 teu4	25000
+蚕豆	cam2 teu4	25000
+饭豆	fan4 teu4	25000
+绿豆	luk2 teu4	25000
+红豆	fung2 teu4	25000
+豆壳	teu4 hok1	25000
+大豆	tai4 teu4	25000
+油麦菜	jiu2 mak1 coi4	25000
+同勺麦	tung2 sok2 mak1	25000
+油菜	jiu2 coi4	25000
+金针	gim1 zim1	25000
+蒜子	thon4 zu3	25000
+辣椒	lat2 ziau1	25000
+胡椒	fu2 ziau1	25000
+瓜瓤	ga1 nong2	25000
+丝瓜布	thi1 ga1 bu4	25000
+大薯	tai4 su2	25000
+鸟儿薯	diau1 r su2	25000
+香芋	song1 vu4	25000
+番鬼芋	fan1 gui3 vu4	25000
+薯菇	su2 ku1	25000
+苞粟粉	bau1 thuk1 fun3	25000
+高粱	gau1 liong2	25000
+大米	tai4 mi3	25000
+早春米	zau3 cun1 mi3	25000
+晚春米	man1 cun1 mi3	25000
+新米	thin1 mi3	25000
+二号米	nzi4 hau4 mi3	25000
+三号米	tham1 hau4 mi3	25000
+麻骨	ma2 gut1	25000
+黄麻叶	vong2 ma2 jap2	25000
+烂货	lan4 fo4	25000
+发沙虫	bot1 tha1 cung2	150000
+大番薯	tai4 fan1 su2	25000
+芋头嫲	vu4 teu2 ma2	25000
+芋头崽	vu4 teu2 ze3	25000
+芋苗	vu4 miau2	25000
+芋苗酸	vu4 miau2 thon1	25000
+山莲藕	than1 len2 ngau3	25000
+山薯	than1 su2	25000
+雷公核	lui2 gung1 hak2	25000
+莲藕节	len2 ngau3 zet1	25000
+莲子	len2 zu3	25000
+狗儿豆	geu3 r teu4	25000
+乌豆	vu1 teu4	25000
+竹豆	zuk1 teu4	25000
+雪豆	thet1 teu4	25000
+豆角叶	teu4 gok1 jap2	25000
+五寸豆	ngh3 cun4 teu4	25000
+节瓜	zet1 ga1	25000
+葱叶	cung1 jap2	25000
+葱花	cung1 fa1	25000
+葱头	cung1 teu2	25000
+蒜苗	thon4 miau2	25000
+韭菜花	giu3 coi4 fa1	25000
+老姜	lau3 giong1	25000
+沙姜	tha1 giong1	25000
+嫩姜	nun4 giong1	25000
+姜茸	giong1 nziung1	25000
+姜丝	giong1 thi1	25000
+姜末	giong1 mat2	25000
+指天椒	zi3 ten1 ziau1	25000
+辣椒叶	lat2 ziau1 jap2	25000
+乌胡椒	vu1 fu2 ziau1	25000
+白胡椒	pak2 fu2 ziau1	25000
+番鬼萝卜	fan1 gui3 lo2 pet2	25000
+红萝卜	fung2 lo2 pet2	25000
+白萝卜	pak2 lo2 pet2	25000
+牛腿卜	nziu2 tui3 pet2	25000
+南春卜	nam2 cun1 pet2	25000
+萝卜干	lo2 pet2 gon1	25000
+芥兰	gai4 lan2	25000
+西兰花	thi1 lan2 fa1	25000
+枸杞菜	geu3 gi3 coi4	25000
+牙懒豆苗	nga2 lan1 teu4 miau2	25000
+薯苗	su2 miau2	25000
+白花菜	pak2 fa1 coi4	25000
+田基黄	ten2 gi1 vong2	25000
+塘角鱼草	tong2 gok1 ngh2 cau3	25000
+地胆头	ti4 dam3 teu2	25000
+假麻甲	ga3 ma2 gap1	25000
+油柑树	jiu2 gam1 su4	25000
+大油柑	tai4 jiu2 gam1	25000
+香胶树	song1 gau1 su4	25000
+水杨梅	sui3 jong2 moi2	25000
+硬饭头	ngang4 fan4 teu2	25000
+芒头	mong2 teu2	25000
+树苗	su4 miau2	25000
+树眼	su4 ngan3	25000
+杉树捏	cam4 su4 net1	25000
+桑树果儿	thong1 su4 go3 r	25000
+桑叶	thong1 jap2	25000
+捏梗	net1 gang3	25000
+桐油果	tung2 jiu2 go3	25000
+苦楝果	fu3 len4 go4	25000
+更榕果	gang1 jung2 go3	25000
+泥竹	nai2 zuk1	25000
+枫树叶	fung1 su4 jap2	25000
+木棉花	muk1 men2 fa1	25000
+洗手树	the3 siu3 su4	25000
+篾囊	met2 nong2	25000
+苹果	pin2 go3	25000
+红枣	fung2 zau3	25000
+乌枣	vu1 zau3	25000
+龙眼干	lung2 ngan3 gon1	25000
+龙眼肉	lung2 ngan3 nziuk1	25000
+龙眼核	lung2 ngan3 fut2	25000
+荔果干	lai4 go3 gon1	25000
+木菠萝	muk1 bo1 lo2	25000
+榄儿	lam3 r	25000
+桂花	gui4 fa1	25000
+梅花	moi2 fa1	25000
+桃花	tau2 fa1	25000
+玫瑰	moi2 gui4	25000
+手甲花	siu3 gap1 fa1	25000
+莲藕叶	len2 ngau3 jap2	25000
+莲藕锤	len2 ngau3 cui2	25000
+水仙花	sui3 then1 fa1	25000
+茉莉花	mat2 li4 fa1	25000
+含羞草	ham2 thiu1 cau3	25000
+杜鹃花	tu4 gen1 fa1	25000
+万年青	van4 nzien2 ciang1	25000
+美人蕉	mui1 nzin2 ziau1	25000
+仙人球	then1 nzin2 kiu2	25000
+苏茅根	thu1 mau2 gin1	25000
+苏茅	thu1 mau2	25000
+苏茅花	thu1 mau2 fa1	25000
+双串	thung1 con4	25000
+面墩	men4 dun1	25000
+鼻公头儿	pi4 gung1 teu2 r	25000
+老虎牙	lau3 fu3 nga2	25000
+门牙	mun2 nga2	25000
+喉咙	heu2 lung2	25000
+喉咙梗	heu2 lung2 gang4	25000
+手背	siu3 boi4	25000
+手心	siu3 thim1	25000
+手腕	siu3 von3	25000
+手节	siu3 zet1	25000
+脚心	giok1 thim1	25000
+脚背	giok1 boi4	25000
+脚底	giok1 dai3	25000
+脚㜣肉	giok1 nen4 nziuk1	25000
+核仁儿	hak2 jin2 r	25000
+小肠	thiau3 cong2	25000
+盲肠	mang2 cong2	25000
+尿鳔	nziau4 piau4	25000
+骨头	gut1 teu2	25000
+骨节	gut1 zet1	25000
+肩胛骨	gen1 gap1 gut1	25000
+眼屎	ngan3 si3	25000
+耳屎	nzi3 si3	25000
+鼻水	pi4 sui3	25000
+口水	heu3 sui3	25000
+乌蝇屎	vu1 jin2 si3	25000
+胎记	toi1 gi4	25000
+汗斑	hon4 ban1	25000
+胞衣	bau1 ji1	25000
+牛胞衣	nziu2 bau1 ji1	25000
+死佬	thi3 lau3	25000
+鸡肫皮	gai1 kin1 pi2	25000
+鸡嫲皮	gai1 ma2 pi2	25000
+皱纹	nziu4 vun2	25000
+单眼皮	dan1 ngan3 pi2	25000
+双眼皮	thung1 ngan3 pi2	25000
+鼻翼	pi4 jit2	25000
+牙床肉	nga2 cong2 nziuk1	25000
+耳背	nzi3 boi4	25000
+胡须佬	fu2 thi1 lau3	25000
+八字胡	bat1 thu4 fu2	25000
+手罅	siu3 la4	25000
+鸭嫲蹄	qap1 ma2 tai2	25000
+鸭嫲脚	qap1 ma2 giok1	25000
+阿公	qa1 gung1	25000
+老公	lau3 gung1	25000
+老婆	lau3 po2	25000
+阿哥	qa1 go1	25000
+大嫂	tai4 thau3	25000
+二嫂	nzi4 thau3	25000
+老弟	lau3 tai1	25000
+老弟老婆	lau3 tai1 lau3 po2	25000
+老妹	lau3 moi4	25000
+妹夫	moi4 fu1	25000
+心舅	thim1 kiu1	25000
+妹子	moi4 zu3	25000
+婿郎	the4 long2	25000
+赖妹	lai4 moi4	25000
+子女	zu3 ngh3	25000
+子孙	zu3 thun1	25000
+孙子	thun1 zu3	25000
+孙女儿	thun1 ngh3 r	25000
+侄女儿	cit2 ngh3 r	25000
+大舅㜷	tai4 kiu1 me1	25000
+表哥	biau3 go1	25000
+表嫂	biau3 thau3	25000
+外甥女	ngoi4 thang1 ngh3	25000
+外孙	ngoi4 thun1	25000
+外孙女	ngoi4 thun1 ngh3	25000
+家娘婆	ga1 nziong2 po2	25000
+亲戚	cin1 cit1	25000
+乡巴佬	song1 ba1 lau3	25000
+外地人	ngoi4 ti4 nzin2	25000
+外国人	ngoi4 get1 nzin2	25000
+外人	ngoi4 nzin2	25000
+同年	tung2 nzien2	25000
+外行	ngoi4 hong2	25000
+内行	nui4 hong2	25000
+半桶水	ban4 tung3 sui3	25000
+老板	lau3 ban3	25000
+老板婆	lau3 ban3 po2	25000
+房东	fong2 dung1	25000
+顾客	gu4 hak1	25000
+小贩	thiau3 fan4	25000
+剃头师傅	tai4 teu2 thu1 fu4	25000
+接生婆	ziap1 thang1 po2	25000
+外兄弟	ngoi4 sung1 ti4	25000
+外哥	ngoi4 go1	25000
+外老弟	ngoi4 lau3 tai1	25000
+叔伯兄弟	suk1 bak1 sung1 ti4	25000
+主人	zu3 nzin2	25000
+长辈	zong3 bui4	25000
+老辈	lau3 bui4	25000
+同辈	tung2 bui4	25000
+晚辈	man1 bui4	25000
+老孊儿	lau3 me2 r	150000
+老人	lau3 nzin2	25000
+新娘公	thin1 nziong2 gung1	25000
+新娘儿	thin1 nziong2 r	25000
+情人	cin2 nzin2	25000
+媒人	moi2 nzin2	25000
+百媒婆	bak1 moi2 po2	25000
+双生崽	thung1 thang1 ze3	25000
+双生妹	thung1 thang1 moi4	25000
+野崽	ja1 ze3	25000
+邻居	lin2 gi1	25000
+老师	lau3 thu1	25000
+熟人	suk2 nzin2	25000
+朋友	pen2 jiu1	25000
+敌人	tit2 nzin2	25000
+雇农	gu4 nung2	25000
+贫农	pin2 nung2	25000
+地主	ti4 zu3	25000
+石匠	sak2 thiong4	25000
+厨手	cu2 siu3	25000
+屠坊佬	tu2 fong2 lau3	25000
+歌手	go1 siu3	25000
+猎人	liap2 nzin2	25000
+掌牛亚僬儿	zong3 nziu2 qa1 ziau3 r	25000
+闲佬	han1 lau3	25000
+好人	hau3 nzin2	25000
+坏人	fai4 nzin2	25000
+犯人	fan4 nzin2	25000
+土匪	tu3 fui1	25000
+财主佬	coi2 zu3 lau3	25000
+皇帝	vong2 di4	25000
+农民	nung2 min2	25000
+代表	toi4 biau3	25000
+灶门	zau4 mun2	25000
+灶眼	zau4 ngan3	25000
+粮食	liong2 sit2	25000
+菜园	coi4 jen2	25000
+牛栏	nziu2 lan2	25000
+猪栏	zu1 lan2	25000
+鸡窦	gai1 deu4	25000
+鸟儿窦	diau1 r deu4	25000
+蜜蜂笼	met2 fung1 lung2	25000
+黄蜂窦	vong2 fung1 deu4	25000
+蚁公窦	ni1 gung1 deu4	25000
+猪搚	zu1 lep1	25000
+鸡搚	gai1 lep1	25000
+鸟儿笼	diau1 r lung2	25000
+檐阶	jam2 gai1	25000
+大梁	tai4 liong2	25000
+二梁	nzi4 liong2	25000
+桷子	gok1 zu3	25000
+门脚	mun2 giok1	25000
+门头板	mun2 teu2 ban3	25000
+门蹄	mun2 tai2	25000
+门脚窿	mun2 giok1 lung1	25000
+门瓜	mun2 ga1	25000
+门托顶	mun2 tok1 dang3	25000
+门罅	mun2 la4	25000
+门板	mun2 ban3	25000
+后门	heu4 mun4	25000
+石灰	sak2 foi1	25000
+火砖窑	fo3 zon1 jau2	25000
+树板墙	su4 ban3 thiong2	25000
+泥墙	nai2 thiong2	25000
+琉璃瓦	liu2 li2 nga3	25000
+阳瓦	jong2 nga3	25000
+阴瓦	jim1 nga3	25000
+瓦槽	nga3 cau2	25000
+灰尘	foi1 cin2	25000
+烂湴	lan4 pang4	25000
+塘泥	tong2 nai2	25000
+汽油	si4 jiu2	25000
+沥青	lit2 ciang1	25000
+生石灰	thang1 sak2 foi1	25000
+石灰头	sak2 foi1 teu2	25000
+石灰蓬	sak2 foi1 pung1	25000
+石灰膏	sak2 foi1 gau1	25000
+石灰窝	sak2 foi1 vo1	25000
+石灰窑	sak2 foi1 jau2	25000
+装窑	zong1 jau2	25000
+烧窑	sau1 jau2	25000
+出窑	cut1 jau2	25000
+铁路	tet1 lu4	25000
+火车	fo3 ca1	25000
+汽车	si4 ca1	25000
+牛车	nziu2 ca1	25000
+木车	muk1 ca1	25000
+车髀	ca1 bi3	25000
+木轮心	muk1 lun2 thim1	25000
+轮儿	leng1 r	25000
+沙杯	tha1 bui1	25000
+船蓬	son2 pung2	25000
+船桨	son2 ziong3	25000
+飞机	fui1 gi1	25000
+城市	sang2 si1	25000
+城墙	sang2 thiong2	25000
+壕沟	hau2 geu1	25000
+城外	sang2 ngoi4	25000
+城门	sang2 mun2	25000
+巷间儿	hong4 gan4 r	25000
+乡村	song1 cun1	25000
+泥路	nai2 lu4	25000
+石儿路	sak2 r lu4	25000
+水泥路	sui3 nai2 lu4	25000
+小路	thiau3 lu4	25000
+牛梯路	nziu2 toi1 lu4	25000
+铁轨	tet1 gui3	25000
+火车站	fo3 ca1 cam4	25000
+汽车站	si4 ca1 cam4	25000
+客车	hak1 ca1	25000
+货车	fo4 ca1	25000
+公共汽车	gung1 kiung4 si4 ca1	25000
+出租车	cut1 zu1 ca1	25000
+小轿车	thiau3 kiau4 ca1	25000
+消防车	thiau1 fong2 ca1	25000
+大车	tai4 ca1	25000
+板车	ban3 ca1	25000
+院子	jen4 zu3	25000
+围墙	vui2 thiong2	25000
+平房	pin2 fong2	25000
+楼上	leu2 song4	25000
+楼下	leu2 ha4	25000
+楼梯底	leu2 toi1 dai3	25000
+阳台	jong2 toi2	25000
+屋顶	quk1 dang3	25000
+横梁	vang2 liong2	25000
+棚顶	pang2 dang3	25000
+二架棚	nzi4 ga4 pang2	25000
+瓦镜	nga3 giang4	25000
+狗垒	geu3 loi4	25000
+拖窿	to1 lung4	25000
+马蹄凹	ma1 tai2 ngap1	25000
+天花板	ten1 fa1 ban3	25000
+火炉	fo3 lu2	25000
+牛寮	nziu2 liau2	25000
+单衫	dan1 tham1	25000
+衫领	tham1 liang1	25000
+大襟衫	tai4 kim1 tham1	25000
+细襟衫	the4 kim1 tham1	25000
+骨纽	gut1 neu3	25000
+衫骨	tham1 gut1	25000
+裤筒	fu4 tung2	25000
+内裤	nui4 fu4	25000
+开欜裤	hoi1 nong4 fu4	25000
+围裙	vui2 kiun2	25000
+腰带	jau1 dai4	25000
+皮带	pi2 dai4	25000
+胶鞋	gau1 hai2	25000
+草鞋	cau3 hai2	25000
+凉鞋	liong2 hai2	25000
+鞋样	hai2 jong4	25000
+鞋面	hai2 men4	25000
+鞋底	hai2 dai3	25000
+鞋模	hai2 mu1	25000
+花布	fa1 bu4	25000
+土布	tu3 bu4	25000
+斜面布	cia2 men4 bu4	25000
+绸儿布	ciu2 r bu4	25000
+花边	fa1 ben1	25000
+麻布	ma2 bu4	25000
+被套	pi1 tau4	25000
+手巾被	siu3 gin1 pi1	25000
+床单	cong2 dan1	25000
+大笠嫲	tai4 lip1 ma2	25000
+草帽	cau3 mau4	25000
+头巾	teu2 gin1	25000
+揹带	bi4 dai4	25000
+颈链	giang3 len4	25000
+长命锁	cong2 miang4 tho3	25000
+唐装	tong2 zong1	25000
+西装	thi1 zong1	25000
+旗袍	ki2 pau2	25000
+大衣	tai4 ji1	25000
+衬衫	cun4 tham1	25000
+文化衫	vun2 fa4 tham1	25000
+连衣裙	len2 ji1 kiun2	25000
+表袋	biau1 toi4	25000
+拖鞋	to1 hai2	25000
+棉鞋	men2 hai2	25000
+皮鞋	pi2 hai2	25000
+解放鞋	gai3 fong4 hai2	25000
+布鞋	bu4 hai2	25000
+挟鞋	giap2 hai2	25000
+水鞋	sui3 hai2	25000
+鞋带	hai2 dai4	25000
+短袜	don3 mat1	25000
+鸭舌帽	qap1 set2 mau4	25000
+帽檐	mau4 jam3	25000
+铜锁	tung2 tho3	25000
+尿布	nziau4 bu4	25000
+手帕	siu3 pak1	25000
+围巾	vui2 gin1	25000
+老花镜	lau3 fa1 giang4	25000
+太阳镜	tai4 jong2 giang4	25000
+放大镜	fong4 tai4 giang4	25000
+移遮骨	ji2 za1 gut1	25000
+移遮柄	ji2 za1 biang4	25000
+电子表	ten4 zu3 biau1	25000
+箸筒	cu4 tung2	25000
+铜勺	tung2 sok2	25000
+铝锅	li1 go1	25000
+砂锅	tha1 go1	25000
+铁圈	tet1 ken1	25000
+锅架	go1 ga4	25000
+铁猫儿	tet1 miau4 r	25000
+茶壶	ca2 fu2	25000
+钵头	bat1 teu2	25000
+宾盘	bin1 pan2	25000
+酒饭罂	ziu3 fan4 qang1	25000
+酒煲儿	ziu3 bau1 r	25000
+三斤煲	tham1 gin1 bau1	25000
+油罂	jiu2 qang1	25000
+盐煲	jam2 bau1	25000
+双耳煲	thung1 nzi3 bau1	25000
+㜣罂	nen4 qang1	25000
+水缸	sui3 gong1	25000
+饭甑	fan4 zen4	25000
+蒸笼	zin1 lung2	25000
+树盆	su4 pun2	25000
+面盆	men4 pun2	25000
+铜盆	tung2 pun2	25000
+秧盆	jong1 pun2	25000
+桶底	tung3 dai3	25000
+桶督	tung3 duk1	25000
+糠筛	hong1 thi1	25000
+箩斗	lo4 deu3	25000
+禾坪	vo2 piang1	25000
+树兜	su4 deu1	25000
+潲兜	thau4 deu1	25000
+猪兜	zu1 deu1	25000
+石兜	sak2 deu1	25000
+菜刀	coi4 dau1	25000
+尖刀	ziam1 dau1	25000
+剃头刀	tai4 teu2 dau1	25000
+刀口	dau1 heu3	25000
+刀尖	dau1 ziam1	25000
+刀尾	dau1 mui1	25000
+刀背	dau1 boi4	25000
+刀鞘	dau1 thiau1	25000
+书台	su1 toi2	25000
+马凳	ma1 den4	25000
+竹凳	zuk1 den4	25000
+竹椅儿	zuk1 ji3 r	25000
+树凳	su4 den4	25000
+大柜	tai4 kui4	25000
+柜儿	kui4 r	25000
+菜篮	coi4 lam2	25000
+竹筒	zuk1 tung2	25000
+竹扫把	zuk1 thau4 ba3	25000
+麻包	ma2 bau1	25000
+眼镜	ngan3 giang4	25000
+玻璃	bo1 li1	25000
+手巾	siu3 gin1	25000
+葵扇	kui2 sen4	25000
+洋遮	jong2 za1	25000
+鞋扫	hai2 thau4	25000
+衫扫	tham1 thau4	25000
+麻线	ma2 then4	25000
+丝线	thi1 then4	25000
+剪刀	zen3 dau1	25000
+棕索	zung1 thok1	25000
+黄麻索	vong2 ma2 thok1	25000
+打死结	da3 thi3 git1	25000
+马蹄结	ma1 tai2 git1	25000
+烟筒	jen1 tung2	25000
+烟筒儿	jen1 tung2 r	25000
+水烟筒	sui3 jen1 tung2	25000
+烟袋	jen1 toi4	25000
+烟包	jen1 bau1	25000
+烟盒	jen1 hap2	25000
+灯筒	den1 tung2	25000
+电灯	ten4 den1	25000
+汽灯	si4 den1	25000
+灯草	den1 cau3	25000
+灯笼	den1 lung2	25000
+灯罩	den1 zau4	25000
+黄腊	vong2 lap2	25000
+秤星	cin4 thin1	25000
+称盘	cin4 pan2	25000
+秤钩	cin4 geu1	25000
+秤砣索	cin4 to2 thok1	25000
+锁头	tho3 teu2	25000
+锁匙	tho3 si2	25000
+油汲	jiu2 gep1	25000
+油漏	jiu2 leu4	25000
+马鞍	ma1 qon1	25000
+马镫	ma1 den1	25000
+马索	ma1 thok1	25000
+马笼头	ma1 lung2 teu2	25000
+牛嘴䉂	nziu2 zoi4 lui1	25000
+牛索	nziu2 thok1	25000
+牛鼻件	nziu2 pi4 ken4	25000
+办笼	pan4 lung2	25000
+牛轭	nziu2 qak1	25000
+射箭索	sa4 zen4 thok1	25000
+白尾	pak2 mui1	25000
+马子	ma1 zu3	25000
+火粉枪	fo3 fun3 ciong1	25000
+铁沙	tet1 tha1	25000
+火涩	fo3 giap1	25000
+水桶	sui3 tung3	25000
+饭桶	fan4 tung3	25000
+潲桶	thau4 tung3	25000
+屎桶	si3 tung3	25000
+箍桶	ku1 tung3	25000
+胶桶	gau1 tung3	25000
+桶耳	tung3 nzi3	25000
+桶索	tung3 thok1	25000
+书柜	su1 kui4	25000
+鞋柜	hai2 kui4	25000
+保险柜	bau3 sam3 kui4	25000
+办公台	pan4 gung1 toi2	25000
+八仙台	bat1 then1 toi2	25000
+饭台	fan4 toi2	25000
+台布	toi2 bu4	25000
+高长凳	gau1 cong2 den4	25000
+矮长凳	qai3 cong2 den4	25000
+床凳	cong2 den4	25000
+眠床板	min2 cong2 ban3	25000
+眠床栏	min2 cong2 lan1	25000
+架床	ga4 cong2	25000
+沙发床	tha1 fat1 cong2	25000
+帐簾	zong4 liam2	25000
+眠帐竹	min1 zong4 zuk1	25000
+眠帐钩	min1 zong4 geu1	25000
+枕套	zim3 tau4	25000
+枕头芯	zim3 teu2 thim1	25000
+暖壶	non1 fu2	25000
+茶煲	ca2 bau1	25000
+茶箩	ca2 lo2	25000
+火造棍	fo3 cau4 gun4	25000
+锑锅盖	toi1 go1 goi4	25000
+镬盖	vok2 goi4	25000
+茶杯	ca2 bui1	25000
+玻璃杯	bo1 li1 bui1	25000
+大宾盘	tai4 bin1 pan2	25000
+味碟	mui4 tiap2	25000
+酒杯	ziu3 bui1	25000
+酒壶	ziu3 fu2	25000
+酒罂	ziu3 qang1	25000
+油缸	jiu2 gong1	25000
+盐罂	jam2 qang1	25000
+盐缸	jam2 gong1	25000
+刀嫲	dau1 ma2	25000
+劏猪刀	tong1 zu1 dau1	25000
+水果刀	sui3 go3 dau1	25000
+刀儿	dau1 r	25000
+刀崽儿	dau1 ze3 r	25000
+锑桶	toi1 tung3	25000
+洗身桶	the3 sin1 tung3	25000
+洗碗布	the3 von3 bu4	25000
+火烘棚	fo3 vun4 pang2	25000
+摥批	tong4 pai1	25000
+灰批	foi1 pai1	25000
+吊砣	diau4 to2	25000
+胡须刀	fu2 thi1 dau1	25000
+飞剪	fui1 zen3	25000
+木梳	muk1 tho1	25000
+牛角梳	nziu2 gok1 tho1	25000
+衣车	ji1 ca1	25000
+洗面水	the3 men4 sui3	25000
+洗身盆	the3 sin1 pun2	25000
+马灯	ma1 den1	25000
+灯心	den1 thim1	25000
+手提包	siu3 ti2 bau1	25000
+钱包	cen2 bau1	25000
+望远镜	mong4 jen3 giang4	25000
+衣车针	ji1 ca1 zim1	25000
+针鼻	zim1 pi4	25000
+针尖	zim1 ziam1	25000
+线头	then4 teu2	25000
+洗衫板	the3 tham1 ban3	25000
+纸扇	zi3 sen4	25000
+大便纸	tai4 pen4 zi3	25000
+犁壁	lai2 biak1	25000
+犁辕	lai2 jen2	25000
+犁头	lai2 teu2	25000
+犁尾	lai2 mui1	25000
+犁办刀	lai2 pan4 dau1	25000
+犁脚	lai2 giok1	25000
+牛藤	nziu2 ten2	25000
+九齿耙	giu3 ci3 pa2	25000
+摥儿	tong4 r	25000
+大摥耙	tai4 tong4 pa2	25000
+齿锄	ci3 co2	25000
+鎒儿	nap1 r	25000
+水车	sui3 ca1	25000
+光斗	gong1 deu3	25000
+龙骨车	lung2 gut1 ca1	25000
+潘桶	pan1 tung3	25000
+米箩	mi3 lo2	25000
+禾落	vo2 lok2	25000
+草杠	cau3 gong4	25000
+柴刀	cai2 dau1	25000
+石磨	sak2 mo4	25000
+碓杆	doi4 gon3	25000
+碓埳	doi4 ham3	25000
+舂埳	zung1 ham3	25000
+舂埳棍	zung1 ham3 gun4	25000
+纺棉车	piong1 men2 ca1	25000
+纺纱车	piong1 tha1 ca1	25000
+织布机	zit1 bu4 gi1	25000
+飙梭	biau1 tho1	25000
+繀筒	je4 tung2	25000
+繀鼓儿	je4 gu3 r	25000
+纱到	tha1 dau4	25000
+冻线	dung4 then4	25000
+鱼叉	ngh2 ca1	25000
+三角叉	tham1 gok1 ca1	25000
+钓鞭	diau4 bin1	25000
+鱼网	ngh2 mong3	25000
+花窿	fa1 lung1	25000
+河狗	ho2 geu3	25000
+虾格儿	ha2 gak2 r	25000
+扁笸	ben3 lap1	25000
+痴筒	ci1 tung2	25000
+手斧儿	siu3 bu3 r	25000
+顶指儿	din3 zi3 r	25000
+锯桃	gi4 tau2	25000
+木马	muk1 ma1	25000
+墨斗线	met2 deu3 then4	25000
+捼刀石	no2 dau1 sak2	25000
+铁砧	tet1 zen1	25000
+风箱	fung1 thiong1	25000
+铁链	tet1 len4	25000
+锁链	tho3 len4	25000
+木屑	muk1 thet1	25000
+树糠	su4 hong1	25000
+刨花	pau2 fa1	25000
+竹糠	zuk1 hong1	25000
+楔儿	then3 r	25000
+谷仓	guk1 cong1	25000
+竹磨	zuk1 mo4	25000
+钉磨	dang1 mo4	25000
+磨盘	mo4 pan2	25000
+磨顶	mo4 dang3	25000
+磨窿	mo4 lung1	25000
+磨手	mo4 siu3	25000
+磨耳	mo4 nzi3	25000
+磨槽	mo4 cau2	25000
+磨底	mo4 dai3	25000
+磨钩	mo4 geu1	25000
+磨心	mo4 thim1	25000
+石磨口	sak2 mo4 heu3	25000
+耘田棍	jun2 ten2 gun4	25000
+刮麻凳	gat1 ma2 den4	25000
+草钩	cau3 geu1	25000
+禾杠	vo2 gong4	25000
+草带	cau3 dai4	25000
+铜仙	tung2 then1	25000
+工钱	gung1 cen2	25000
+工分	gung1 fun1	25000
+工资	gung1 zu1	25000
+价钱	ga4 cen2	25000
+银行	nziun2 hong2	25000
+利息	li4 thit1	25000
+墨水	met2 sui3	25000
+墨盘	met2 pan2	25000
+图画	tu2 fa4	25000
+通书	tung1 su1	25000
+电话	ten4 va4	25000
+山歌	than1 go1	25000
+民歌	min2 go1	25000
+情歌	cin2 go1	25000
+跳舞	tiau4 vu3	25000
+电影	ten4 jang3	25000
+铃儿	lang2 r	25000
+喇叭	la1 ba1	25000
+口琴	heu3 kim2	25000
+蚕钗	cam2 ce1	25000
+铜鼓	tung2 gu3	25000
+鼓棍	gu3 gun4	25000
+中国	zung1 get1	25000
+自治区	cu4 ci4 ki1	25000
+首都	siu3 du1	25000
+北京	bet1 gin1	25000
+民族	min2 cuk2	25000
+汉族	hon4 cuk2	25000
+壮族	zong4 cuk2	25000
+布依族	bu4 ji1 cuk2	25000
+侗族	tung2 cuk2	25000
+水族	sui3 cuk2	25000
+仫佬族	mu1 lau3 cuk2	25000
+毛难族	mau1 nan2 cuk2	25000
+傣族	dai3 cuk2	25000
+黎族	lai2 cuk2	25000
+苗族	miau2 cuk2	25000
+瑶族	jau2 cuk2	25000
+仡佬族	hat1 lau3 cuk2	25000
+京族	gin1 cuk2	25000
+仙人	then1 nzin2	25000
+土地公	tu3 ti4 gung1	25000
+妖怪	jau1 gai4	25000
+菩萨	po2 that1	25000
+观音	gon1 jim1	25000
+石碑	sak2 bi1	25000
+咒语	ziu4 ni1	25000
+生日	thang1 nzit1	25000
+八字	bat1 thu4	25000
+看人	kon4 nzin2	25000
+聘金	pin3 gim1	25000
+酒期	ziu3 ki2	25000
+喜酒	si3 ziu3	25000
+嫁妆	ga4 zong1	25000
+花轿	fa1 kiau4	25000
+交杯酒	gau1 bui1 ziu3	25000
+头胎	teu2 toi1	25000
+佛堂	fut2 tong2	25000
+冥币	men2 bi4	25000
+阴币	jim1 bi4	25000
+老天爷	lau3 ten1 ja2	25000
+灶孊儿	zau4 me2 r	25000
+土地庙	tu3 ti4 miau4	25000
+关帝庙	gan1 di4 miau4	25000
+城隍庙	sang2 vong2 miau4	25000
+求签	kiu2 ciam1	25000
+做法事	zo4 fat1 thu4	25000
+看风水	kon4 fung1 sui3	25000
+祈福	si3 fuk1	25000
+祈福	ki2 fuk1	25000
+还福	van2 fuk1	25000
+陪房妹儿	pui2 fong2 moi4 r	25000
+电猪石	ten4 zu1 sak2	25000
+发痰火	bot1 tam2 fo3	25000
+胃痛	vui4 tung4	25000
+天花	ten1 fa1	25000
+出麻	cut1 ma2	25000
+水痘	sui3 teu4	25000
+黄瘼	vong2 meu1	25000
+发水肿	bot1 sui3 zung3	25000
+流产	liu2 than3	25000
+出痧	cut1 tha1	25000
+发麻疯	bot1 ma2 fung1	25000
+疳积	gam1 zit1	25000
+发鸡盲	bot1 gai1 mang2	25000
+伤口	song1 heu3	25000
+发癣	bot1 then3	25000
+发瘌痢	bot1 lat1 li2	25000
+鸡屎堆	gai1 si3 doi1	25000
+发癞渣	bot1 lai4 za1	25000
+老鼠疠	lau3 cu3 lak2	25000
+鱼鳞痣	ngh2 lin1 zi4	25000
+璞磟	buk2 luk2	25000
+胬肉	nu4 nziuk1	25000
+药膏	jok2 gau1	25000
+药房	jok2 fong2	25000
+医院	ji1 jen4	25000
+执药	zap2 jok2	25000
+药引	jok2 jin3	25000
+药煲	jok2 bau1	25000
+打干针	da3 gon1 zim1	25000
+角风	gok1 fung1	25000
+刮痧	gat1 tha1	25000
+腰骨痛	jau1 gut1 tung4	25000
+腰骨胀	jau1 gut1 zong4	25000
+晕船	fun2 son2	25000
+肝炎	gon1 jam2	25000
+肺炎	pui4 jam2	25000
+阑尾炎	lam4 mui1 jam2	25000
+出血	cut1 set1	25000
+红肿	fung2 zung3	25000
+散胆黄	than4 dam3 vong2	25000
+腮腺炎	thoi1 then4 jam2	25000
+脚癣	giok1 then3	25000
+肉粒	nziuk1 nap2	25000
+远视眼	jen3 si4 ngan3	25000
+老花眼	lau3 fa1 ngan3	25000
+岔眼	ca3 ngan3	25000
+打鸟眼	da3 diau1 ngan3	25000
+中风	zung1 fung1	25000
+食物	sit2 vut2	25000
+璞米	pok1 mi3	25000
+熟米	suk2 mi3	25000
+糯米饭	no4 mi3 fan4	25000
+米粉	mi3 fun3	25000
+饭汤	fan4 tong1	25000
+食朝	sit2 zau1	25000
+面粉	men4 fun3	25000
+面条	men4 tiau2	25000
+粉碎	fun3 thui4	25000
+饼儿	biang3 r	25000
+水圆粄儿	sui3 jen2 ban3 r	25000
+鸡头粄	gai1 teu2 ban3	25000
+米花	mi3 fa1	25000
+酸菜	thon1 coi4	25000
+苞粟羹	bau1 thuk1 gang1	25000
+牛肉	nziu2 nziuk1	25000
+牛腩	nziu2 nam2	25000
+猪肉	zu1 nziuk1	25000
+腊肉	lap2 nziuk1	25000
+肥肉	pui2 nziuk1	25000
+瘦肉	theu4 nziuk1	25000
+冻肉	dung4 nziuk1	25000
+植物油	cit2 vut2 jiu2	25000
+豆油	teu4 jiu2	25000
+车油	ca2 jiu2	25000
+菜油	coi4 jiu2	25000
+牛油	nziu2 jiu2	25000
+羊油	jong2 jiu2	25000
+猪油	zu1 jiu2	25000
+网油	mong3 jiu2	25000
+猪板油	zu1 ban3 jiu2	25000
+油渣	jiu2 za1	25000
+晒油	thai4 jiu2	25000
+甜酒	tiam2 ziu3	25000
+酒饼	ziu3 biang3	25000
+酒糟	ziu3 zau1	25000
+白糖	pak2 tong2	25000
+黄糖	vong2 tong2	25000
+红糖	fung2 tong2	25000
+冰糖	ben1 tong2	25000
+蜜糖	met2 tong2	25000
+豆腐渣	teu4 fu4 za1	25000
+春白	cun1 pak2	25000
+春黄	cun1 vong2	25000
+春壳	cun1 hok1	25000
+茶叶	ca2 jap2	25000
+烟仔儿	jen1 zai3 r	25000
+烟丝	jen1 thi1	25000
+沸水	bui4 sui3	25000
+细糠	the4 hong1	25000
+幼糠	jiu4 hong1	25000
+二糠	nzi4 hong1	25000
+糠头	hong1 teu2	25000
+膡饭	jin4 fan4	25000
+臭燶饭	ciu4 nung1 fan4	25000
+白粥	pak2 zuk1	25000
+肉粥	nziuk1 zuk1	25000
+凉粽	liong2 zung4	25000
+年糕	nzien2 gau1	25000
+马蹄糕	ma1 tai2 gau1	25000
+芋头糕	vu4 teu2 gau1	25000
+手隔糕	siu3 gak1 gau1	25000
+油条	jiu2 tiau2	25000
+烧饼	sau1 biang3	25000
+云吞	jun2 tun1	25000
+蛋糕	tan4 gau1	25000
+饼干	biang3 gon1	25000
+福寿饼	fuk1 siu4 biang3	25000
+肉片	nziuk1 pen3	25000
+肉丝	nziuk1 thi1	25000
+肉碎	nziuk1 thui4	25000
+肉蛋	nziuk1 tan4	25000
+猪脚	zu1 giok1	25000
+前脚	cen2 giok1	25000
+后脚	heu4 giok1	25000
+猪蹀儿	zu1 diap1 r	25000
+后腿肉	heu4 tui3 nziuk1	25000
+隔山肉	gak1 than1 nziuk1	25000
+五花肉	ngh3 fa1 nziuk1	25000
+软腰肉	nzion1 jau1 nziuk1	25000
+牛脷	nziu2 li4	25000
+猪脷	zu1 li4	25000
+下水	ha4 sui3	25000
+牛下水	nziu2 ha4 sui3	25000
+猪腰	zu1 jau1	25000
+猪大肠	zu1 tai4 cong2	25000
+猪肚	zu1 du3	25000
+小肚儿	thiau3 du3 r	25000
+排骨	pai2 gut1	25000
+猪尾	zu1 mui1	25000
+牛肚	nziu2 du3	25000
+牛湿	nziu2 sip1	25000
+鸡下水	gai1 ha4 sui3	25000
+鸡湿	gai1 sip1	25000
+鸭湿	qap1 sip1	25000
+鸡忘记	gai1 mong4 gi4	25000
+鸡髀	gai1 bi3	25000
+鸡脚	gai1 giok1	25000
+鸡屎窟	gai1 si3 fut1	25000
+鸡尾椎	gai1 mui1 zui1	25000
+鸡颈	gai1 giang3	25000
+白斩鸡	pak2 zam3 gai1	25000
+盐焗鸡	jam2 kiuk2 gai1	25000
+白斩鸭	pak2 zam3 qap1	25000
+柠檬鸭	nen2 mung2 qap1	25000
+烧鸭	sau1 qap1	25000
+烧鹅	sau1 ngo2	25000
+烧猪	sau1 zu1	25000
+叉烧	ca1 sau1	25000
+扣肉	keu4 nziuk1	25000
+红烧肉	fung2 sau1 nziuk1	25000
+红肉	fung2 nziuk1	25000
+肉饼	nziuk1 biang3	25000
+鱼脑	ngh2 nau3	25000
+鱼头	ngh2 teu2	25000
+鱼腩	ngh2 nam2	25000
+鱼肉	ngh2 nziuk1	25000
+鱼丸	ngh2 jen2	25000
+鱼肚	ngh2 du3	25000
+猪红	zu1 fung2	25000
+牛红	nziu2 fung2	25000
+鸡红	gai1 fung2	25000
+鸭红	qap1 fung2	25000
+荷包蛋	ho2 bau1 tan4	25000
+蛋羹	tan4 gang1	25000
+咸鸡春	ham2 gai1 cun1	25000
+咸鸭春	ham2 qap1 cun1	25000
+香肠	song1 cong2	25000
+腊鸭	lap2 qap1	25000
+腊肠	lap2 cong2	25000
+咸鱼	ham2 ngh2	25000
+火腿	fo3 tui3	25000
+素菜	thu4 coi4	25000
+肉菜	nziuk1 coi4	25000
+咸菜	ham2 coi4	25000
+头菜	teu2 coi4	25000
+酸笋	thon1 thun3	25000
+榨菜	za4 coi4	25000
+豆腐皮	teu4 fu4 pi2	25000
+腐竹	fu4 zuk1	25000
+豆腐饼	teu4 fu4 biang3	25000
+豆浆	teu4 ziong1	25000
+粉丝	fun3 thi1	25000
+凉粉	liong2 fun3	25000
+凉粉草	liong2 fun3 cau3	25000
+白木耳	pak2 muk1 nzi3	25000
+海带	hoi3 dai4	25000
+鸡油	gai1 jiu2	25000
+地豆油	ti4 teu4 jiu2	25000
+芝麻油	zi1 ma2 jiu2	25000
+料酒	liau4 ziu3	25000
+葡萄酒	pu2 tau2 ziu3	25000
+米酒	mi3 ziu3	25000
+烟叶	jen1 jap2	25000
+烟骨	jen1 gut1	25000
+火鸡	fo3 gai1	25000
+火鸡儿	fo3 gai1 r	25000
+烟灰	jen1 foi1	25000
+烟纸	jen1 zi3	25000
+青菜味	ciang1 coi4 mui4	25000
+肉汤	nziuk1 tong1	25000
+肚胈鳃	du3 pat2 thai2	25000
+颜色	ngan2 thet1	25000
+花纹	fa1 vun2	25000
+记号	gi4 hau4	25000
+点儿	diam3 r	25000
+垃圾	lap1 thap1	25000
+揞紧耳公讲	qem1 gin3 nzi3 gung1 gong3	25000
+声音	sang1 jim1	25000
+讲梦话	gong3 mung4 va4	25000
+嘒嘒	fe2 fe4	25000
+东西	dung1 thi1	25000
+手艺	siu3 nzi4	25000
+工作	gung1 zok1	25000
+坏事	fai4 thu4	25000
+道理	tau4 li1	25000
+理由	li1 jiu2	25000
+脾气	pi2 si4	25000
+记性	gi4 thin4	25000
+总路线	zung3 lu4 then4	25000
+人民公社	nzin2 min2 gung1 sa1	25000
+文化	vun2 fa4	25000
+办法	pan4 fat1	25000
+托儿所	tok1 ji2 tho3	25000
+招牌	zau1 pai2	25000
+广告	gong3 gau4	25000
+铺面	pu4 men4	25000
+大排档	tai4 pai2 dong4	25000
+布店	bu4 diam4	25000
+丝绸店	thi1 ciu2 diam4	25000
+百货	bak1 fo4	25000
+杂货店	cap2 fo4 diam4	25000
+日杂店	nzit1 cap2 diam4	25000
+粮店	liong2 diam4	25000
+米店	mi3 diam4	25000
+缸瓦铺	gong1 nga3 pu4	25000
+书店	su1 diam4	25000
+理发店	li1 fat1 diam4	25000
+猪肉摊	zu1 nziuk1 tan1	25000
+油坊	jiu2 fong2	25000
+开业	hoi1 nziap2	25000
+停业	tin2 nziap2	25000
+开价	hoi1 ga4	25000
+还价	van2 ga4	25000
+讲价	gong3 ga4	25000
+好生意	hau3 thang1 ji4	25000
+好先礼	hau3 then1 li1	25000
+冇有生意	mau2 jiu1 thang1 ji4	25000
+亏本	kui1 bun3	25000
+定钱	tin4 cen2	25000
+大爽	tai4 thong3	25000
+开销	hoi1 thiau1	25000
+收帐	siu1 zong4	25000
+出帐	cut1 zong4	25000
+欠债	kiam4 zai4	25000
+赖帐	lai4 zong4	25000
+烂帐	lan4 zong4	25000
+发票	fat1 piau4	25000
+收据	siu1 ki3	25000
+存款	cun2 kan3	25000
+大张纸	tai4 zong1 zi3	25000
+散纸	than3 zi3	25000
+一分纸	jit1 fun1 zi3	25000
+一角纸	jit1 gok1 zi3	25000
+天平	ten1 piang2	25000
+秤盘索	cin4 pan2 thok1	25000
+头纽	teu2 neu3	25000
+二纽	nzi4 neu3	25000
+过秤	go4 cin4	25000
+过磅	go4 bong3	25000
+秤尾翘	cin4 mui1 get2	25000
+秤砣跌	cin4 to2 det1	25000
+够秤	geu4 cin4	25000
+打斧头	da3 bu3 teu2	25000
+去学校	si4 hok2 gau3	25000
+全托	con2 tok1	25000
+半托	ban4 tok1	25000
+学费	hok2 fui4	25000
+上课	song1 ko4	25000
+下课	ha1 ko4	25000
+黑板	het1 ban3	25000
+粉笔	fun3 bit1	25000
+点名簿	diam3 miang2 pu1	25000
+花名册	fa1 miang2 cak1	25000
+书包	su1 bau1	25000
+笔记簿	bit1 gi4 pu1	25000
+书本	su1 bun3	25000
+笔盒	bit1 hap2	25000
+铅笔刀	jen2 bit1 dau1	25000
+圆规	jen2 kui1	25000
+三角板	tham1 gok1 ban3	25000
+作文簿	zok1 vun2 pu1	25000
+算术簿	thon4 sut2 pu1	25000
+大字本	tai4 thu4 bun3	25000
+宣纸	then1 zi3	25000
+占水	zam4 sui3	25000
+毛笔	mau1 bit1	25000
+蜡笔	lap2 bit1	25000
+读书人	tuk2 su1 nzin2	25000
+知书识礼	di1 su1 sit1 li1	25000
+识字个	sit1 thu4 ge3	25000
+冇识字个	mau2 sit1 thu4 ge3	25000
+读书	tuk2 su1	25000
+听写	tang1 thia3	25000
+语文	nzi1 vun2	25000
+算术	thon4 sut2	25000
+生字	thang1 thu4	25000
+作文	zok1 vun2	25000
+日记	nzit1 gi4	25000
+考场	kau3 cong2	25000
+考试	kau3 si4	25000
+第一名	ti4 jit1 miang2	25000
+尾名	mui1 miang2	25000
+毕业	bit1 nziap2	25000
+文凭	vun2 pang2	25000
+字帖	thu4 tiap1	25000
+临帖	lim2 tiap1	25000
+写白水字	thia3 pak2 sui3 thu4	25000
+漏字	leu4 thu4	25000
+草稿	cau3 gau3	25000
+打草稿	da3 cau3 gau3	25000
+一画	jit1 vak2	25000
+三点水	tham1 diam3 sui3	25000
+两点水	liong3 diam3 sui3	25000
+跳双杠	tiau4 thung1 gong4	25000
+碾铁圈	len4 tet1 ken1	25000
+打胶箭	da3 gau1 zen4	25000
+挑绳	tiau1 sun2	25000
+牌九	pai2 giu3	25000
+落注	lok2 zu4	25000
+烧纸炮	sau1 zi3 pau4	25000
+烟花	jen1 fa1	25000
+嚗筒儿	bak2 tung2 r	25000
+象棋	thiong4 ki2	25000
+坐下	co1 ha1	25000
+坐出	co1 cut1	25000
+梗马脚	kang4 ma1 giok1	25000
+立中炮出马	lip2 zung1 pau4 cut1 ma1	25000
+起士	si3 thu4	25000
+落士	lok2 thu4	25000
+飞象	fui1 thiong4	25000
+落象	lok2 thiong4	25000
+将军	ziong1 giun1	25000
+和棋	fo2 ki2	25000
+围棋	vui2 ki2	25000
+乌子	vu1 zu3	25000
+白子	pak2 zu3	25000
+军棋	giun1 ki2	25000
+飞行棋	fui1 hang2 ki2	25000
+跳棋	tiau4 ki2	25000
+大王	tai4 vong2	25000
+细王	the4 vong2	25000
+二王	nzi4 vong2	25000
+烟儿	jen1 r	25000
+嫲儿	ma2 r	25000
+觅督	met1 duk1	25000
+榄角	lam3 gok1	25000
+同花顺	tung2 fa1 sun4	25000
+打上游	da3 song4 jiu2	25000
+打六十	da3 luk1 sip2	25000
+打升级	da3 sin1 kip1	25000
+打七五	da3 cit1 ngh3	25000
+贡牌	gung4 pai2	25000
+赔牌	poi2 pai2	25000
+打球	da3 kiu2	25000
+打球赛	da3 kiu2 thai4	25000
+台球	toi2 kiu2	25000
+光拍	gong1 pak1	25000
+海棉拍	hoi3 men2 pak1	25000
+篮球	lam2 kiu2	25000
+排球	pai2 kiu2	25000
+足球	zuk1 kiu2	25000
+羽毛球	ji1 mau1 kiu2	25000
+淘汰	tau2 tai4	25000
+打输	da3 su1	25000
+跳远	tiau4 jen3	25000
+跳高	tiau4 gau1	25000
+打太极拳	da3 tai4 kit2 ken2	25000
+做气功	zo4 si4 gung1	25000
+倒立	dau3 lip2	25000
+舞狮子	mu3 thu1 zu3	25000
+舞龙	mu3 lung2	25000
+踩竹脚	cai3 zuk1 giok1	25000
+舞剑	mu3 giam4	25000
+扭秧歌	niu3 jong1 go1	25000
+打腰鼓	da3 jau1 gu3	25000
+说书	sot1 su1	25000
+木头戏	muk1 teu2 si4	25000
+皮影戏	pi2 jang3 si4	25000
+戏剧	si4 git1	25000
+大戏	tai4 si4	25000
+粤曲	jet2 kiuk1	25000
+话剧	va4 git1	25000
+戏院	si4 jen4	25000
+戏台	si4 toi2	25000
+戏班佬	si4 ban1 lau3	25000
+花脸	fa1 liam4	25000
+小丑	thiau3 ciu3	25000
+老生	lau3 thang1	25000
+小生	thiau3 thang1	25000
+武生	vu1 thang1	25000
+刀马旦	dau1 ma1 dan4	25000
+老旦	lau3 dan4	25000
+青衣	ciang1 ji1	25000
+花旦	fa1 dan4	25000
+小旦	thiau3 dan4	25000
+鬼面壳	gui3 men4 hok1	25000
+暗断	qam4 ton1	25000
+天狗食日	ten1 geu3 sit2 nzit1	25000
+天狗食月	ten1 geu3 sit2 nziet2	25000
+雷劈	lui2 piak1	25000
+出大风	cut1 tai4 fung1	25000
+搒长	bang1 cong2	25000
+爆味	bau4 mui4	25000
+爆肩公	bau4 gen1 gung1	25000
+梗稳	kang4 vun3	25000
+絯倒	kai3 dau3	25000
+梗倒	kang4 dau3	25000
+挭倒	gang4 dau3	25000
+浮面	feu2 men4	25000
+出烟	cut1 jen1	25000
+火烧屋	fo3 sau1 quk1	25000
+火烧岭	fo3 sau1 liang1	25000
+爆炸	pau4 za4	25000
+停鲜	tin2 then1	25000
+发霉	bot1 moi1	25000
+黦绝绝	mut1 cet2 cet2	25000
+脱色	tot1 thet1	25000
+掌屋	zong3 quk1	25000
+拂尾	fit2 mui1	25000
+着虫	cok2 cung2	25000
+赞去赞转	zan4 si4 zan4 zon3	25000
+揞水	qam4 sui3	25000
+暗湴	qam4 pan4	25000
+寸壳	cun4 hok1	25000
+寸皮	cun4 pi2	25000
+蜕皮	tun4 pi2	25000
+结网	get1 mong3	25000
+结窦	get1 deu4	25000
+到草	dau4 cau3	25000
+走寥	zeu3 lau4	25000
+起生	si3 thang1	25000
+爆芽	bau4 nga2	25000
+蜕芽	tun4 nga2	25000
+寸芽	cun4 nga2	25000
+打花	da3 fa1	25000
+成果	sang2 go3	25000
+出来	cut1 loi2	25000
+出去	cut1 si4	25000
+上来	song1 loi2	25000
+上去	song1 si4	25000
+下来	ha1 loi2	25000
+下去	ha1 si4	25000
+应当	jin1 dong1	25000
+应该	jin1 goi1	25000
+尔来得冇	nzi2 loi2 det1 mau2	25000
+高兴	gau1 sin4	25000
+眼热	ngan3 nziet2	25000
+大舍	tai4 sa3	25000
+痛苦	tung4 ku3	25000
+后悔	heu4 fui3	25000
+灰心	foi1 thim1	25000
+留心	liu2 thim1	25000
+担心	dam1 thim1	25000
+可怜	ko3 len2	25000
+可惜	ko3 thit1	25000
+佩服	pui4 fuk2	25000
+尊敬	zun1 gin4	25000
+忍耐	nziun1 nai4	25000
+忍受	nziun1 siu4	25000
+发病	bot1 piang4	25000
+发烧	fat1 sau1	25000
+发热	fat1 nziet2	25000
+抽筋	ciu1 gin1	25000
+发颤风	bot1 tan2 fung1	25000
+出天花	cut1 ten1 fa1	25000
+眼花	ngan3 fa1	25000
+受伤	siu4 song1	25000
+订婚	dang1 fun1	25000
+结婚	get1 fun1	25000
+上门	song1 mun2	25000
+转门	zon3 mun2	25000
+接生	ziap1 thang1	25000
+出月	cut1 nziet2	25000
+额头	ngak2 teu2	25000
+拜堂	bai4 tong2	25000
+算命	thon4 miang4	25000
+祭祀	zi4 thu4	25000
+供神	gung4 sin2	25000
+念经	nziam4 gin1	25000
+招魂	zau1 fun2	25000
+过节	go4 zet1	25000
+抬头	toi2 teu2	25000
+低头	dai1 teu2	25000
+点头	diam3 teu2	25000
+摇头	jau2 teu2	25000
+大笑	tai4 thiau4	25000
+吩咐	fun1 fu4	25000
+唱歌	cong4 go1	25000
+唱山歌	cong4 than1 go1	25000
+叹气	tan4 si4	25000
+敨气	teu3 si4	25000
+啜气	nziot2 si4	25000
+啜㜣	nziot2 nen4	25000
+喉咙响	heu2 lung2 song3	25000
+吹嘒嘒	cui1 fe2 fe4	25000
+打餩䐨	da3 qet2 duk2	25000
+偷看	teu1 kon4	25000
+开眼	hoi1 ngan3	25000
+瞄准	miau2 zun3	25000
+偷听	teu1 tang1	25000
+睡觉	soi4 gau4	25000
+翻身	fan1 sin1	25000
+睡熟	soi4 suk2	25000
+抻腰骨	cun1 jau1 gut1	25000
+做㔷伏	zo4 biang4 puk2	25000
+洗身子	the3 sin1 zu3	25000
+打拳	da3 ken2	25000
+跌倒	det1 dau3	25000
+赞来赞去	zan4 loi2 zan4 si4	25000
+赞地泥	zan4 ti4 nai2	25000
+兜尿	deu1 nziau4	25000
+出汗	cut1 hon4	25000
+大汗	tai4 hon4	25000
+见面	gen4 men4	25000
+分别	fun1 pet2	25000
+跟踪	gen1 zung1	25000
+转弯	zon3 van1	25000
+乱摸	lon4 mia3	25000
+带头	dai4 teu2	25000
+打扮	da3 pan4	25000
+行近	hang2 kiun1	25000
+围近	vui2 kiun1	25000
+放哨	fong4 thau4	25000
+打仗	da3 zong4	25000
+攻打	gung1 da3	25000
+守卫	siu3 vui4	25000
+打猎	da3 liap2	25000
+盆乌灯	pun2 vu1 den1	25000
+防火	fong2 fo3	25000
+分家	fun1 ga1	25000
+隔开	gak1 hoi1	25000
+留出	liu2 cut1	25000
+猜马	cai1 ma1	25000
+过滤	go4 li4	25000
+绩麻	ziak1 ma2	25000
+挂死	gak1 thi3	25000
+放好	fong4 hau3	25000
+扣机	keu4 gai1	25000
+下眠床	ha1 min2 cong2	25000
+挂眠帐	gak2 min1 zong4	25000
+放眠帐	fong4 min1 zong4	25000
+熝脚	luk2 giok1	25000
+屙屎冇出	qo1 si3 mau2 cut1	25000
+捝着灯	dui3 cok2 den1	25000
+搭顺风车	dap1 sun4 fung1 ca1	25000
+拉客	lai1 hak1	25000
+搭客	dap1 hak1	25000
+打枪	da3 ciong1	25000
+打电话	da3 ten4 va4	25000
+打结	da3 git1	25000
+量衫裤	liong2 tham1 fu4	25000
+车边	ca1 ben1	25000
+滚边	kun3 ben1	25000
+开扣眼	hoi1 keu4 ngan3	25000
+开纽窿	hoi1 neu3 lung1	25000
+锁纽窿	tho3 neu3 lung1	25000
+烫衫裤	tong4 tham1 fu4	25000
+煮饭	zu3 fan4	25000
+破肚	po4 du3	25000
+煮菜	zu3 coi4	25000
+转镬	zon3 vok2	25000
+淌水	tong1 sui3	25000
+开荒	hoi1 fong1	25000
+间苗	gan4 miau2	25000
+补苗	bu3 miau2	25000
+除虫	cu2 cung2	25000
+增产	zen1 than3	25000
+减产	gam3 than3	25000
+引火	jin3 fo3	25000
+烧火	sau1 fo3	25000
+掩火	qep1 fo3	25000
+整热	zang3 nziet2	25000
+增加	zen1 ga1	25000
+减少	gam3 sau3	25000
+涨价	zong3 ga4	25000
+跌价	det1 ga4	25000
+抵押	dai3 qap1	25000
+浪费	long4 fui4	25000
+赌博	du3 bok1	25000
+比赛	bi3 thai4	25000
+过瘾	go4 jin3	25000
+出力	cut1 lit2	25000
+当家	dong1 ga1	25000
+作主	zok1 zu3	25000
+轮流	lun2 liu2	25000
+冤枉	jen1 vong3	25000
+连累	len2 lui4	25000
+拼命	pin4 miang4	25000
+报仇	bau4 siu2	25000
+争抢	zang1 ciong3	25000
+霸占	ba4 zam4	25000
+犯法	fan4 fat1	25000
+犯罪	fan4 cui4	25000
+得罪	det1 cui4	25000
+认错	nzin4 co4	25000
+原告	nzien2 gau4	25000
+被告	pi1 gau4	25000
+问案	mun4 qon4	25000
+受贿	siu4 kui4	25000
+罚款	fat2 kan3	25000
+斩头	zam3 teu2	25000
+枪决	ciong1 ket1	25000
+枪毙	ciong1 bi4	25000
+按手印	qon4 siu3 jin4	25000
+交代	gau1 toi4	25000
+坦白	tan3 pak2	25000
+应酬	jin4 ciu2	25000
+来往	loi2 vong1	25000
+还礼	van2 li1	25000
+请客	ciang3 hak1	25000
+男客	nam2 hak1	25000
+女客	ngh3 hak1	25000
+人情	nzin2 cin2	25000
+陪客	pui2 hak1	25000
+发请贴	fat1 ciang3 tiap1	25000
+插嘴	cap1 zoi4	25000
+眼睛睛	ngan3 zin1 zin1	25000
+眼箭箭	ngan3 zen4 zen4	25000
+嘴爹爹	zoi4 de1 de1	25000
+摇手	jau2 siu3	25000
+放手	fong4 siu3	25000
+动手	tung1 siu3	25000
+拗断	qau3 ton1	25000
+弯只弯	van1 zak1 van1	25000
+䖡蹃动	nzit2 nak2 tung1	25000
+䖡惄动	nzit2 nuk2 tung1	25000
+动得咁势	tung1 det1 gan3 se4	25000
+合作	hap2 zok1	25000
+跷脚	kiau1 giok1	25000
+缩脚	thuk1 giok1	25000
+踢脚	tiak1 giok1	25000
+嘢势	je2 se2	25000
+后退	heu4 tui4	25000
+闪闪儿	sam3 sam3 r	25000
+弯腰	van1 jau1	25000
+伸腰	cun1 jau1	25000
+拱屎窟	gung3 si3 fut1	25000
+捶背	cui2 boi4	25000
+打哈啾	da3 hat2 ciu3	25000
+放心	fong4 thim1	25000
+指望	zi3 mong4	25000
+忘记开矣	mong4 gi4 hoi1 qe2	25000
+惗倒矣	nem3 dau3 qe2	25000
+偏心	pen1 thim1	25000
+怄气	qeu4 si4	25000
+伤神	song1 sin2	25000
+做功德	zo4 gung1 det1	25000
+土改	tu3 goi3	25000
+宣传	then1 con2	25000
+团结	ton2 get1	25000
+互助	fu1 cu4	25000
+斗争	deu4 zang1	25000
+胜利	sin4 li4	25000
+开始	hoi1 si3	25000
+发展	fat1 zen3	25000
+提高	ti2 gau1	25000
+生产	thang1 than3	25000
+管理	gon3 li1	25000
+节约	zet1 jok1	25000
+跃进	jok1 zin4	25000
+建设	gen4 set1	25000
+开会	hoi1 fui4	25000
+讨论	tau3 lun4	25000
+检查	giam3 ca2	25000
+表扬	biau3 jong2	25000
+批评	pi1 pin2	25000
+检讨	giam3 tau3	25000
+选举	then3 gi3	25000
+拥护	jung3 fu4	25000
+保卫	bau3 vui3	25000
+保护	bau3 fu4	25000
+反对	fan3 dui4	25000
+破坏	po4 fai4	25000
+消灭	thiau1 met2	25000
+放假	fong4 ga3	25000
+培养	pui2 jong1	25000
+劳动	lau2 tung4	25000
+锻炼	ton4 len4	25000
+新鲜	thin1 then1	25000
+弯弯曲曲个	van1 van1 kiuk1 kiuk1 ge3	25000
+四方	thi4 fong1	25000
+鸡窦窝	gai1 deu4 vo1	25000
+滑儿	vat2 r	25000
+精格	zin1 gak2	25000
+零利	lang2 li4	25000
+好多	hau3 do1	25000
+暖暖	non1 non1	25000
+想呕	thiong3 qeu3	25000
+舒服	su1 fuk2	25000
+大听	tai4 tang4	25000
+跛脚	bai1 giok1	25000
+生人	thang1 nzin2	25000
+生公饭	thang1 gung1 fan4	25000
+确实	kok1 sit2	25000
+便宜	pen2 nzi2	25000
+本地	bun3 ti4	25000
+啱身	ngam1 sin1	25000
+紧急	gin3 gip1	25000
+平安	pin2 qon1	25000
+太平	tai4 pin2	25000
+方便	fong1 pen4	25000
+费力	fui4 lit2	25000
+妥当	to3 dong4	25000
+容易	jung2 ji4	25000
+麻烦	ma2 fan2	25000
+塔谷	tap1 guk1	25000
+空手	kung1 siu3	25000
+空心	kung1 thim1	25000
+某心	meu1 thim1	25000
+乱东东	lon4 dung1 dung1	25000
+难看	nan2 kon4	25000
+娇痴痴	giau1 ci1 ci1	25000
+𢫦手	kai1 siu3	25000
+聪明	cung1 min2	25000
+直爽	cit2 thong3	25000
+老实	lau3 sit2	25000
+驯善	sun2 sen1	25000
+顽皮	ngan2 pi2	25000
+调皮	tiau2 pi2	25000
+糊涂	fu2 tu2	25000
+婗婗岩岩	nge1 nge1 ngam2 ngam2	25000
+多嘴	do1 zoi4	25000
+骄傲	giau1 ngau4	25000
+大胆	tai4 dam3	25000
+小心	thiau3 thim1	25000
+粗心	cu1 thim1	25000
+贪心	tam1 thim1	25000
+野蛮	ja1 man2	25000
+同其好	tung2 gi2 hau3	25000
+公平	gung1 pin2	25000
+丰收	fung1 siu1	25000
+光彩	gong1 cai3	25000
+光明	gong1 min2	25000
+光荣	gong1 jung2	25000
+伟大	vui3 tai4	25000
+正确	zin4 kok1	25000
+幸福	hen4 fuk1	25000
+积极	zit1 kip2	25000
+先进	then1 zin4	25000
+落后	lok2 heu4	25000
+反动	fan3 tung4	25000
+勇敢	jung3 gam3	25000
+万岁	van4 thoi4	25000
+软烂	nzion1 lan4	25000
+烂洒洒	lan4 tha4 tha4	25000
+朱红	zu1 fung2	25000
+粉红	fun3 fung2	25000
+深红	cim1 fung2	25000
+玫瑰红	moi2 gui4 fung2	25000
+淡红	tam1 fung2	25000
+淡蓝	tam1 lam2	25000
+深蓝	cim1 lam2	25000
+天蓝	ten1 lam2	25000
+深绿	cim1 luk2	25000
+草绿	cau3 luk2	25000
+淡绿	tam1 luk2	25000
+灰白	foi1 pak2	25000
+死鱼白	thi3 ngh2 pak2	25000
+白率率	pak2 thut2 thut2	25000
+漂白	piau4 pak2	25000
+灰色	foi1 thet1	25000
+肉色	nziuk1 thet1	25000
+棕色	zung1 thet1	25000
+伤脑	song1 nau3	25000
+胆定	dam3 tin4	25000
+肉毛姑巷	nziuk1 mau1 gu1 hong4	25000
+开朗	hoi1 long3	25000
+多话	do1 va4	25000
+突出	tut1 cut1	25000
+随便	cui2 pen4	25000
+随随便便	cui2 cui2 pen4 pen4	25000
+阴功	jim1 gung1	25000
+有分寸	jiu1 fun1 cun4	25000
+合适	hap2 sit1	25000
+啱着	ngam1 zok1	25000
+咁逞	gan3 sin3	25000
+顶瘾	din3 jin3	25000
+好嫽	hau3 liau4	25000
+软痛	nzion1 tung4	25000
+砑䠽	nga4 hoi2	25000
+不啲䠽	but1 dit2 hoi2	25000
+温温屈屈痛	vun1 vun1 vut1 vut1 tung4	25000
+辣痛	lat2 tung4	25000
+董有咁狼	dung3 jiu1 gan3 long2	25000
+冇比得来	mau2 bi3 det1 loi2	25000
+十二	sip2 nzi4	25000
+十三	sip2 tham1	25000
+十四	sip2 thi4	25000
+十七	sip2 cit1	25000
+十八	sip2 bat1	25000
+十九	sip2 giu3	25000
+二十	nzi4 sip2	25000
+廿一	nzip2 jit1	25000
+廿五	nzip2 ngh3	25000
+卅一	tha1 jit1	25000
+五十	ngh3 sip2	25000
+六十	luk1 sip2	25000
+八十	bat1 sip2	25000
+第一	ti4 jit1	25000
+第二	ti4 nzi4	25000
+第五	ti4 ngh3	25000
+第八	ti4 bat1	25000
+至尾	zi4 mui1	25000
+半年	ban4 nzien2	25000
+半日	ban4 nzit1	25000
+半朝	ban4 zau1	25000
+半斤	ban4 gin1	25000
+半桶	ban4 tung3	25000
+大边	tai4 ben1	25000
+堀儿	kut2 r	25000
+散儿	than4 r	25000
+路儿	lu4 r	25000
+枕儿	zim3 r	25000
+撮儿	dap2 r	25000
+吾人两只人	ngai2 r liong3 zak1 nzin2	25000
+汝人两只人	nzian1 r liong3 zak1 nzin2	25000
+渠人两只人	gia1 r liong zak1 nzin2	25000
+约莫儿	jok1 mok1 r	25000
+啱啱	ngam1 ngam1	25000
+正啱	zang4 ngam1	25000
+开头	hoi1 teu2	25000
+慢慢儿	man4 man4 r	25000
+继续	gi4 cuk2	25000
+连续	len2 cuk2	25000
+一定	jit1 tin4	25000
+偏偏	pen1 pen1	25000
+仍旧	jin2 kiu4	25000
+当然	dong1 jen2	25000
+硬着	nziang4 cok2	25000
+咁啱	gan3 ngam1	500000
+好得	hau3 det1	25000
+可能	ko3 nen2	25000
+冇曾	mau2 ten2	25000
+可以	ko3 ji1	25000
+大概	tai4 koi3	25000
+好像	hau3 ciong4	25000
+原来	nzien2 loi2	25000
+如果	ji2 go3	25000
+因为	jin1 vui2	25000
+为着	vui2 cok2	25000
+所以	tho3 ji1	25000
+虽然	thui1 jen2	25000
+但係	tan3 si	25000
+只要	zit1 jau4	25000
+得人惜	det1 nzin2 thiak1	25000
+擉心	duk1 thim1	25000
+真个多	zin1 ga do1	25000
+真个得	zin1 ga det1	25000
+卡著係	ka3 zu4 he4	150000
+卡冇係	ka3 mau2 he4	25000
+卡著	ka3 zu4	25000
+卡著难吁	ka3 zu4 nan qu1	25000
+咁俍	gam long1	25000
+俍嘡	long1 dong1	25000
+佇俍	nen4 long1	150000
+恁俍	nzim long1	150000
+恁俍	nim1 long1	150000
+淡定	dam3 tin4	25000
+烫斗	tong4 deu3	25000
+大肚	tai4 du3	25000
+A	jen r	25000
+Q	ma r	25000
+K	kin	25000
+J	ngeu	25000
+哔哩哔哩	bi1 li1 bi1 li1	150000
+哔哩哔哩	bi li	25000
+QQ	kiu kiu	25000
+i管家	qai gon3 ga1	25000
+360	tham luk lang	25000
+window	vin deu si	25000
+AK47	qe ke thi cit	25000
+AK47	qa ka thi cit	25000
+Scar	si ga	25000
+jelly	ze li	25000
+yyds	jun jen ge sin	25000
+microsoft	mai ko lo sok fu to	25000
+intel	jin te li	25000
+PPT	pi pi ti	25000
+alpha	qa qe fat	25000
+beta	be ta	25000
+PC	pi si	25000
+x轴	qet si cuk	25000
+y轴	vai cuk2	25000
+2333	thiau	25000
+wwww	thiau	25000
+草	thiau	25000
+VIP	vi qai pi	25000
+Q币	kiu bi4	25000
+5G	ngh zi	25000
+4G	thi zi	25000
+Wifi	vai fai	25000
+NFC	qen qet fu si	25000
+12键输入	sip nzi ken4 su1 nzip2	25000
+さん	sang	25000
+Ca	ka	25000
+tmd	ta ma de	25000
+md	ma de	25000
+woc	vo kau	25000
+bg	set tong	25000
+bp	set qat	25000
+OR	qeu qa	25000
+deepseek	di si	25000
+deepseek	di thok	25000
+chatgpt	cat zi pi ti	25000
+GPT	zi pi ti	25000
+gpt	zi pi ti	25000
+gemini	ze mi ni	25000
+claude	ke lau de	25000
+claude	ke lau	25000
+claude code	ke lau keu de	25000
+code	keu de	25000
+Linux	li nak si	25000
+linux	li nak si	25000
+微信扫码	mi2 thin4 thau4 ma1	150000
+微信扫码	mui1 thin4 thau4 ma1	150000
+QQ登录	kiu kiu den1 luk2	150000
+QQ空间	kiu kiu kung1 gan	150000
+QQ密码	kiu kiu mit2 ma1	150000
+QQ密码	kiu kiu met2 ma1	150000
+QQ好友	kiu kiu hau jiu1	150000
+充Q币	cung1 kiu bi4	150000
+酷狗音乐	ku geu3 jim1 lok2	25000
+酷狗音乐	kuk1 geu3 jim1 lok2	25000
+穿越火线	con1 nziap fo3 then4	25000
+穿越火线	con1 jet2 fo3 then4	150000

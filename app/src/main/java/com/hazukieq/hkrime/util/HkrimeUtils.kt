@@ -135,7 +135,7 @@ object HkrimeUtils {
             )
             throw t
         } finally {
-            DeployLog.end(context, session, failure)
+            DeployLog.end(context, session, failure, ok)
             Timber.i("deploy log: %s", session.file?.path ?: "(unavailable)")
         }
         ToastUtils.showLong(if (ok) R.string.deploy_finish else R.string.deploy_finish)

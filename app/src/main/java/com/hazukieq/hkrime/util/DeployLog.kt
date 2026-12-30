@@ -2,6 +2,7 @@ package com.hazukieq.hkrime.util
 
 import android.content.Context
 import android.os.Process
+import com.hazukieq.hkrime.BuildConfig
 import com.hazukieq.hkrime.data.AppPrefs
 import java.io.File
 import java.text.SimpleDateFormat
@@ -47,7 +48,7 @@ object DeployLog {
         internal val glogBefore: Map<String, Long>,
     )
 
-    fun logFile(context: Context): File? = runCatching {
+    fun logFile(context: Context): File? = if (!BuildConfig.DEBUG) null else runCatching {
         val dir = File(AppPrefs.defaultInstance().conf.userDataDir, "logs")
         if (!dir.exists()) dir.mkdirs()
         File(dir, FILE_NAME)
@@ -55,6 +56,9 @@ object DeployLog {
 
     fun begin(context: Context, full: Boolean): Session {
         val file = logFile(context)
+        if (file == null) {
+            return Session(System.currentTimeMillis(), full, emptyMap(), null, Process.myPid(), emptyMap())
+        }
         val userDir = runCatching { File(AppPrefs.defaultInstance().conf.userDataDir) }.getOrNull()
         val before = snapshot(userDir)
         val startedAt = System.currentTimeMillis()
@@ -78,7 +82,7 @@ object DeployLog {
             glogOffsets(userDir))
     }
 
-    fun end(context: Context, session: Session, error: Throwable? = null) {
+    fun end(context: Context, session: Session, error: Throwable? = null, ok: Boolean = (error == null)) {
         runCatching {
             val file = session.file ?: return@runCatching
             val userDir = runCatching { File(AppPrefs.defaultInstance().conf.userDataDir) }.getOrNull()
@@ -86,7 +90,11 @@ object DeployLog {
             val duration = System.currentTimeMillis() - session.startedAt
             val header = buildString {
                 append("--- logcat end (duration=").append(duration).append("ms")
-                append(", result=").append(if (error == null) "ok" else "ERROR").append(") ---\n")
+                append(", result=").append(when {
+                    error != null -> "ERROR"
+                    ok -> "ok"
+                    else -> "FAILED"
+                }).append(") ---\n")
                 if (error != null) append("error: ").append(error).append('\n')
                 append("--- build tables (after) ---\n")
                 after.toSortedMap().forEach { (name, value) ->

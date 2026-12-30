@@ -1,7 +1,5 @@
 package com.hazukieq.hkrime.core
 
-import com.hazukieq.hkrime.core.twelvekey.TwelveKeyPreedit
-
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -75,48 +73,6 @@ class HkrimeDictSourceTest {
         assertEquals(
             listOf("hakka_chars", "hakka_words", "hakka_general"),
             HkrimeDictSource.parseTomlSources(lines),
-        )
-    }
-}
-
-/** 驗證帶讀音詞條可從主詞典 import 表解析。 */
-class WordLineParsingTest {
-
-    @org.junit.Before
-    fun setUp() {
-        TwelveKeyPreedit.finishLoading(
-            hashMapOf(
-                "li" to 30, "nak" to 20, "si" to 10,
-                "ngin" to 40, "mang" to 5, "kang" to 5,
-            ),
-        )
-    }
-
-    @org.junit.Test
-    fun `non cjk word with reading column is indexed`() {
-        TwelveKeyPreedit.loadWordLines(sequenceOf("Linux\tli nak si", "linux\tli nak si"))
-        TwelveKeyPreedit.finishWordIndex()
-        val got = TwelveKeyPreedit.associatedByReading("li", setOf('n'), 100, 100).flatMap { it.second }
-        org.junit.Assert.assertTrue("li|n 應該有 Linux/linux，實際=$got", got.contains("Linux"))
-        org.junit.Assert.assertTrue(got.contains("linux"))
-    }
-
-    @org.junit.Test
-    fun `cjk word with reading column is indexed by its own reading`() {
-        TwelveKeyPreedit.loadWordLines(sequenceOf("猛劥\tmang kang"))
-        TwelveKeyPreedit.finishWordIndex()
-        org.junit.Assert.assertTrue(
-            TwelveKeyPreedit.associatedByReading("mang", setOf('k'), 100, 100).flatMap { it.second }.contains("猛劥"),
-        )
-    }
-
-    @org.junit.Test
-    fun `text only list still falls back to char table readings`() {
-        TwelveKeyPreedit.loadWordLines(sequenceOf("你人"))
-        TwelveKeyPreedit.finishWordIndex()
-        // 「你人」兩字不在 charTable 裡 → 這條被跳過（不崩、不亂配）
-        org.junit.Assert.assertFalse(
-            TwelveKeyPreedit.associatedByReading("li", setOf('n'), 100, 100).flatMap { it.second }.contains("你人"),
         )
     }
 }

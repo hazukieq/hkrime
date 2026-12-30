@@ -32,6 +32,8 @@ class Key(private val mKeyboard: Keyboard) {
     @JvmField
     val events: Array<Event?> = arrayOfNulls(EVENT_NUM)
 
+    internal var actionId = ""
+        private set
     var edgeFlags: Int = 0
     private var sendBindings: Boolean = true
     var width: Int = 0
@@ -71,6 +73,7 @@ class Key(private val mKeyboard: Keyboard) {
             hasComposingKey = true
         }
         val clickStr = spec.click
+        actionId = clickStr?.takeIf { it.isNotEmpty() } ?: spec.atoms.joinToString(",")
         events[KeyEventType.CLICK.ordinal] = when {
             !clickStr.isNullOrEmpty() -> Event(mKeyboard, clickStr)
             spec.atoms.isNotEmpty() -> Event.fromAtoms(

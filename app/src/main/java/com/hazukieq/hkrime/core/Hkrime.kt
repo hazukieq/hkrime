@@ -22,7 +22,6 @@ import android.content.Context
 import android.os.Looper
 import com.hazukieq.hkrime.core.multikey.PreeditPresentation
 import com.hazukieq.hkrime.core.nativeengine.HkCoreEngineAdapter
-import com.hazukieq.hkrime.core.twelvekey.TwelveKeyPreedit
 import com.hazukieq.hkrime.data.AppPrefs
 import com.hazukieq.hkrime.ime.hardware.HardwareKeyboardController
 import com.hazukieq.hkrime.util.DiagLog
@@ -334,6 +333,7 @@ object Hkrime {
         context: Context? = null,
         coldStart: Boolean = false,
     ): Boolean {
+        runCatching { com.hazukieq.hkrime.data.Config.cleanupObsoleteBuiltins() }
         val ctx = context ?: runCatching { com.hazukieq.hkrime.HkrimeApplication.getInstance() }.getOrNull()
         if (ctx != null) {
             return com.hazukieq.hkrime.deploy.AndroidDeployCoordinator.deploy(ctx, full, coldStart)
@@ -521,7 +521,7 @@ object Hkrime {
         } else {
             val rawInput = getInput()
             if (rawInput.indexOf('\'') >= 0) {
-                val restored = TwelveKeyPreedit.restoreDelimiters(preedit, rawInput)
+                val restored = com.hazukieq.hkrime.core.panel.PanelSnapshotCommon.restoreDelimiters(preedit, rawInput)
                 if (restored != preedit) {
                     return composition.copy().apply {
                         this.preedit = restored
@@ -536,7 +536,11 @@ object Hkrime {
     @JvmStatic
     fun getCompositionPrefix(): String {
         val preedit = mContext.composition?.preedit ?: return ""
-        return TwelveKeyPreedit.compositionPrefix(preedit)
+        val out = StringBuilder(preedit.length)
+        for (ch in preedit) {
+            if (ch.code >= 128 && ch != '\u25B8') out.append(ch)
+        }
+        return out.toString()
     }
 
     @JvmStatic

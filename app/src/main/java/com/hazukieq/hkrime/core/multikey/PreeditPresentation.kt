@@ -113,13 +113,32 @@ object PreeditPresentation {
     fun materializeSegmentedPreedit(rawSegment: String, comment: String): String {
         val cleanComment = comment.trim()
         if (cleanComment.isEmpty() || cleanComment.startsWith("~")) return rawSegment
-        val rawChunks = rawSegment.trim().split(Regex("[\\s']+")).filter { it.isNotEmpty() }
+        val trimmed = rawSegment.trim()
+        if (trimmed.isEmpty()) return rawSegment
+        val rawChunks = ArrayList<String>()
+        val seps = ArrayList<Char>()
+        var idx = 0
+        while (idx < trimmed.length) {
+            while (idx < trimmed.length && (trimmed[idx] == '\'' || trimmed[idx].isWhitespace())) idx++
+            if (idx >= trimmed.length) break
+            val start = idx
+            while (idx < trimmed.length && trimmed[idx] != '\'' && !trimmed[idx].isWhitespace()) idx++
+            rawChunks.add(trimmed.substring(start, idx))
+            var sep = ' '
+            var hadSep = false
+            while (idx < trimmed.length && (trimmed[idx] == '\'' || trimmed[idx].isWhitespace())) {
+                if (trimmed[idx] == '\'') sep = '\''
+                hadSep = true
+                idx++
+            }
+            if (hadSep) seps.add(sep)
+        }
         val commentTokens = cleanComment.split(Regex("[\\s']+")).filter { it.isNotEmpty() }
         if (rawChunks.isEmpty() || commentTokens.isEmpty()) return rawSegment
 
         val sb = StringBuilder(rawSegment.length)
         for (i in rawChunks.indices) {
-            if (i > 0) sb.append(' ')
+            if (i > 0) sb.append(seps.getOrElse(i - 1) { ' ' })
             val chunk = rawChunks[i]
             val token = commentTokens.getOrNull(i)
             if (token != null) {
@@ -131,6 +150,9 @@ object PreeditPresentation {
             } else {
                 sb.append(chunk)
             }
+        }
+        if (trimmed.endsWith('\'') && (sb.isEmpty() || sb.last() != '\'')) {
+            sb.append('\'')
         }
         return sb.toString()
     }

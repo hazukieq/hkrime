@@ -50,7 +50,7 @@ import timber.log.Timber
 /** 解析主題、配色與方案布局配置 */
 class Config @JvmOverloads constructor(
     context: Context,
-    @Suppress("UNUSED_PARAMETER") skipDeploy: Boolean = false,
+    skipDeploy: Boolean = false,
 ) {
     private val appContext: Context = context.applicationContext
     private var mStyle: MutableMap<*, *>? = null
@@ -85,7 +85,7 @@ class Config @JvmOverloads constructor(
         }
 
         Timber.d("%sprepareEngineData", methodName)
-        prepareEngineData(context)
+        if (!skipDeploy) prepareEngineData(context)
 
         Timber.d("%sinit", methodName)
         init()
@@ -155,6 +155,7 @@ class Config @JvmOverloads constructor(
         if (sharedDataDir != userDataDir) {
             migrateDirToLayered(methodName, File(sharedDataDir))
         }
+        cleanupObsoleteBuiltins(userDataDir, sharedDataDir)
     }
 
     fun copyFileOrDir(path: String, overwrite: Boolean): Boolean {
@@ -921,6 +922,22 @@ class Config @JvmOverloads constructor(
         private val appPrefs: AppPrefs = AppPrefs.defaultInstance()
         private val sharedDataDir: String = appPrefs.conf.sharedDataDir
         private val userDataDir: String = appPrefs.conf.userDataDir
+
+        /** 清理已下线的旧版内置方案与分立模型，防止残留文件与新版共享词典定义冲突导致部署失败。 */
+        @JvmStatic
+        fun cleanupObsoleteBuiltins(
+            userDir: String = appPrefs.conf.userDataDir,
+            sharedDir: String = appPrefs.conf.sharedDataDir,
+        ) {
+            for (base in setOf(File(userDir), File(sharedDir))) {
+                for (obsolete in listOf("schemas/hakka_general.toml", "models/hakka.klm")) {
+                    val f = File(base, obsolete)
+                    if (f.isFile) {
+                        runCatching { f.delete() }
+                    }
+                }
+            }
+        }
 
         @JvmStatic
         @Synchronized

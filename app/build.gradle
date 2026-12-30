@@ -1,5 +1,10 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
+apply plugin: 'io.github.takahirom.roborazzi'
+
+roborazzi {
+    outputDir.set(file("src/test/snapshots/images"))
+}
 
 android {
     compileSdkVersion 33
@@ -28,10 +33,22 @@ android {
         }
     }
 
-    // 真实语料帧（40k 词典 + 30k 用户词库，含引擎原码跨度）单文件 70MB 量级，
-    // 默认测试堆会在 RealCorpusTest 里 OOM；固定 2g。
+    // 触控驱动在宿主 JVM 与设备测试之间共用，不进入应用包。
+    sourceSets.test.java.srcDir "src/sharedTest/java"
+    sourceSets.androidTest.java.srcDir "src/sharedTest/java"
     testOptions {
+        unitTests.includeAndroidResources = true
+        managedDevices {
+            devices {
+                atdApi33(com.android.build.api.dsl.ManagedVirtualDevice) {
+                    device = "Pixel 6"
+                    apiLevel = 33
+                    systemImageSource = "aosp-atd"
+                }
+            }
+        }
         unitTests.all {
+            systemProperty "robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2"
             maxHeapSize = "2g"
         }
     }
@@ -112,8 +129,16 @@ dependencies {
     //PermissionX
     implementation 'com.guolindev.permissionx:permissionx:1.7.1'
 
-    // 純 JVM 單元測試（算法/資源數據校驗，不依賴 Android 框架）
+    // JVM 契約、Robolectric、Roborazzi 視覺截圖與設備測試
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.10.3'
+    testImplementation 'io.github.takahirom.roborazzi:roborazzi:1.7.0'
+    testImplementation 'io.github.takahirom.roborazzi:roborazzi-junit-rule:1.7.0'
+    testImplementation 'androidx.test:core:1.5.0'
+    testImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test:core:1.5.0'
+    androidTestImplementation 'androidx.test:rules:1.5.0'
+    androidTestImplementation 'androidx.test.uiautomator:uiautomator:2.2.0'
     // 强类型 JSON 解析（主题 theme.json、自定义布局 keyboards/*.json 及单测 golden）
     implementation 'com.google.code.gson:gson:2.8.9'
     implementation 'com.google.android.material:material:1.8.0'

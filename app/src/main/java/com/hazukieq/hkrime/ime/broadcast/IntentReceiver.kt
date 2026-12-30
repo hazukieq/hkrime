@@ -70,7 +70,7 @@ class IntentReceiver : BroadcastReceiver(), CoroutineScope by MainScope() {
             }
             COMMAND_DEBUG_PERF_GATE -> if (BuildConfig.DEBUG) {
                 // 測試/性能門禁：adb shell am broadcast -a com.hazukieq.hkrime.debug.perfgate
-                com.hazukieq.hkrime.core.twelvekey.PerfGate.run()
+                com.hazukieq.hkrime.core.multikey.PerfGate.run()
             }
             Intent.ACTION_SHUTDOWN -> launch(Dispatchers.IO) {
                 Hkrime.destroy()

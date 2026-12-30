@@ -1,9 +1,7 @@
 package com.hazukieq.hkrime
 
-import android.os.SystemClock
 import android.text.Spanned
 import android.text.style.UnderlineSpan
-import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -402,67 +400,6 @@ class RealTouchAndStressUiTest {
         assertEquals("wg", requireNotNull(Native.sessionSnapshot(session, 16)).rawInput)
         assertTrue(Native.sessionKeyEvent(session, Native.KEY_BACKSPACE, 0)) // unconfirm =xi
         assertEquals(0, requireNotNull(Native.sessionSnapshot(session, 16)).confirmedEnd)
-    }
-
-    private class MultiPointerDispatcher(private val view: View) {
-        private val active = LinkedHashMap<Int, Pair<Float, Float>>()
-        private var downTime = 0L
-        private var clock = SystemClock.uptimeMillis()
-
-        private fun send(actionMasked: Int, actionIndex: Int) {
-            val count = active.size
-            val props = Array(count) { i ->
-                MotionEvent.PointerProperties().apply {
-                    id = active.keys.elementAt(i)
-                    toolType = MotionEvent.TOOL_TYPE_FINGER
-                }
-            }
-            val coords = Array(count) { i ->
-                val (x, y) = active.values.elementAt(i)
-                MotionEvent.PointerCoords().apply {
-                    this.x = x
-                    this.y = y
-                    pressure = 1f
-                    size = 1f
-                }
-            }
-            val action = if (count == 1 && (actionMasked == MotionEvent.ACTION_DOWN || actionMasked == MotionEvent.ACTION_UP)) {
-                actionMasked
-            } else {
-                actionMasked or (actionIndex shl MotionEvent.ACTION_POINTER_INDEX_SHIFT)
-            }
-            val ev = MotionEvent.obtain(
-                downTime, clock, action, count, props, coords,
-                0, 0, 1f, 1f, 0, 0, 0, 0,
-            )
-            try {
-                view.onTouchEvent(ev)
-            } finally {
-                ev.recycle()
-            }
-            clock += 12L
-        }
-
-        fun down(id: Int, x: Float, y: Float) {
-            if (active.isEmpty()) downTime = clock
-            active[id] = x to y
-            val idx = active.keys.indexOf(id)
-            send(if (active.size == 1) MotionEvent.ACTION_DOWN else MotionEvent.ACTION_POINTER_DOWN, idx)
-        }
-
-        fun move(id: Int, x: Float, y: Float) {
-            if (id !in active) return
-            active[id] = x to y
-            val idx = active.keys.indexOf(id)
-            send(MotionEvent.ACTION_MOVE, idx)
-        }
-
-        fun up(id: Int) {
-            val idx = active.keys.indexOf(id)
-            if (idx < 0) return
-            send(if (active.size == 1) MotionEvent.ACTION_UP else MotionEvent.ACTION_POINTER_UP, idx)
-            active.remove(id)
-        }
     }
 
     private fun keyTokenId(key: Key): String {

@@ -1,7 +1,5 @@
 package com.hazukieq.hkrime.core.multikey
 
-import com.hazukieq.hkrime.core.twelvekey.TwelveKeyPreedit
-
 /**
  * 多鍵模糊拼音方案的數據驅動配置（客語 12 鍵 / 普通話 9 鍵共享同一條多鍵管線）。
  *
@@ -73,70 +71,6 @@ sealed interface MultiKeyProfile {
 
     /** 無候選兜底時把單個原碼鍵轉為代表字母。 */
     fun fallbackLetter(codeChar: Char): String
-
-    /** 客語 12 鍵配置：完全委託 [TwelveKeyPreedit]，100% 保持既有語義與單測兼容。 */
-    object Hakka12Key : MultiKeyProfile {
-        override val id: String = "12key"
-        override val codeKeys: String = "aei5479381wy'"
-        override val allowLongCodeSynthesis: Boolean = true
-
-        override fun isCodeChar(c: Char): Boolean =
-            if (TwelveKeyPreedit.hasTokenBindings()) {
-                c == '\'' || TwelveKeyPreedit.isBoundHandle(c)
-            } else {
-                c in codeKeys
-            }
-
-        override fun isCodeString(input: String): Boolean =
-            input.isNotEmpty() && input.all { isCodeChar(it) || it == '\'' || it.isWhitespace() }
-
-        private val fallbackMap = mapOf(
-            '3' to "u",
-            '1' to "ng",
-            'w' to "th",
-            'y' to "nz",
-            '4' to "m",
-            '5' to "k",
-            '7' to "p",
-            '8' to "z",
-            '9' to "q",
-        )
-
-        override fun keyLetters(c: Char): String = TwelveKeyPreedit.keyLetters(c)
-        override fun codeOf(syllable: String): String = TwelveKeyPreedit.codeOf(syllable)
-        override fun initialUnit(syllable: String): String = TwelveKeyPreedit.initialUnit(syllable)
-        override fun keyInitialUnits(codeChar: Char, isLast: Boolean): List<String> =
-            TwelveKeyPreedit.keyInitialUnits(codeChar, isLast)
-        override fun isKnownSyllable(syllable: String): Boolean = TwelveKeyPreedit.isKnownSyllable(syllable)
-        override fun exactSyllables(code: String): List<String> = TwelveKeyPreedit.exactSyllables(code)
-        override fun syllablesCompletingPrefix(pending: String): List<String> =
-            TwelveKeyPreedit.syllablesCompletingPrefix(pending)
-        override fun syllablesByInitials(initials: List<String>): List<String> =
-            TwelveKeyPreedit.syllablesByInitials(initials)
-        override fun isSuffixOnlySyllable(syllable: String): Boolean =
-            TwelveKeyPreedit.isSuffixOnlySyllable(syllable)
-        override fun isSpellingAlias(a: String, b: String): Boolean =
-            TwelveKeyPreedit.isSpellingAlias(a, b)
-        override fun allowsAbbrevInitial(letter: Char): Boolean = letter !in "aeiou"
-        override fun hasFullSyllable(code: String): Boolean = TwelveKeyPreedit.hasFullSyllable(code)
-        override fun decodeSpans(code: String): List<Pair<String, String>>? = TwelveKeyPreedit.decodeSpans(code)
-        override fun resolveExactCodeLength(reading: String, effectiveCode: String): Int? =
-            TwelveKeyPreedit.exactCodeLengthForSyllable(reading, effectiveCode)
-        override fun rewritePreedit(
-            raw: String,
-            firstText: String?,
-            firstComment: String?,
-            rawInput: String,
-        ): String? = TwelveKeyPreedit.rewrite(raw, firstText, firstComment, rawInput = rawInput)
-
-        override fun matchDictionarySplit(code: String, restCode: String, reading: String): Boolean =
-            com.hazukieq.hkrime.core.twelvekey.TwelveKeySnapshotBuilder.splitParts(code)
-                .any { it.rest == restCode && reading in it.syllables }
-
-        override fun fallbackLetter(codeChar: Char): String =
-            if (TwelveKeyPreedit.hasTokenBindings()) TwelveKeyPreedit.fallbackTokenLetter(codeChar)
-            else fallbackMap[codeChar] ?: codeChar.toString()
-    }
 
     /**
      * 普通話 9 鍵（T9）配置：基於標準 414 個漢語拼音音節表（與內置 `cn_dicts/8105.dict.yaml` 同源）。
@@ -706,7 +640,88 @@ sealed interface MultiKeyProfile {
                 }
             }
             val decoded = decodeRemainingHandles(base)
+            if (rawInput.indexOf('\'') >= 0 && bindings.isNotEmpty()) {
+                return restoreTokenDelimiters(decoded, rawInput, bindings)
+            }
             return com.hazukieq.hkrime.core.panel.PanelSnapshotCommon.restoreDelimiters(decoded, rawInput)
+        }
+
+        /**
+         * 按真實按鍵句柄（含 `ng/th/nz` 多字元聲母與簡拼尾音節）對齊 `rawInput` 中的顯式分詞符 `'`，
+         * 避免按字元數對齊時因多字元聲母偏移導致分詞符丟失。
+         */
+        private fun restoreTokenDelimiters(
+            decoded: String,
+            rawInput: String,
+            bindings: Map<Char, List<String>>,
+        ): String {
+            if (decoded.isEmpty() || rawInput.indexOf('\'') < 0) return decoded
+            val clean = decoded.replace("\u2038", "")
+            var split = clean.length
+            while (split > 0 && clean[split - 1].code < 128) split--
+            val prefix = clean.substring(0, split)
+            val tail = clean.substring(split)
+            val syllables = tail.split(Regex("[\\s']+")).filter { it.isNotEmpty() }
+            if (syllables.isEmpty()) return decoded
+
+            val spec = specProvider()
+            val out = StringBuilder(tail.length + 4)
+            var cursor = 0
+            while (cursor < rawInput.length && (rawInput[cursor] == '\'' || rawInput[cursor].isWhitespace())) {
+                cursor++
+            }
+            for (sIdx in syllables.indices) {
+                val syl = syllables[sIdx]
+                val sylLower = syl.lowercase()
+                if (sIdx > 0) {
+                    var hasQuote = false
+                    while (cursor < rawInput.length && (rawInput[cursor] == '\'' || rawInput[cursor].isWhitespace())) {
+                        if (rawInput[cursor] == '\'') hasQuote = true
+                        cursor++
+                    }
+                    out.append(if (hasQuote) '\'' else ' ')
+                }
+                out.append(syl)
+                if (cursor >= rawInput.length) continue
+                var segEnd = cursor
+                while (segEnd < rawInput.length && rawInput[segEnd] != '\'' && !rawInput[segEnd].isWhitespace()) {
+                    segEnd++
+                }
+                var consumedEnd = -1
+                fun matchPrefix(kIdx: Int, strPos: Int): Boolean {
+                    if (strPos == sylLower.length) {
+                        consumedEnd = kIdx
+                        return true
+                    }
+                    if (kIdx == segEnd) return false
+                    val toks = bindings[rawInput[kIdx]] ?: return false
+                    val ordered = if (toks.size > 1) toks.sortedByDescending { it.length } else toks
+                    for (tok in ordered) {
+                        if (tok.isEmpty()) continue
+                        if (strPos > 0 && spec.isInitialOnlyToken(tok)) continue
+                        if (sylLower.startsWith(tok, strPos)) {
+                            if (matchPrefix(kIdx + 1, strPos + tok.length)) return true
+                        }
+                    }
+                    return false
+                }
+                if (matchPrefix(cursor, 0) && consumedEnd > cursor) {
+                    cursor = consumedEnd
+                } else if (cursor < segEnd) {
+                    cursor++
+                }
+            }
+            var trailingQuote = false
+            while (cursor < rawInput.length && (rawInput[cursor] == '\'' || rawInput[cursor].isWhitespace())) {
+                if (rawInput[cursor] == '\'') trailingQuote = true
+                cursor++
+            }
+            if ((trailingQuote || rawInput.trimEnd { it.isWhitespace() }.endsWith('\'')) &&
+                (out.isEmpty() || out.last() != '\'')
+            ) {
+                out.append('\'')
+            }
+            return prefix + out.toString()
         }
 
         private fun materializeHandleSequence(
@@ -891,7 +906,7 @@ sealed interface MultiKeyProfile {
     companion object {
         /** 當前活躍的多鍵方案配置（由 TextInputManager 按鍵盤類型與 schema 自動切換）。 */
         @Volatile
-        var active: MultiKeyProfile = Hakka12Key
+        var active: MultiKeyProfile = SchemaDriven(id = "schema:12key")
 
         private val schemaDrivenCache = java.util.concurrent.ConcurrentHashMap<String, SchemaDriven>()
         private val dynamicCache = java.util.concurrent.ConcurrentHashMap<String, Dynamic>()

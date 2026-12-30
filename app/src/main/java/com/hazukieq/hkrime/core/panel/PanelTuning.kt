@@ -1,8 +1,7 @@
 package com.hazukieq.hkrime.core.panel
 
 /**
- * 全方案通用候選條與展開面板配額常量（不依賴任何客語 12 鍵專屬策略）。
- * 客語 12 鍵專屬詞典/段組/聯想配額保留在 `core/twelvekey/TwelveKeyTuning.kt`。
+ * 全方案通用候選條與展開面板配額常量（數據驅動，不依賴任何特定方案策略）。
  */
 object PanelTuning {
     /** 固定候選條原料窗口：與全量面板共用同一前 64 條窗口，防止 bar drift。 */

@@ -4,7 +4,6 @@ import android.os.Handler
 import android.os.Looper
 import com.blankj.utilcode.util.ToastUtils
 import com.hazukieq.hkrime.core.multikey.PhonologySpec
-import com.hazukieq.hkrime.core.twelvekey.TwelveKeyPreedit
 import com.hazukieq.hkrime.data.AppPrefs
 import com.hazukieq.hkrime.data.KeyboardLayoutResolver
 import com.hazukieq.hkrime.ime.core.HkrimeService

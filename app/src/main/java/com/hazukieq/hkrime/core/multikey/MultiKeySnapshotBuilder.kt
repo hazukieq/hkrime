@@ -374,7 +374,7 @@ object MultiKeySnapshotBuilder {
         if (phonetics.size < previous.phonetics.size) return null
         val pending = PhoneticSelection.pending(remaining, phonetics)
         // 純 SchemaDriven 模式下禁止在主線程樂觀讀取尚未 flush 的舊引擎 query_sidebar_syllables，
-        // 交由後台 refreshTwelveKey 在數毫秒內原子產出候選/preedit/左列嚴格同幀的真實快照。
+        // 交由後台 refreshMultiKey 在數毫秒內原子產出候選/preedit/左列嚴格同幀的真實快照。
         if (profile is MultiKeyProfile.SchemaDriven && pending.isNotEmpty()) return null
         val binder = CandidateSelection.InputBinder(remaining, 0)
         val pool = if (previous.recommend.isNotEmpty()) previous.recommend else previous.barEntries

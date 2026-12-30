@@ -280,7 +280,8 @@ internal object HkCoreEngineAdapter {
         if (candSess == 0L) return PublishOutcome.SessionFailed
 
         // Step 3: restore flags, tone preferences, fuzzy rules, and table options.
-        val baseLearn = HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS
+        // Personal corpus collection (FLAG_PERSONAL_CORPUS) is OFF by default.
+        val baseLearn = HkCoreNative.FLAG_NEURAL_LEARNING
         if (oldSess != 0L) {
             val preserveMask = HkCoreNative.FLAG_ASCII_MODE or
                 HkCoreNative.FLAG_TRADITIONAL or
@@ -298,7 +299,13 @@ internal object HkCoreEngineAdapter {
                 HkCoreNative.FLAG_AUTO_SPACE
             runCatching { HkCoreNative.sessionSetFlags(candSess, preserveMask, prevFlags) }
         } else {
-            runCatching { HkCoreNative.sessionSetFlags(candSess, baseLearn, baseLearn) }
+            runCatching {
+                HkCoreNative.sessionSetFlags(
+                    candSess,
+                    baseLearn or HkCoreNative.FLAG_PERSONAL_CORPUS,
+                    baseLearn,
+                )
+            }
         }
         applyTonePrefsForSchema(candSess, targetSchemaId)
         if (prevFuzzy.isNotEmpty()) {
@@ -417,7 +424,7 @@ internal object HkCoreEngineAdapter {
         HkCoreNative.sessionSetFlags(
             ptr,
             HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS,
-            HkCoreNative.FLAG_NEURAL_LEARNING or HkCoreNative.FLAG_PERSONAL_CORPUS,
+            HkCoreNative.FLAG_NEURAL_LEARNING,
         )
         applyTonePrefsForSchema(ptr, currentSchemaId)
         if (activeFuzzyRules.isNotEmpty()) {
@@ -659,6 +666,8 @@ internal object HkCoreEngineAdapter {
             "neural_lm" -> setFlag(sess, HkCoreNative.FLAG_NEURAL_LM, value)
             "neural_learning" -> {
                 setFlag(sess, HkCoreNative.FLAG_NEURAL_LEARNING, value)
+            }
+            "personal_corpus" -> {
                 setFlag(sess, HkCoreNative.FLAG_PERSONAL_CORPUS, value)
             }
             "hkrime_neural_mandarin" -> setFlag(sess, HkCoreNative.FLAG_NEURAL_MANDARIN, value)
@@ -753,6 +762,7 @@ internal object HkCoreEngineAdapter {
             if (hadTokenHandles) {
                 when (keycode) {
                     HkCoreNative.KEY_BACKSPACE -> {
+                        lastSnapshotTokens = ""
                         if (appliedSpans.isNotEmpty() &&
                             tokenHandles.length <= appliedSpans.last().tokenCountAtConfirm
                         ) {
@@ -776,6 +786,7 @@ internal object HkCoreEngineAdapter {
                         refreshSnapshot(1)
                     }
                     '\''.code -> {
+                        lastSnapshotTokens = ""
                         if (tokenHandles.isNotEmpty() && tokenHandles.last() != '\'') {
                             tokenHandles.append('\'')
                         }
@@ -803,6 +814,7 @@ internal object HkCoreEngineAdapter {
                 .getOrDefault(false)
             if (ok) {
                 pageNo = 0
+                lastSnapshotTokens = ""
                 if (tokenHandles.last() != '\'') {
                     tokenHandles.append('\'')
                 }
@@ -827,6 +839,7 @@ internal object HkCoreEngineAdapter {
             .getOrDefault(false)
         if (ok) {
             pageNo = 0
+            lastSnapshotTokens = ""
             tokenHandles.append(handleForAtoms(clean))
             // Do NOT call refreshSnapshot(64) synchronously on the UI thread: MultiKeyController
             // decodes asynchronously via enumerateCandidatesRows() immediately after key dispatch.

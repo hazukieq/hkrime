@@ -2,7 +2,6 @@ package com.hazukieq.hkrime.core.panel
 
 import com.hazukieq.hkrime.core.multikey.CandidateSelection
 import com.hazukieq.hkrime.core.multikey.PhoneticSelection
-import com.hazukieq.hkrime.core.twelvekey.foldGroupsForDisplay
 
 /**
  * 通用展開面板左列導航狀態；不持有引擎、preedit、選擇日誌或提交回調。
@@ -54,5 +53,33 @@ internal class PanelNavigation {
     fun resetSelection() {
         activeIndex = 0
         lastRemaining = null
+    }
+}
+
+/**
+ * 客語 12 鍵專屬左列折疊：多音節詞行並進第一個音節的組；推薦組不受影響。
+ * 26 鍵直出方案與非客語多鍵方案嚴禁呼叫此函數（由 [PanelNavigation] 按 [PanelMode] 徹底隔離）。
+ */
+internal fun foldGroupsForDisplay(
+    groups: List<SyllableGroup>,
+): List<PanelDisplayGroup> {
+    val order = LinkedHashMap<String, MutableList<CandidateItem>>()
+    val segments = HashMap<String, Int>()
+    groups.forEach { group ->
+        val tokens = group.reading.split(' ').filter { it.isNotBlank() }
+        val fold = tokens.size > 1 && group.segment > RECOMMEND_SEGMENT
+        val key = if (fold) tokens.first() else group.reading
+        val bucket = order.getOrPut(key) { ArrayList() }
+        if (segments[key] == null) segments[key] = group.segment
+        bucket.addAll(group.items)
+    }
+    return order.map { (reading, items) ->
+        val seen = HashSet<String>()
+        val unique = items.filter { seen.add(it.text) }
+        PanelDisplayGroup(
+            reading = reading,
+            items = unique.sortedBy { if (it.segment == 0) 0 else 1 },
+            segment = segments[reading] ?: -1,
+        )
     }
 }

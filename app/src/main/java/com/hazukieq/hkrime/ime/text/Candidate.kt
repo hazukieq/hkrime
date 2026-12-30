@@ -33,6 +33,7 @@ import android.graphics.drawable.PaintDrawable
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.AttributeSet
+import timber.log.Timber
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -42,6 +43,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import com.hazukieq.hkrime.R
 import com.hazukieq.hkrime.core.Hkrime
+import com.hazukieq.hkrime.ime.CanvasTargets
 import com.hazukieq.hkrime.core.panel.InputPipeline
 import com.hazukieq.hkrime.core.panel.TableDisplayXlit
 import com.hazukieq.hkrime.data.Config
@@ -122,6 +124,31 @@ class Candidate @JvmOverloads constructor(
             .take(limit)
             .toList()
     private var numCandidates: Int = 0
+    internal val targets = CanvasTargets(this, { computedCandidates.size }, { i ->
+        when (val item = computedCandidates.getOrNull(i)) {
+            is ComputedCandidate.Symbol -> CanvasTargets.Target(i, "bar:" + item.arrow, Rect(item.geometry))
+            is ComputedCandidate.Word -> {
+                val rect = Rect(item.geometry)
+                rect.offset(-contentScrollX, 0)
+                val right = if (viewportRight > 0) viewportRight else width
+                if (rect.intersect(0, 0, right, height)) CanvasTargets.Target(i, "bar:word:" + item.word, rect) else null
+            }
+            null -> null
+        }
+    }, ::onCandidateClick)
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        targets.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        (targets.keyboardFocusedVirtualViewId != androidx.customview.widget.ExploreByTouchHelper.INVALID_ID && targets.dispatchKeyEvent(event)) ||
+            super.dispatchKeyEvent(event)
+
+    override fun onFocusChanged(gain: Boolean, direction: Int, previous: android.graphics.Rect?) {
+        super.onFocusChanged(gain, direction, previous)
+        targets.onFocusChanged(gain, direction, previous)
+    }
+
     private var startNum: Int = 0
 
     private var candidateHighlight: PaintDrawable? = null
@@ -312,7 +339,10 @@ class Candidate @JvmOverloads constructor(
      * @param index 候選項序號（從0開始），`-1` 表示選擇當前高亮候選項
      */
     private fun onCandidateClick(index: Int) {
-        if (index !in computedCandidates.indices) return
+        if (index !in computedCandidates.indices) {
+            Timber.w("cand_up_drop reason=index_oob index=%d computedSize=%d", index, computedCandidates.size)
+            return
+        }
         when (val candidate = computedCandidates[index]) {
             is ComputedCandidate.Word -> listener.get()?.onCandidatePressed(index + startNum)
             is ComputedCandidate.Symbol -> listener.get()?.onCandidateSymbolPressed(candidate.arrow)
@@ -369,7 +399,7 @@ class Candidate @JvmOverloads constructor(
             }
             if (!scroller.isFinished) {
                 postInvalidateOnAnimation()
-            }
+            } else targets.invalidateRoot()
         }
     }
 
@@ -606,6 +636,14 @@ class Candidate @JvmOverloads constructor(
      * 每次按鍵/刷新自動歸零滾動偏移。候選為空時切換為工具欄與「收起鍵盤」按鈕。
      */
     private fun updateCandidateWidth() {
+        try {
+            updateCandidateWidthInternal()
+        } finally {
+            targets.invalidateRoot()
+        }
+    }
+
+    private fun updateCandidateWidthInternal() {
         computedCandidates.clear()
         scroller.abortAnimation()
         contentScrollX = 0
@@ -813,8 +851,14 @@ class Candidate @JvmOverloads constructor(
                         }
                     } else if (!dragged) {
                         onCandidateClick(highlightIndex)
+                    } else {
+                        Timber.w(
+                            "cand_up_drop reason=dragged_without_scroll scrolling=%s maxScroll=%d idx=%d",
+                            scrolling, maxContentScrollX, highlightIndex,
+                        )
                     }
                 }
+                if (scrolling) targets.invalidateRoot()
                 highlightIndex = -1
                 dragged = false
                 scrolling = false

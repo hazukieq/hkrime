@@ -58,19 +58,17 @@ class HkrimeApplication : Application() {
             }
             val prefs = AppPrefs.initDefault(this@HkrimeApplication)
             prefs.initDefaultPreferences()
-            // 日誌落盤到公共目錄（/sdcard/hkrime/logs/）：用戶試用後可以直接回傳文件。
-            // 放在 prefs 初始化之後，才能拿到 userDataDir。
-            val logTree = com.hazukieq.hkrime.util.LogFileTree(this@HkrimeApplication)
-            Timber.plant(logTree)
-            // 進程標記供性能門禁隔離當前進程的按鍵延遲樣本。
-            Timber.i("perfgate: process-start t=%d", System.currentTimeMillis())
-            runCatching { com.hazukieq.hkrime.util.LogFileTree.flushNow() }
-            // UI 先行：任何模式下都不在 Application.onCreate 提前預載 TwelveKeyPreedit / Hkrime / NeuralLM，
-            // 避免首幀鍵盤繪製期間搶佔大核與磁盤 I/O；統一由 HkrimeService 在首幀落地後觸發。
-            // 把本進程啟動前後的 logcat 也抓一段寫進文件（release 包同樣有效）。
-            Thread {
-                runCatching { logTree.dumpCurrentLogcat() }
-            }.apply { name = "hkrime-log-head"; isDaemon = true }.start()
+            // Release 包默认关闭磁盘日志与 logcat 采集（零隐私/存储开销），仅 Debug 包落盘排查。
+            if (BuildConfig.DEBUG) {
+                val logTree = com.hazukieq.hkrime.util.LogFileTree(this@HkrimeApplication)
+                Timber.plant(logTree)
+                // 進程標記供性能門禁隔離當前進程的按鍵延遲樣本。
+                Timber.i("perfgate: process-start t=%d", System.currentTimeMillis())
+                runCatching { com.hazukieq.hkrime.util.LogFileTree.flushNow() }
+                Thread {
+                    runCatching { logTree.dumpCurrentLogcat() }
+                }.apply { name = "hkrime-log-head"; isDaemon = true }.start()
+            }
         } catch (e: Exception) {
             e.fillInStackTrace()
             return

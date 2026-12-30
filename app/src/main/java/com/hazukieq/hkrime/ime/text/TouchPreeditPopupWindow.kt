@@ -46,7 +46,7 @@ data class TouchPreeditDisplayState(
 /**
  * 觸屏軟鍵盤模式專用的懸浮窗容器（Android `PopupWindow`）：
  * - **術語邊界**：本類是承載顯示的 **PopupWindow（UI 懸浮窗容器）**，不是 **Preedit（編碼預覽文本模型）**；
- *   Preedit 文本的計算與對齊歸屬 `PreeditPresentation` / `TwelveKeyPreedit`，本類僅負責窗口生命週期、幾何定位與繪製。
+ *   Preedit 文本的計算與對齊歸屬 `PreeditPresentation` / `MultiKeyProfile`，本類僅負責窗口生命週期、幾何定位與繪製。
  * - 與外設鍵盤模式（`ime/hardware` 的 `Hardware*Overlay`）徹底隔離，不承載物理鍵盤懸浮窗；
  * - 所有佈局/尺寸/位置/觸摸滾動策略均由系統鎖定，不再對主題開放自定義參數；
  * - 主題僅提供配色（`text_back_color`、`text_color`、`hilited_text_color`、`hilited_back_color`）與字體。
@@ -116,10 +116,8 @@ class TouchPreeditPopupWindow(private val appContext: Context) {
         val loc = IntArray(2)
         anchor.getLocationOnScreen(loc)
         val x = edgeMarginPx
-        var y = loc[1] - popupH - bottomGapPx
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            y -= BarUtils.getStatusBarHeight()
-        }
+        val y = popupTop(loc[1], popupH, bottomGapPx,
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) BarUtils.getStatusBarHeight() else 0)
         try {
             if (!win.isShowing) {
                 win.width = popupW
@@ -370,6 +368,9 @@ class TouchPreeditPopupWindow(private val appContext: Context) {
     }
 
     companion object {
+        internal fun popupTop(anchorY: Int, height: Int, gap: Int, statusInset: Int): Int =
+            anchorY - height - gap - statusInset
+
         private const val FIXED_TEXT_SIZE_SP = 14f
         private const val FIXED_LETTER_SPACING = 0.04f
         private const val FIXED_PADDING_H_DP = 10

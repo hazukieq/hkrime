@@ -8,12 +8,12 @@
 
 三端统一打包来自 [hazukieq/hkrime-builtin-schemas](https://github.com/hazukieq/hkrime-builtin-schemas) 的 **全部 9 套公开方案**：
 
-- 音码与双拼：`hakka`（高峰客语）、`hakka_general`（高峰客语·通用）、`rime_ice`（雾凇拼音）、`double_pinyin_flypy`（小鹤双拼）
+- 音码与双拼：`hakka`（高峰客语）、`hakka_tone`（高峰客语·带调）、`rime_ice`（雾凇拼音）、`double_pinyin_flypy`（小鹤双拼）
 - 形码与音标：`wubi86`（五笔 86）、`stroke`（五笔画）、`radical_pinyin`（部件拆字）、`ipa_yunlong`（雲龍國際音標）
 - 英文词典方案：`english_us`（美式英语，内置 5.3 万词频排序词库与 5 万条中国现行标准 IPA 音标/词性释义，支持前缀补全、智能自动空格与大小写跟随；桌面端 IBus / Windows 已支持候选 IPA 与底栏实时词性释义）
 
 **共用词典与用户词库机制**（`[lexicon].dict_name` / `user_dict_name`）：
-- `hakka` 与 `hakka_general` 共用同一份编译词典（`build/hakka.hkdict`）与用户词库（`userdb/hakka.hkudb`）。
+- `hakka` 与 `hakka_tone` 共用同一份用户词库（`userdb/hakka.hkudb`）。
 - `rime_ice` 与 `double_pinyin_flypy` 共用同一份编译词典（`build/rime_ice.hkdict`）与用户词库（`userdb/rime_ice.hkudb`）。
 
 在任一关联方案中学习的新词与词频，切换至同组另一方案时自动生效，无需重复学习。
@@ -26,8 +26,7 @@
 
 | 文件 | 用途 | 约体积 |
 |---|---|---|
-| `hakka.klm` | 高峰客语 KenLM 统计语法模型 | 1.2 MB |
-| `zh-hans.klm` | 通用汉语 KenLM 统计语法模型 | 14 MB |
+| `zh-hans.klm` | 通用汉语 5-gram KenLM 统计语法模型（全部音码方案共用） | 18.2 MB |
 | `zh-hans_tlm.bin` | 通用汉语端侧轻量 Transformer 精排模型 | 7.6 MB |
 | `hkhw.bin` | 离线手写识别模型 | 6.1 MB |
 
@@ -74,11 +73,11 @@
 
 - **快捷菜单开关**：可在「常规 → 输入辅助 → 快捷菜单」中关闭悬浮菜单热键，避免与编辑器快捷键冲突。
 - **中英混输开关**：可在「常规 → 输入辅助 → 中英混输」中关闭英文候选，仅保留中文输出。
-- **底栏异步插件与 `Extended` 动态候选插入（Linux `hkrime-ibus`，RFC-0003）**：
+- **底栏异步插件与 `Extended` 动态候选插入（Linux `hkrime-ibus` / Windows `hkrime-win`，RFC-0003）**：
   - 支持通过用户目录 `footer_tools.toml` 声明式配置本地工具白名单（如 `ip` / `uname` / `mem` / `bat`），编码态输入触发词后按 `Tab`（或 `F2`）异步查询并直接将结果插入当前候选页（按 `1–9` 或 `Space` 即时上屏，翻页自动重置，零阻塞打字）。
-- **实验性端侧长句联想（Linux `hkrime-ibus`）**：
+- **实验性端侧长句联想（Linux `hkrime-ibus` / Windows `hkrime-win`）**：
   - 在「常规 → 输入辅助 → 长句联想」与 `F4 → [开关]` 中提供严格三态互斥：`关闭`（默认）/ `Tab 触发`（未上屏编码态中文候选按 `Tab` 动态插入 `[联想]` 补全）/ `自动弹窗`（上屏后自动弹出长句联想窗）。该特性目前仅限桌面端实验，Android 端暂不启用。
-- **设置窗口页面记忆**：`hkrime-setup` 会自动记忆上次停留的页面（`setup_state.json`），再次打开直接回到上次位置。
+- **设置窗口页面记忆**：Linux `hkrime-setup` 与 Windows `HkrimeSettings` 均会自动记忆上次停留的页面（`setup_state.json`），再次打开直接回到上次位置。
 
 ### 2. 系统托盘操作
 

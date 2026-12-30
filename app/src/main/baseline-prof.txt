@@ -27,5 +27,3 @@ HSPLcom/hazukieq/hkrime/core/panel/PanelSnapshot;->**(**)**
 HSPLcom/hazukieq/hkrime/core/multikey/MultiKeyController;->**(**)**
 HSPLcom/hazukieq/hkrime/core/multikey/MultiKeySnapshotBuilder;->**(**)**
 HSPLcom/hazukieq/hkrime/core/multikey/PreeditPresentation;->**(**)**
-HSPLcom/hazukieq/hkrime/core/twelvekey/TwelveKeySnapshotBuilder;->**(**)**
-HSPLcom/hazukieq/hkrime/core/twelvekey/TwelveKeyPreedit;->**(**)**

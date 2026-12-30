@@ -41,6 +41,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.hazukieq.hkrime.R
 import com.hazukieq.hkrime.core.Hkrime
+import com.hazukieq.hkrime.ime.CanvasTargets
 import com.hazukieq.hkrime.data.AppPrefs
 import com.hazukieq.hkrime.data.Config
 import com.hazukieq.hkrime.ime.enums.KeyEventType
@@ -81,6 +82,31 @@ class KeyboardView @JvmOverloads constructor(
     }
 
     private var mKeys: Array<Key>? = null
+    internal val targets = CanvasTargets(this, { mKeys?.size ?: 0 }, { i ->
+        mKeys?.getOrNull(i)?.let { key ->
+            val x = key.x + paddingLeft
+            val y = key.y + paddingTop
+            CanvasTargets.Target(i, "key:" + key.actionId.ifBlank { key.label },
+                android.graphics.Rect(x, y, x + key.width, y + key.height))
+        }
+    }) { i ->
+        val key = mKeys?.getOrNull(i) ?: return@CanvasTargets
+        mKeyboardActionListener?.onPress(key.code)
+        detectAndSendKey(i, key.x + key.width / 2, key.y + key.height / 2, android.os.SystemClock.uptimeMillis())
+    }
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        targets.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        (targets.keyboardFocusedVirtualViewId != androidx.customview.widget.ExploreByTouchHelper.INVALID_ID && targets.dispatchKeyEvent(event)) ||
+            super.dispatchKeyEvent(event)
+
+    override fun onFocusChanged(gain: Boolean, direction: Int, previous: android.graphics.Rect?) {
+        super.onFocusChanged(gain, direction, previous)
+        targets.onFocusChanged(gain, direction, previous)
+    }
+
 
     /** Listener for [OnKeyboardActionListener]. */
     private var mKeyboardActionListener: OnKeyboardActionListener? = null
@@ -302,6 +328,7 @@ class KeyboardView @JvmOverloads constructor(
             mRepeatKeyIndex = NOT_A_KEY
             mKeyboard = value
             mKeys = value?.keys?.toTypedArray()
+            targets.invalidateRoot()
             setKeyboardBackground()
             requestLayout()
             mLastComposingForKeys = Hkrime.isComposing()

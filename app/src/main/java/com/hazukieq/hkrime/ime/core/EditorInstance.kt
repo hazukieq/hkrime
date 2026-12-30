@@ -8,18 +8,29 @@ import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import com.hazukieq.hkrime.core.Hkrime
+import com.hazukieq.hkrime.core.multikey.CompositionSession.EditorIdentity
 import com.hazukieq.hkrime.data.AppPrefs
 import com.hazukieq.hkrime.ime.enums.InlineModeType
 import com.hazukieq.hkrime.ime.text.TextInputManager
 import timber.log.Timber
 
-class EditorInstance(private val ims: InputMethodService) {
+class EditorInstance internal constructor(
+    private val connection: () -> InputConnection?,
+    private val info: () -> EditorInfo?,
+    private val commit: (String, EditorIdentity, () -> Boolean) -> Boolean,
+    private val ims: InputMethodService? = null,
+) {
+    constructor(service: InputMethodService) : this(
+        { service.currentInputConnection }, { service.currentInputEditorInfo },
+        { text, editor, write -> (service as HkrimeService).textInputManager.commitEditorText(text, editor, write) },
+        service,
+    )
 
     val prefs get() = AppPrefs.defaultInstance()
     val inputConnection: InputConnection?
-        get() = ims.currentInputConnection
+        get() = connection()
     val editorInfo: EditorInfo?
-        get() = ims.currentInputEditorInfo
+        get() = info()
     val cursorCapsMode: Int
         get() {
             val ic = inputConnection ?: return 0
@@ -98,12 +109,12 @@ class EditorInstance(private val ims: InputMethodService) {
 
     private fun commitToEditor(text: CharSequence): Boolean {
         val ic = inputConnection ?: return false
-        if (!textInputManager.commitEditorText(text.toString(),
-                com.hazukieq.hkrime.core.multikey.CompositionSession.EditorIdentity(editorInfo, ic)) { ic.commitText(text, 1) }) return false
+        if (!commit(text.toString(),
+                EditorIdentity(editorInfo, ic)) { ic.commitText(text, 1) }) return false
         lastCommittedText = text
         lastInlineComposingText = ""
         recordUndoInsert(text.toString())
-        com.hazukieq.hkrime.util.SentenceCorpusRecorder.onCommitText(
+        if (ims != null) com.hazukieq.hkrime.util.SentenceCorpusRecorder.onCommitText(
             text, editorInfo, Hkrime.getSchemaId(),
         )
         runCatching { ic.clearMetaKeyStates(KeyEvent.getModifierMetaStateMask()) }
@@ -115,8 +126,8 @@ class EditorInstance(private val ims: InputMethodService) {
      */
     @JvmOverloads
     fun commitEngineText(updateUi: Boolean = true): Boolean {
-        if ((textInputManager.isMultiKeyMode() && !Hkrime.isAsciiMode()) || textInputManager.hasTwelveKeySession()) {
-            return textInputManager.consumeTwelveKeyEngineCommit()
+        if ((textInputManager.isMultiKeyMode() && !Hkrime.isAsciiMode()) || textInputManager.hasMultiKeySession()) {
+            return textInputManager.consumeMultiKeyEngineCommit()
         }
         val ret = Hkrime.getCommit()
         if (ret) {
@@ -134,36 +145,34 @@ class EditorInstance(private val ims: InputMethodService) {
         val isHwMode = (ims as? HkrimeService)?.isHardwareKeyboardModeActive == true
         val ic = inputConnection ?: return
         val inlineMode = if (isHwMode) prefs.keyboard.hwInlinePreedit else prefs.keyboard.inlinePreedit
-        val isMultiKey = !isHwMode && (textInputManager.isMultiKeyMode() || textInputManager.hasTwelveKeySession())
-        val composingText = when (inlineMode) {
-            InlineModeType.INLINE_PREVIEW ->
-                if (isMultiKey) {
-                    val inp = Hkrime.getInput().orEmpty()
-                    val preview = com.hazukieq.hkrime.core.multikey.PreeditPresentation.currentPreviewOrNull(inp)
-                    if (preview == null) {
-                        val fallback = Hkrime.getComposingText().orEmpty()
-                        if (fallback.isEmpty()) return
-                        fallback
-                    } else {
-                        preview
-                    }
-                } else {
-                    Hkrime.getComposingText()
-                }
-            InlineModeType.INLINE_COMPOSITION ->
-                com.hazukieq.hkrime.core.panel.TableDisplayXlit.apply(
-                    Hkrime.getSchemaId(),
-                    Hkrime.getCompositionText().orEmpty(),
-                )
-            else -> ""
+        val isMultiKey = !isHwMode && (textInputManager.isMultiKeyMode() || textInputManager.hasMultiKeySession())
+        updateInline(ic, inlineMode, preview = {
+            if (isMultiKey) {
+                val inp = Hkrime.getInput().orEmpty()
+                com.hazukieq.hkrime.core.multikey.PreeditPresentation.currentPreviewOrNull(inp)
+                    ?: Hkrime.getComposingText().orEmpty().ifEmpty { return }
+            } else Hkrime.getComposingText()
+        }, composition = {
+            com.hazukieq.hkrime.core.panel.TableDisplayXlit.apply(
+                Hkrime.getSchemaId(), Hkrime.getCompositionText().orEmpty(),
+            )
+        })
+    }
+
+    internal inline fun updateInline(
+        ic: InputConnection, mode: InlineModeType, preview: () -> String?, composition: () -> String?,
+    ) {
+        val composingText = when (mode) {
+            InlineModeType.INLINE_PREVIEW -> preview()
+            InlineModeType.INLINE_COMPOSITION -> composition()
+            InlineModeType.INLINE_NONE -> ""
         }.orEmpty()
         // 快速路徑：INLINE_NONE 或空串且上次已清空，跳過昂貴的同步 Binder IPC（getSelectedText）
         if (composingText.isEmpty() && lastInlineComposingText.isEmpty()) return
         if (composingText == lastInlineComposingText) return
         // 短路求值：composingText 非空時絕不呼叫阻塞式 ic.getSelectedText(0)
         if (composingText.isNotEmpty() || ic.getSelectedText(0).isNullOrEmpty()) {
-            ic.setComposingText(composingText, 1)
-            lastInlineComposingText = composingText
+            if (ic.setComposingText(composingText, 1)) lastInlineComposingText = composingText
         }
     }
 
@@ -339,10 +348,10 @@ class EditorInstance(private val ims: InputMethodService) {
         if (metaState == 0) {
             if (keyEventCode == KeyEvent.KEYCODE_DEL) {
                 repeat(count) {
-                    com.hazukieq.hkrime.util.SentenceCorpusRecorder.onBackspace()
+                    if (ims != null) com.hazukieq.hkrime.util.SentenceCorpusRecorder.onBackspace()
                 }
             } else if (keyEventCode == KeyEvent.KEYCODE_ENTER) {
-                com.hazukieq.hkrime.util.SentenceCorpusRecorder.onEditorBoundary()
+                if (ims != null) com.hazukieq.hkrime.util.SentenceCorpusRecorder.onEditorBoundary()
             }
         }
         return true

@@ -17,7 +17,7 @@ import org.junit.Test
 class ColdStartLayoutResolutionTest {
 
     @Test
-    fun freshInstallResolvesHakkaAndHakka12KeyNeverLetter() {
+    fun freshInstallResolvesHakkaAnd12KeyNeverLetter() {
         val sid = KeyboardLayoutResolver.resolveColdStartSchemaId(
             savedSchemaId = "",
             enabledSchemas = emptyList(),

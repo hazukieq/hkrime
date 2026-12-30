@@ -6,7 +6,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import com.hazukieq.hkrime.core.Hkrime
-import com.hazukieq.hkrime.core.twelvekey.TwelveKeyPreedit
 import com.hazukieq.hkrime.core.multikey.CandidateSelection
 import com.hazukieq.hkrime.core.multikey.CompositionInput
 import com.hazukieq.hkrime.core.multikey.CompositionSession
@@ -92,7 +91,7 @@ class TextInputManager private constructor() :
     private fun activePipelineLogTag(): String {
         val active = MultiKeyProfile.active
         return when {
-            active == MultiKeyProfile.Hakka12Key || active.id == "schema:12key" -> "hakka12"
+            active.id == "schema:12key" -> "hakka12"
             active == MultiKeyProfile.Mandarin9Key || active.id == "schema:9key" -> "p9key"
             else -> "multikey"
         }
@@ -236,7 +235,7 @@ class TextInputManager private constructor() :
             keyboardView = mainKeyboardView,
             sidebarView = uiBinding.main.keyboardSyllableSidebar,
         ).also { sidebar ->
-            sidebar.onConfirmPhonetic = { reading, initialOnly, key -> confirmTwelveKeyPhonetic(reading, initialOnly, key) }
+            sidebar.onConfirmPhonetic = { reading, initialOnly, key -> confirmMultiKeyPhonetic(reading, initialOnly, key) }
             sidebar.onInitialLetter = { letter -> onInitialLetter(letter) }
             sidebar.onPressFeedback = { onPress(0) }
             sidebar.onCommitPunctuation = { punct ->
@@ -271,7 +270,7 @@ class TextInputManager private constructor() :
             railDivider = b.panelRailDivider,
         ).also { controller ->
             controller.onPickCandidate = { item -> onPickPanelCandidate(item) }
-            controller.onConfirmPhonetic = { reading, initialOnly, key -> confirmTwelveKeyPhonetic(reading, initialOnly, key) }
+            controller.onConfirmPhonetic = { reading, initialOnly, key -> confirmMultiKeyPhonetic(reading, initialOnly, key) }
             controller.onInitialLetter = { letter -> onInitialLetter(letter) }
             controller.onDirectRailFilter = { filter, reading -> applyDirectRailFilter(filter, reading) }
             controller.onLoadAll = { loadAllPanelCandidates() }
@@ -470,7 +469,7 @@ class TextInputManager private constructor() :
     fun openHandwritingPanel(canvasRect: android.graphics.Rect? = null) {
         val rect = canvasRect ?: runCatching { service.keyboardSwitcher?.currentKeyboard?.handwritingCanvasRect }.getOrNull()
         val controller = ensureHandwritingPanelController() ?: return
-        cancelTwelveKeyCompositionAndClearUi()
+        cancelMultiKeyCompositionAndClearUi()
         hideCandidatePanel()
         quickSheetPanelController?.takeIf { it.isShown }?.hide()
         controller.show(rect)
@@ -569,7 +568,7 @@ class TextInputManager private constructor() :
     /**
      * 統一刷新：面板已顯示或要求顯示時傳 full=true，確保連續選字後仍有完整分組。
      */
-    private fun refreshTwelveKey() {
+    private fun refreshMultiKey() {
         multiKeyController?.phonetics = composition.phonetics
         multiKeyController?.refresh(
             immediate = true,
@@ -581,7 +580,7 @@ class TextInputManager private constructor() :
     fun onSyllableSortChanged() {
         multiKeyController?.invalidateForOptions()
         if (isMultiKeyMode() && (composition.active || Hkrime.isComposing())) {
-            refreshTwelveKey()
+            refreshMultiKey()
         }
     }
 
@@ -767,7 +766,7 @@ class TextInputManager private constructor() :
             if (!locked) return@launch
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                 service.updateComposing()
-                refreshTwelveKey()
+                refreshMultiKey()
             }
         }
     }
@@ -776,7 +775,7 @@ class TextInputManager private constructor() :
      * 左列音節行：確認一段完整音節（消費實際匹配跨度）。
      * 字母行統一走 [onInitialLetter]：還有待確認碼就確認首拼，否則替換最後一段的首拼。
      */
-    private fun confirmTwelveKeyPhonetic(reading: String, initialOnly: Boolean, contextKey: String) {
+    private fun confirmMultiKeyPhonetic(reading: String, initialOnly: Boolean, contextKey: String) {
         withEngineLock {
             if (!isMultiKeyMode()) return@withEngineLock
             multiKeyController?.flushPendingRestoreLocked()
@@ -788,7 +787,7 @@ class TextInputManager private constructor() :
                 composition.phonetics.size,
             )
             if (!CandidateSelection.isCurrent(contextKey, expectedKey)) {
-                refreshTwelveKey()
+                refreshMultiKey()
                 return@withEngineLock
             }
             if (!composition.confirmPhonetic(reading, initialOnly)) return@withEngineLock
@@ -827,7 +826,7 @@ class TextInputManager private constructor() :
         } else {
             service.updateComposing()
         }
-        refreshTwelveKey()
+        refreshMultiKey()
     }
 
     /** 統一多鍵樂觀瞬時快照（客語 12 鍵、普通話 9 鍵及後續多鍵方案共用同一構建器）。 */
@@ -883,7 +882,7 @@ class TextInputManager private constructor() :
         panelWanted = true
         if (isMultiKeyMode()) {
             // 保持鍵盤可見，完整快照到達才展示面板，不在主線程同步枚舉。
-            refreshTwelveKey()
+            refreshMultiKey()
         } else {
             refreshDirectPanel(showIfHidden = true, preserveReading = false, reason = "show")
         }
@@ -1075,18 +1074,24 @@ class TextInputManager private constructor() :
     private var rawEngineCommitAllowed = false
 
     /** 所有 12 鍵來源先證實消費範圍，再寫同一份選擇日誌。 */
-    private fun chooseTwelveKey(item: CandidateItem, contextKey: String, origin: CompositionSession.Origin) {
+    private fun chooseMultiKey(item: CandidateItem, contextKey: String, origin: CompositionSession.Origin) {
         withEngineLock {
             multiKeyController?.flushPendingRestoreLocked()
             if (!composition.bindEditor(currentEditorIdentity())) {
-                cancelTwelveKeyComposition()
-                refreshTwelveKey()
+                Timber.w("bar_tap_drop reason=bindEditor_mismatch origin=%s text=%s", origin, item.text)
+                cancelMultiKeyComposition()
+                refreshMultiKey()
                 return@withEngineLock
             }
             val local = EngineLocalState.read()
             val actualKey = multiKeyController?.contextKey(local).orEmpty()
             if (!CandidateSelection.isCurrent(contextKey, actualKey) || local.remaining.isEmpty()) {
-                refreshTwelveKey()
+                Timber.w(
+                    "bar_tap_drop reason=stale_context origin=%s text=%s expected=%s actual=%s remaining=%s",
+                    origin, item.text, contextKey.replace('\u0000', '|'), actualKey.replace('\u0000', '|'), local.remaining,
+                )
+                multiKeyController?.invalidateForEngine()
+                refreshMultiKey()
                 return@withEngineLock
             }
             // 標點/符號不是 12 鍵碼串，沒有可證實的碼位消費：交引擎選中並提交。
@@ -1096,7 +1101,7 @@ class TextInputManager private constructor() :
             }
             val consumed = CandidateSelection.consumedEnd(item, local.remaining, origin) ?: run {
                 Timber.w("%s: unresolved selection text=%s reading=%s", activePipelineLogTag(), item.text, item.comment)
-                refreshTwelveKey()
+                refreshMultiKey()
                 return@withEngineLock
             }
             Timber.i(
@@ -1114,9 +1119,23 @@ class TextInputManager private constructor() :
                 }
             }
             // 原生部分選中不應與 App 日誌並存；保留原碼，退格仍可交引擎撤回。
-            if (local.consumedEnd != 0) { refreshTwelveKey(); return@withEngineLock }
+            if (local.consumedEnd != 0) {
+                Timber.w(
+                    "bar_tap_drop reason=native_consumed_nonzero origin=%s text=%s consumedEnd=%d remaining=%s",
+                    origin, item.text, local.consumedEnd, local.remaining,
+                )
+                refreshMultiKey()
+                return@withEngineLock
+            }
             composition.input(local.remaining)
-            if (!composition.pick(item.text, item.inputSpan!!.reading, consumed, origin)) return@withEngineLock
+            if (!composition.pick(item.text, item.inputSpan!!.reading, consumed, origin)) {
+                Timber.w(
+                    "bar_tap_drop reason=composition_pick_rejected origin=%s text=%s consumed=%d remaining=%s phonetics=%s completed=%s",
+                    origin, item.text, consumed, composition.remaining, composition.phonetics, composition.completed() != null,
+                )
+                refreshMultiKey()
+                return@withEngineLock
+            }
             preservePanelReading = true
             multiKeyController?.invalidateForEngine()
             PreeditPresentation.invalidate(composition.selectedText, composition.phonetics)
@@ -1128,7 +1147,7 @@ class TextInputManager private constructor() :
                         Hkrime.recordCorrection(item.text, topBarBeforePick.text)
                     }
                 }
-                restoreTwelveKeyCode(composition.remaining)
+                restoreMultiKeyCode(composition.remaining)
             } else {
                 // 僅單段整選時走原生 select_candidate；多段拼接（如 碳+基+米）若對末段提前 select_candidate
                 // 會把末段逆序寫在前面，且前序片段走 learnPhrase 不記相鄰 bigram（導致高頻二元組自動成詞永不觸發）。
@@ -1165,20 +1184,20 @@ class TextInputManager private constructor() :
             }
             setSegmentAnchor(composition.selectedText.lastOrNull())
             service.updateComposing()
-            refreshTwelveKey()
+            refreshMultiKey()
         }
     }
 
     /** 非碼串（標點/符號）候選：不記選擇日誌，交引擎選中並立即提交。 */
     private fun selectEngineCandidate(item: CandidateItem) {
         if (item.index < 0) {
-            refreshTwelveKey()
+            refreshMultiKey()
             return
         }
         val ok = runCatching { Hkrime.select_candidate(item.index) }.getOrDefault(false)
         if (!ok) {
             Timber.w("%s: engine candidate %d not selectable", activePipelineLogTag(), item.index)
-            refreshTwelveKey()
+            refreshMultiKey()
             return
         }
         runCatching { Hkrime.getContexts() }
@@ -1186,7 +1205,7 @@ class TextInputManager private constructor() :
         rawEngineCommitAllowed = true
         activeEditorInstance.commitEngineText()
         service.updateComposing()
-        refreshTwelveKey()
+        refreshMultiKey()
     }
 
     private fun commitCompletedSelection(nativeSelectedLastPick: Boolean = false) {
@@ -1234,7 +1253,7 @@ class TextInputManager private constructor() :
         withEngineLock {
             val editor = currentEditorIdentity()
             if (!composition.bindEditor(editor)) {
-                cancelTwelveKeyComposition()
+                cancelMultiKeyComposition()
                 composition.bindEditor(editor)
             }
         }
@@ -1243,7 +1262,7 @@ class TextInputManager private constructor() :
     fun commitEditorText(text: String, editor: CompositionSession.EditorIdentity, write: () -> Boolean): Boolean = withEngineLock {
         if (!editor.same(currentEditorIdentity())) return@withEngineLock false
         if (!composition.belongsTo(editor)) {
-            cancelTwelveKeyComposition()
+            cancelMultiKeyComposition()
             return@withEngineLock false
         }
         if (!composition.active) {
@@ -1257,7 +1276,7 @@ class TextInputManager private constructor() :
         true
     }
 
-    private fun restoreTwelveKeyCode(code: String) {
+    private fun restoreMultiKeyCode(code: String) {
         multiKeyController?.phonetics = composition.phonetics
         Hkrime.setProperty(com.hazukieq.hkrime.core.multikey.InitialDisambiguation.PROPERTY,
             com.hazukieq.hkrime.core.multikey.PhoneticSelection.constraint(composition.phonetics))
@@ -1265,7 +1284,7 @@ class TextInputManager private constructor() :
     }
 
     /** 原生 buffer 不等同於使用者完成選擇。拒絕意外提交並還原待選碼。 */
-    fun consumeTwelveKeyEngineCommit(): Boolean = withEngineLock {
+    fun consumeMultiKeyEngineCommit(): Boolean = withEngineLock {
         val committed = Hkrime.getCommit()
         val allowRaw = rawEngineCommitAllowed
         rawEngineCommitAllowed = false
@@ -1273,11 +1292,11 @@ class TextInputManager private constructor() :
             activeEditorInstance.commitText(Hkrime.getCommitText(), false)
         } else if (committed) {
             Timber.w("%s: blocked unsolicited engine commit; remaining=%s", activePipelineLogTag(), composition.remaining)
-            restoreTwelveKeyCode(composition.remaining)
+            restoreMultiKeyCode(composition.remaining)
         } else {
             val actual = Hkrime.getInput().orEmpty()
             when {
-                actual.isEmpty() && composition.remaining.isNotEmpty() -> restoreTwelveKeyCode(composition.remaining)
+                actual.isEmpty() && composition.remaining.isNotEmpty() -> restoreMultiKeyCode(composition.remaining)
                 // 標點/符號不是碼串：不進 12 鍵選擇日誌，等用戶明確點選後直通提交。
                 !CompositionInput.isCodeString(actual) -> composition.cancel()
                 else -> composition.input(actual)
@@ -1288,16 +1307,16 @@ class TextInputManager private constructor() :
         committed
     }
 
-    fun hasTwelveKeySession(): Boolean = composition.active
+    fun hasMultiKeySession(): Boolean = composition.active
 
     /** 在引擎處理按鍵前保存預期碼，防止 auto_commit 清空後無法恢復剛按的鍵。 */
-    fun beforeTwelveKeyEngineKey(event: IntArray) {
+    fun beforeMultiKeyEngineKey(event: IntArray) {
         if (!isMultiKeyMode() || Hkrime.isAsciiMode() || event.isEmpty()) return
         if (event.size > 1 && event[1] and Hkrime.META_RELEASE_ON != 0) return
         onEditorSessionChanged()
         multiKeyController?.flushPendingRestoreLocked()
         if (Hkrime.getInput().isNullOrEmpty() && composition.remaining.isNotEmpty()) {
-            restoreTwelveKeyCode(composition.remaining)
+            restoreMultiKeyCode(composition.remaining)
         }
         val code = Hkrime.getInput().orEmpty()
         val caret = runCatching { Hkrime.getCaretPos() }.getOrDefault(code.length)
@@ -1310,10 +1329,10 @@ class TextInputManager private constructor() :
     }
 
     /** 軟鍵盤與實體鍵盤共用；回車/空格只選一次，不強制提交尾碼。 */
-    fun handleTwelveKeyKey(keyCode: Int): Boolean {
+    fun handleMultiKeyKey(keyCode: Int): Boolean {
         if (!isMultiKeyMode() || (!composition.active && !Hkrime.isComposing())) return false
         if (keyCode == KeyEvent.KEYCODE_ESCAPE || keyCode == KeyEvent.KEYCODE_BACK) {
-            cancelTwelveKeyComposition()
+            cancelMultiKeyComposition()
             service.updateComposing()
             return true
         }
@@ -1337,18 +1356,18 @@ class TextInputManager private constructor() :
                     } else if (multiKeyController == null) {
                         service.updateComposing()
                     }
-                    refreshTwelveKey()
+                    refreshMultiKey()
                     return true
                 }
                 // 意外走到原碼變化分支（防禦性兜底）：同步還原引擎原碼
                 withEngineLock {
-                    restoreTwelveKeyCode(rem)
+                    restoreMultiKeyCode(rem)
                     multiKeyController?.invalidateForEngine()
                     PreeditPresentation.invalidate(composition.selectedText, composition.phonetics)
                     preservePanelReading = true
                 }
                 service.updateComposing()
-                refreshTwelveKey()
+                refreshMultiKey()
                 return true
             }
             var prevRemaining = ""
@@ -1364,7 +1383,7 @@ class TextInputManager private constructor() :
                     if (rem != prevRemaining) {
                         // 撤銷了選字（剩餘原碼已變化）：同步還原引擎原碼並使舊緩存失效，
                         // 防止樂觀快照閃出舊尾碼候選，也避免連按退格或按鍵釋放時讀到過期輸入。
-                        restoreTwelveKeyCode(rem)
+                        restoreMultiKeyCode(rem)
                         multiKeyController?.invalidateForEngine()
                     } else {
                         // 僅撤銷拼音確認（原碼未變）：保留瞬時緩存/樂觀切換體驗，後台重放約束。
@@ -1380,7 +1399,7 @@ class TextInputManager private constructor() :
             val full = panelWanted || isCandidatePanelShown()
             if (rem != prevRemaining) {
                 service.updateComposing()
-                refreshTwelveKey()
+                refreshMultiKey()
                 return true
             }
             val instant = multiKeyController?.lookupCached(rem, confirmed, full)
@@ -1390,19 +1409,29 @@ class TextInputManager private constructor() :
             } else if (multiKeyController == null) {
                 service.updateComposing()
             }
-            refreshTwelveKey()
+            refreshMultiKey()
+            return true
+        }
+        if (keyCode in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9) {
+            val idx = keyCode - KeyEvent.KEYCODE_1
+            val item = currentSnapshot.barItems.getOrNull(idx)
+            if (item != null) {
+                chooseMultiKey(item, currentSnapshot.contextKey, CompositionSession.Origin.BAR)
+            } else {
+                refreshMultiKey()
+            }
             return true
         }
         if (keyCode != KeyEvent.KEYCODE_SPACE && keyCode != KeyEvent.KEYCODE_ENTER) return false
         if (composition.remaining.isEmpty() && composition.confirmSelected()) {
             commitCompletedSelection()
             service.updateComposing()
-            refreshTwelveKey()
+            refreshMultiKey()
             return true
         }
         val origin = if (keyCode == KeyEvent.KEYCODE_SPACE) CompositionSession.Origin.SPACE else CompositionSession.Origin.RETURN
         val item = currentSnapshot.barItems.firstOrNull()
-        if (item != null) chooseTwelveKey(item, currentSnapshot.contextKey, origin) else refreshTwelveKey()
+        if (item != null) chooseMultiKey(item, currentSnapshot.contextKey, origin) else refreshMultiKey()
         return true
     }
 
@@ -1467,7 +1496,7 @@ class TextInputManager private constructor() :
         return false
     }
 
-    fun cancelTwelveKeyComposition() {
+    fun cancelMultiKeyComposition() {
         withEngineLock {
             val hadSession = composition.active || isMultiKeyMode()
             composition.cancel()
@@ -1481,9 +1510,9 @@ class TextInputManager private constructor() :
     }
 
     /** 取消多鍵組合並同步清空候選條、左側音節欄與編碼預覽（用於切入符號/編輯/剪貼板等覆蓋面板）。 */
-    private fun cancelTwelveKeyCompositionAndClearUi() {
+    private fun cancelMultiKeyCompositionAndClearUi() {
         if (!composition.active) return
-        cancelTwelveKeyComposition()
+        cancelMultiKeyComposition()
         onMultiKeySnapshot(PanelSnapshot.EMPTY)
         service.updateComposing()
     }
@@ -1497,14 +1526,14 @@ class TextInputManager private constructor() :
             return
         }
         if (activeInputPipeline().isDirect) { pickDirectPanelCandidate(item); return }
-        if (item.contextKey != currentSnapshot.contextKey) { refreshTwelveKey(); return }
+        if (item.contextKey != currentSnapshot.contextKey) { refreshMultiKey(); return }
         val fallback = currentSnapshot.fallback
         if (fallback != null && item.index < 0 && item.segment == -1 && item.text == fallback.letters) {
-            chooseTwelveKey(CandidateSelection.fallback(item.text, currentSnapshot.remaining),
+            chooseMultiKey(CandidateSelection.fallback(item.text, currentSnapshot.remaining),
                 item.contextKey, CompositionSession.Origin.FALLBACK)
             return
         }
-        chooseTwelveKey(
+        chooseMultiKey(
             CandidateItem(
                 item.text,
                 item.comment,
@@ -1616,7 +1645,7 @@ class TextInputManager private constructor() :
                 suppressSnapshotRefresh = false
                 return
             }
-            refreshTwelveKey()
+            refreshMultiKey()
             return
         }
         if (!Hkrime.isComposing()) {
@@ -1685,7 +1714,7 @@ class TextInputManager private constructor() :
     }
 
     override fun onDestroy() {
-        cancelTwelveKeyComposition()
+        cancelMultiKeyComposition()
         clipChangeListener?.let { listener ->
             runCatching {
                 val cm = service.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -1718,7 +1747,7 @@ class TextInputManager private constructor() :
         lastKeyAtNs = 0L
         // 新輸入框/新會話：面板狀態一律復位，否則會留下「鍵盤被 GONE、面板空的」灰塊
         if (!restarting) {
-            cancelTwelveKeyComposition()
+            cancelMultiKeyComposition()
             handwritingPanelController?.clearCanvasAndCandidates()
         }
         hideCandidatePanel()
@@ -1799,7 +1828,7 @@ class TextInputManager private constructor() :
         if (service.isHardwareKeyboardModeActive) return
         when (option) {
             "ascii_mode" -> {
-                if (value && composition.active) cancelTwelveKeyComposition()
+                if (value && composition.active) cancelMultiKeyComposition()
             }
             "_hide_candidate" -> {
                 candidateRoot?.visibility = if (!value) View.VISIBLE else View.GONE
@@ -1836,7 +1865,7 @@ class TextInputManager private constructor() :
         multiKeyController?.invalidateForOptions()
         PreeditPresentation.invalidate(composition.selectedText, composition.phonetics)
         if (isMultiKeyMode()) {
-            if (Hkrime.isComposing()) refreshTwelveKey()
+            if (Hkrime.isComposing()) refreshMultiKey()
         } else if (isCandidatePanelShown() || panelWanted) {
             lastDirectContextKey = ""
             refreshDirectPanel(showIfHidden = !isCandidatePanelShown(), preserveReading = true, reason = "option")
@@ -1913,7 +1942,7 @@ class TextInputManager private constructor() :
         when (event.code) {
             KeyEvent.KEYCODE_SWITCH_CHARSET -> { // Switch status
                 if (event.toggle == "ascii_mode" && !Hkrime.isAsciiMode() && composition.active) {
-                    cancelTwelveKeyComposition()
+                    cancelMultiKeyComposition()
                 }
                 Hkrime.toggleOption(event.toggle)
                 activeEditorInstance.commitEngineText()
@@ -1924,7 +1953,7 @@ class TextInputManager private constructor() :
                     return
                 }
                 if (EditPanelController.isEditSelect(event.select)) {
-                    cancelTwelveKeyCompositionAndClearUi()
+                    cancelMultiKeyCompositionAndClearUi()
                     hideCandidatePanel()
                     handwritingPanelController?.takeIf { it.isShown }?.hide()
                     ensureEditPanelController()?.show()
@@ -1932,7 +1961,7 @@ class TextInputManager private constructor() :
                 }
                 val symbolTab = SymbolPanelController.mapSelectToInitialTab(event.select)
                 if (symbolTab != null) {
-                    cancelTwelveKeyCompositionAndClearUi()
+                    cancelMultiKeyCompositionAndClearUi()
                     hideCandidatePanel()
                     handwritingPanelController?.takeIf { it.isShown }?.hide()
                     ensureSymbolPanelController()?.show(symbolTab)
@@ -1952,7 +1981,7 @@ class TextInputManager private constructor() :
                 quickSheetPanelController?.hide()
                 keyboardSwitcher.switchToKeyboard(targetSelect)
                 if (!isMultiKeyMode() && composition.active) {
-                    cancelTwelveKeyComposition()
+                    cancelMultiKeyComposition()
                 }
                 /** Set ascii mode according to keyboard's settings, can not place into [Hkrime.handleNotification] */
                 Hkrime.setOption("ascii_mode", keyboardSwitcher.asciiMode)
@@ -1991,7 +2020,7 @@ class TextInputManager private constructor() :
                     // 12 鍵 /、：在組字中切換候選面板，主題對應 Panel_toggle 事件。
                     toggleCandidatePanel()
                 } else if (event.command == "symbol_panel") {
-                    cancelTwelveKeyCompositionAndClearUi()
+                    cancelMultiKeyCompositionAndClearUi()
                     hideCandidatePanel()
                     ensureSymbolPanelController()?.show(event.option)
                 } else {
@@ -2028,7 +2057,7 @@ class TextInputManager private constructor() :
             onEditorSessionChanged()
             multiKeyController?.flushPendingRestoreLocked()
             if (Hkrime.getInput().isNullOrEmpty() && composition.remaining.isNotEmpty()) {
-                restoreTwelveKeyCode(composition.remaining)
+                restoreMultiKeyCode(composition.remaining)
             }
             val currentLen = maxOf(
                 Hkrime.getInput().orEmpty().length,
@@ -2248,11 +2277,16 @@ class TextInputManager private constructor() :
         val snapshot = currentSnapshot
         val item = snapshot.barItems.getOrNull(index)
         if (item != null) {
-            chooseTwelveKey(item, snapshot.contextKey, CompositionSession.Origin.BAR)
+            chooseMultiKey(item, snapshot.contextKey, CompositionSession.Origin.BAR)
         } else if (index == snapshot.barItems.size && snapshot.fallback != null) {
-            chooseTwelveKey(
+            chooseMultiKey(
                 CandidateSelection.fallback(snapshot.fallback.letters, snapshot.remaining),
                 snapshot.contextKey, CompositionSession.Origin.FALLBACK,
+            )
+        } else {
+            Timber.w(
+                "bar_tap_drop reason=bar_item_oob index=%d barSize=%d hasFallback=%s ctx=%s",
+                index, snapshot.barItems.size, snapshot.fallback != null, snapshot.contextKey.replace('\u0000', '|'),
             )
         }
     }
@@ -2293,7 +2327,7 @@ class TextInputManager private constructor() :
             controller.hide()
             return
         }
-        cancelTwelveKeyCompositionAndClearUi()
+        cancelMultiKeyCompositionAndClearUi()
         hideCandidatePanel()
         handwritingPanelController?.takeIf { it.isShown }?.hide()
         controller.show(mode)
@@ -2305,7 +2339,7 @@ class TextInputManager private constructor() :
             controller.hide()
             return
         }
-        cancelTwelveKeyCompositionAndClearUi()
+        cancelMultiKeyCompositionAndClearUi()
         hideCandidatePanel()
         handwritingPanelController?.takeIf { it.isShown }?.hide()
         controller.show()
@@ -2317,7 +2351,7 @@ class TextInputManager private constructor() :
             controller.hide()
             return
         }
-        cancelTwelveKeyCompositionAndClearUi()
+        cancelMultiKeyCompositionAndClearUi()
         hideCandidatePanel()
         handwritingPanelController?.takeIf { it.isShown }?.hide()
         controller.show()

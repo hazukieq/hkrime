@@ -25,35 +25,31 @@ class PipelineBoundaryTest {
     }
 
     @Test
-    fun corePanelMustNotDependOnTwelveKey() {
-        val allowed = setOf("PanelNavigation.kt") // 僅 PanelMode.HAKKA_12KEY 顯式調用折疊
+    fun corePanelMustNotDependOnRemovedLegacyPackage() {
+        val forbidden = "core." + "twelvekey"
         val violations = ArrayList<String>()
         mainJavaDir("core/panel").listFiles { f -> f.extension == "kt" }?.forEach { file ->
-            if (file.name in allowed) return@forEach
-            val text = file.readText()
-            if ("core.twelvekey" in text) {
+            if (forbidden in file.readText()) {
                 violations.add(file.name)
             }
         }
         assertTrue(
-            "core/panel 不得反向依賴 core.twelvekey：$violations",
+            "core/panel 不得依賴已移除的舊包：$violations",
             violations.isEmpty(),
         )
     }
 
     @Test
-    fun coreMultiKeyMustNotDependOnTwelveKey() {
-        val allowed = setOf("MultiKeyProfile.kt") // 僅包含 Hakka12Key 單一橋接對象
+    fun coreMultiKeyMustNotDependOnRemovedLegacyPackage() {
+        val forbidden = "core." + "twelvekey"
         val violations = ArrayList<String>()
         mainJavaDir("core/multikey").listFiles { f -> f.extension == "kt" }?.forEach { file ->
-            if (file.name in allowed) return@forEach
-            val text = file.readText()
-            if ("core.twelvekey" in text) {
+            if (forbidden in file.readText()) {
                 violations.add(file.name)
             }
         }
         assertTrue(
-            "core/multikey（非客語 12 鍵控制器/構建器）不得依賴 core.twelvekey：$violations",
+            "core/multikey 不得依賴已移除的舊包：$violations",
             violations.isEmpty(),
         )
     }
@@ -82,7 +78,7 @@ class PipelineBoundaryTest {
     }
 
     @Test
-    fun schemaDrivenProfileHandlesHakka12KeyMandarin9KeyAndCustomDialectWithoutHardcoding() {
+    fun schemaDrivenProfileHandles12KeyMandarin9KeyAndCustomDialectWithoutHardcoding() {
         val prevSpec = PhonologySpec.active
         try {
             // 1. 客語 12 鍵：組合聲母原子隔離、零聲母不入簡拼、末鍵 z/j 可選、兒化 r 僅末位可選

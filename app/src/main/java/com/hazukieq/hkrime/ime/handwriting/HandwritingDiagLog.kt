@@ -1,5 +1,6 @@
 package com.hazukieq.hkrime.ime.handwriting
 
+import com.hazukieq.hkrime.BuildConfig
 import com.hazukieq.hkrime.data.AppPrefs
 import java.io.File
 import java.io.FileWriter
@@ -15,8 +16,10 @@ import kotlin.math.roundToInt
 object HandwritingDiagLog {
     private const val FILE_NAME = "hw-diag.jsonl"
     private const val MAX_BYTES = 2L * 1024L * 1024L
+    private val ENABLED: Boolean = BuildConfig.DEBUG
 
     private fun logFile(): File? {
+        if (!ENABLED) return null
         val base = runCatching { AppPrefs.defaultInstance().conf.userDataDir }.getOrNull()
             ?: return null
         val dir = File(base, "logs")
@@ -26,6 +29,7 @@ object HandwritingDiagLog {
 
     @Synchronized
     private fun appendJson(obj: JSONObject) {
+        if (!ENABLED) return
         val file = logFile() ?: return
         runCatching {
             if (file.isFile && file.length() > MAX_BYTES) {
@@ -47,6 +51,7 @@ object HandwritingDiagLog {
         rawTexts: List<String>,
         finalTexts: List<String>,
     ) {
+        if (!ENABLED) return
         runCatching {
             var xMin = Float.MAX_VALUE
             var yMin = Float.MAX_VALUE

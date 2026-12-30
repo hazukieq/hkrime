@@ -42,7 +42,6 @@ import com.hazukieq.hkrime.core.Hkrime
 import com.hazukieq.hkrime.core.multikey.CompositionInput
 import com.hazukieq.hkrime.core.multikey.MultiKeyController
 import com.hazukieq.hkrime.core.multikey.PhonologySpec
-import com.hazukieq.hkrime.core.twelvekey.TwelveKeyPreedit
 import com.hazukieq.hkrime.data.AppPrefs
 import com.hazukieq.hkrime.data.Config
 import com.hazukieq.hkrime.databinding.InputRootBinding
@@ -164,6 +163,12 @@ class HkrimeService : LifecycleInputMethodService() {
         }
         Timber.d("onWindowHidden...")
         isWindowShown = false
+        if (!isHardwareKeyboardModeActive) {
+            textInputManager.hideCandidatePanel()
+            textInputManager.cancelMultiKeyComposition()
+            performEscape()
+            runCatching { hideCompositionView() }
+        }
         MultiKeyController.noteWindowHidden()
         hardwareKeyboardController?.onHostWindowHidden()
         com.hazukieq.hkrime.deploy.IdleEvictionScheduler.onKeyboardHidden()
@@ -325,9 +330,10 @@ class HkrimeService : LifecycleInputMethodService() {
     }
 
     private var editorPrivateMode: Boolean = false
+    internal val privateInputActive get() = editorPrivateMode || prefs.keyboard.manualPrivateMode
 
     fun syncPrivateMode() {
-        val active = editorPrivateMode || prefs.keyboard.manualPrivateMode
+        val active = privateInputActive
         runCatching { Hkrime.setOption("private_mode", active) }
         mainKeyboardView?.setPrivateMode(active)
     }
@@ -497,7 +503,8 @@ class HkrimeService : LifecycleInputMethodService() {
     fun onHardwareModePrefChanged(enabled: Boolean) {
         mainUiHandler.post {
             if (enabled) {
-                textInputManager.cancelTwelveKeyComposition()
+                textInputManager.hideCandidatePanel()
+        textInputManager.cancelMultiKeyComposition()
                 hideCompositionView()
             }
             syncInputMode()
@@ -728,6 +735,7 @@ class HkrimeService : LifecycleInputMethodService() {
     override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
         super.onStartInput(info, restarting)
         SentenceCorpusRecorder.onEditorBoundary()
+        if (!restarting) activeEditorInstance.resetInlineComposingCache()
         textInputManager.onEditorSessionChanged()
         if (isHardwareKeyboardModeActive) {
             getHardwareController().onStartInput(info, currentInputConnection)
@@ -737,7 +745,8 @@ class HkrimeService : LifecycleInputMethodService() {
     override fun onFinishInput() {
         SentenceCorpusRecorder.onEditorBoundary()
         hardwareKeyboardController?.onFinishInput()
-        textInputManager.cancelTwelveKeyComposition()
+        textInputManager.hideCandidatePanel()
+        textInputManager.cancelMultiKeyComposition()
         super.onFinishInput()
     }
 
@@ -753,7 +762,8 @@ class HkrimeService : LifecycleInputMethodService() {
             hardwareKeyboardController?.dismissOverlaysOnly()
             return
         }
-        textInputManager.cancelTwelveKeyComposition()
+        textInputManager.hideCandidatePanel()
+        textInputManager.cancelMultiKeyComposition()
         super.onFinishInputView(finishingInput)
         mainKeyboardView?.closing()
         performEscape()
@@ -816,7 +826,7 @@ class HkrimeService : LifecycleInputMethodService() {
                     return true
                 }
             }
-            if (event != null) textInputManager.beforeTwelveKeyEngineKey(event)
+            if (event != null) textInputManager.beforeMultiKeyEngineKey(event)
             ret = Hkrime.onKey(event)
         }
         activeEditorInstance.commitEngineText()
@@ -870,7 +880,7 @@ class HkrimeService : LifecycleInputMethodService() {
         Timber.d("\t<HkrimeInput>\tonKeyEvent()\tRealKeyboard keycode=%d", event.keyCode)
         var keyCode = event.keyCode
         textInputManager.needSendUpEngineKey = Hkrime.isComposing()
-        if (!isComposing() && !textInputManager.hasTwelveKeySession()) {
+        if (!isComposing() && !textInputManager.hasMultiKeySession()) {
             if (keyCode == KeyEvent.KEYCODE_DEL ||
                 keyCode == KeyEvent.KEYCODE_ENTER ||
                 keyCode == KeyEvent.KEYCODE_ESCAPE ||
@@ -900,7 +910,7 @@ class HkrimeService : LifecycleInputMethodService() {
     fun switchToNextIme() = windowHelper.switchToNextIme()
 
     fun handleKey(keyEventCode: Int, metaState: Int): Boolean {
-        if (textInputManager.handleTwelveKeyKey(keyEventCode)) {
+        if (textInputManager.handleMultiKeyKey(keyEventCode)) {
             textInputManager.needSendUpEngineKey = false
             return true
         }

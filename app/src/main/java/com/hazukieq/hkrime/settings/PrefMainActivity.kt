@@ -137,6 +137,10 @@ class PrefMainActivity :
         launch {
             try {
                 HkrimeUtils.deploy(this@PrefMainActivity)
+                val current = supportFragmentManager.findFragmentById(R.id.preference)
+                if (current is com.hazukieq.hkrime.settings.fragments.SchemasFragment) {
+                    current.refreshAfterDeploy()
+                }
             } catch (ex: Exception) {
                 Timber.e(ex, "Deploy Exception")
             } finally {
