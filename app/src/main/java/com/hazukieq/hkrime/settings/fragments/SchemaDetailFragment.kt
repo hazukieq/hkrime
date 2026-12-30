@@ -101,10 +101,34 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
         val grammar = readSchemaString("lexicon/grammar").orEmpty()
         val hasPhonology = runCatching { Hkrime.getSchemaValueCached(schemaId, "phonology") != null }.getOrDefault(false)
         val hasDoublePinyin = runCatching { Hkrime.getSchemaValueCached(schemaId, "double_pinyin") != null }.getOrDefault(false)
+        val hasTransliteration = runCatching { Hkrime.getSchemaValueCached(schemaId, "transliteration") != null }.getOrDefault(false)
         val hasTable = runCatching { Hkrime.getSchemaValueCached(schemaId, "table") != null }.getOrDefault(false)
+        val hasGrammarModel = readSchemaStringList("lexicon/grammar_models").isNotEmpty() ||
+            !readSchemaString("lexicon/neural_model").isNullOrEmpty()
         val sentenceSchema = HkrimeSchemaMeta.sentenceSchema(schemaId)
-        val multigraphs = readSchemaStringList("phonology/initials/multigraphs")
-        val codas = readSchemaStringList("phonology/finals/codas")
+        val basePhonoId = if (!hasPhonology && hasDoublePinyin) {
+            readSchemaString("double_pinyin/base_phonology").orEmpty()
+        } else {
+            ""
+        }
+        val multigraphs = readSchemaStringList("phonology/initials/multigraphs").ifEmpty {
+            if (basePhonoId.isNotEmpty()) {
+                (runCatching { Hkrime.getSchemaValueCached(basePhonoId, "phonology/initials/multigraphs") }.getOrNull() as? List<*>)
+                    ?.mapNotNull { it?.toString()?.trim()?.takeIf { s -> s.isNotEmpty() } }
+                    .orEmpty()
+            } else {
+                emptyList()
+            }
+        }
+        val codas = readSchemaStringList("phonology/finals/codas").ifEmpty {
+            if (basePhonoId.isNotEmpty()) {
+                (runCatching { Hkrime.getSchemaValueCached(basePhonoId, "phonology/finals/codas") }.getOrNull() as? List<*>)
+                    ?.mapNotNull { it?.toString()?.trim()?.takeIf { s -> s.isNotEmpty() } }
+                    .orEmpty()
+            } else {
+                emptyList()
+            }
+        }
         val suffixOnly = readSchemaStringList("phonology/finals/suffix_only")
 
         val ink = ContextCompat.getColor(ctx, R.color.modern_ink)
@@ -244,8 +268,8 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
             }
         })
 
-        // Row 4 (仅音码方案): 整句语法模型开关（默认开启，推荐）
-        if (sentenceSchema != null) {
+        // Row 4 (仅声明了语法/神经模型的整句方案): 整句语法模型开关（默认开启，推荐）
+        if (sentenceSchema != null && hasGrammarModel) {
             actionCard.addView(makeInsetDivider(ctx, hairline))
             val kbPrefs = com.hazukieq.hkrime.data.AppPrefs.defaultInstance().keyboard
             val grammarSub = TextView(ctx).apply {
@@ -586,10 +610,8 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
         }
         content.addView(actionCard)
 
-        // ── 模糊音与纠错（仅音码/双拼方案，按方案独立配置）──
-        if (sentenceSchema != null) {
-            content.addView(makeSectionHeader(ctx, "模糊音与纠错", ink2))
-            val fuzzyCard = makeCard(ctx)
+        // ── 模糊音与纠错（严格由方案实际音系 codas/multigraphs 数据驱动；转写方案不显示）──
+        if (sentenceSchema != null && !hasTransliteration && codas.isNotEmpty()) {
             val initCfg = com.hazukieq.hkrime.data.PeripheralConfigStore.load()
             val initOv = initCfg.schemaOverrides[schemaId]
             data class FuzzyItem(
@@ -598,67 +620,97 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
                 val initial: Boolean,
                 val apply: (com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride, Boolean) -> com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride,
             )
-            val fuzzyItems = listOf(
-                FuzzyItem(
-                    "-m / -n 韵尾模糊",
-                    "合口鼻音韵尾与舌尖鼻音韵尾互通",
-                    initOv?.fuzzyMn ?: initCfg.fuzzyMn,
-                ) { cur, v -> cur.copy(fuzzyMn = v) },
-                FuzzyItem(
-                    "-p / -t 入声韵尾模糊",
-                    "双唇入声韵尾与舌尖入声韵尾互通",
-                    initOv?.fuzzyPt ?: initCfg.fuzzyPt,
-                ) { cur, v -> cur.copy(fuzzyPt = v) },
-                FuzzyItem(
-                    "-n / -ng 前后鼻音模糊",
-                    "前后鼻音韵尾互通",
-                    initOv?.fuzzyNng ?: initCfg.fuzzyNng,
-                ) { cur, v -> cur.copy(fuzzyNng = v) },
-                FuzzyItem(
-                    "常见按键纠错",
-                    "自动纠正 gn→ng、na→an、ma→am、ni→in、mi→im、ht→th",
-                    initOv?.typoCorrections ?: initCfg.typoCorrections,
-                ) { cur, v -> cur.copy(typoCorrections = v) },
-            )
-            fuzzyItems.forEachIndexed { idx, item ->
-                if (idx > 0) fuzzyCard.addView(makeInsetDivider(ctx, hairline))
-                val sw = SwitchCompat(ctx).apply {
-                    isChecked = item.initial
-                    setOnCheckedChangeListener { _, isChecked ->
-                        com.hazukieq.hkrime.data.PeripheralConfigStore.update { cfg ->
-                            val nextMap = LinkedHashMap(cfg.schemaOverrides)
-                            val cur = nextMap[schemaId] ?: com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride()
-                            nextMap[schemaId] = item.apply(cur, isChecked)
-                            cfg.copy(schemaOverrides = nextMap)
-                        }
-                        if (schemaId == Hkrime.getSchemaId()) {
-                            runCatching { Hkrime.syncGlobalSwitches() }
-                        }
+            val codaSet = codas.toSet()
+            val mgSet = multigraphs.toSet()
+            val fuzzyItems = buildList {
+                if ("m" in codaSet && "n" in codaSet) {
+                    add(
+                        FuzzyItem(
+                            "-m / -n 韵尾模糊",
+                            "合口鼻音韵尾与舌尖鼻音韵尾互通",
+                            initOv?.fuzzyMn ?: initCfg.fuzzyMn,
+                        ) { cur, v -> cur.copy(fuzzyMn = v) },
+                    )
+                }
+                if ("p" in codaSet && "t" in codaSet) {
+                    add(
+                        FuzzyItem(
+                            "-p / -t 入声韵尾模糊",
+                            "双唇入声韵尾与舌尖入声韵尾互通",
+                            initOv?.fuzzyPt ?: initCfg.fuzzyPt,
+                        ) { cur, v -> cur.copy(fuzzyPt = v) },
+                    )
+                }
+                if ("n" in codaSet && "ng" in codaSet) {
+                    add(
+                        FuzzyItem(
+                            "-n / -ng 前后鼻音模糊",
+                            "前后鼻音韵尾互通",
+                            initOv?.fuzzyNng ?: initCfg.fuzzyNng,
+                        ) { cur, v -> cur.copy(fuzzyNng = v) },
+                    )
+                }
+                if (hasPhonology && !hasDoublePinyin) {
+                    val typoExamples = buildList {
+                        if ("ng" in codaSet) add("gn→ng")
+                        if ("n" in codaSet) { add("na→an"); add("ni→in") }
+                        if ("m" in codaSet) { add("ma→am"); add("mi→im") }
+                        if ("th" in mgSet) add("ht→th")
+                    }
+                    if (typoExamples.isNotEmpty()) {
+                        add(
+                            FuzzyItem(
+                                "常见按键纠错",
+                                "自动纠正 ${typoExamples.joinToString("、")}",
+                                initOv?.typoCorrections ?: initCfg.typoCorrections,
+                            ) { cur, v -> cur.copy(typoCorrections = v) },
+                        )
                     }
                 }
-                fuzzyCard.addView(LinearLayout(ctx).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    minimumHeight = dp(ctx, 60)
-                    setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12))
-                    addView(LinearLayout(ctx).apply {
-                        orientation = LinearLayout.VERTICAL
-                        addView(TextView(ctx).apply {
-                            text = item.title
-                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
-                            setTextColor(ink)
-                        })
-                        addView(TextView(ctx).apply {
-                            text = item.sub
-                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-                            setTextColor(ink2)
-                            setPadding(0, dp(ctx, 2), 0, 0)
-                        })
-                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                    addView(sw)
-                })
             }
-            content.addView(fuzzyCard)
+            if (fuzzyItems.isNotEmpty()) {
+                content.addView(makeSectionHeader(ctx, "模糊音与纠错", ink2))
+                val fuzzyCard = makeCard(ctx)
+                fuzzyItems.forEachIndexed { idx, item ->
+                    if (idx > 0) fuzzyCard.addView(makeInsetDivider(ctx, hairline))
+                    val sw = SwitchCompat(ctx).apply {
+                        isChecked = item.initial
+                        setOnCheckedChangeListener { _, isChecked ->
+                            com.hazukieq.hkrime.data.PeripheralConfigStore.update { cfg ->
+                                val nextMap = LinkedHashMap(cfg.schemaOverrides)
+                                val cur = nextMap[schemaId] ?: com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride()
+                                nextMap[schemaId] = item.apply(cur, isChecked)
+                                cfg.copy(schemaOverrides = nextMap)
+                            }
+                            if (schemaId == Hkrime.getSchemaId()) {
+                                runCatching { Hkrime.syncGlobalSwitches() }
+                            }
+                        }
+                    }
+                    fuzzyCard.addView(LinearLayout(ctx).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        minimumHeight = dp(ctx, 60)
+                        setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12))
+                        addView(LinearLayout(ctx).apply {
+                            orientation = LinearLayout.VERTICAL
+                            addView(TextView(ctx).apply {
+                                text = item.title
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                                setTextColor(ink)
+                            })
+                            addView(TextView(ctx).apply {
+                                text = item.sub
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                                setTextColor(ink2)
+                                setPadding(0, dp(ctx, 2), 0, 0)
+                            })
+                        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                        addView(sw)
+                    })
+                }
+                content.addView(fuzzyCard)
+            }
         }
 
         // ── Card 2: 方案设计信息（整体一张卡片）──

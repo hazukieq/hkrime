@@ -173,14 +173,19 @@ internal object AppSchemaConfig {
         if (authors.isNotEmpty()) schemaMap["author"] = authors
         if (!description.isNullOrEmpty()) schemaMap["description"] = description
 
+        val grammarModels = extractStringList(lexSec, "grammar_models")
+        val neuralModel = extractString(lexSec, "neural_model")
+        val lexMap = hashMapOf<String, Any?>(
+            "dictionary" to primaryDict,
+            "script" to script,
+            "sentence" to sentence,
+            "grammar_models" to grammarModels,
+        )
+        if (!neuralModel.isNullOrEmpty()) lexMap["neural_model"] = neuralModel
         val root = hashMapOf<String, Any?>(
             "schema" to schemaMap,
             "keyboard" to kbMap,
-            "lexicon" to hashMapOf<String, Any?>(
-                "dictionary" to primaryDict,
-                "script" to script,
-                "sentence" to sentence,
-            ),
+            "lexicon" to lexMap,
         )
         if (phSec.isNotBlank()) {
             val phMap = hashMapOf<String, Any?>(
@@ -198,7 +203,9 @@ internal object AppSchemaConfig {
             root["phonology"] = phMap
         }
         if (dpSec.isNotBlank()) {
-            root["double_pinyin"] = hashMapOf<String, Any?>("present" to true)
+            val dpMap = hashMapOf<String, Any?>("present" to true)
+            extractString(dpSec, "base_phonology")?.let { dpMap["base_phonology"] = it }
+            root["double_pinyin"] = dpMap
         }
         if (trSec.isNotBlank()) {
             val trMap = hashMapOf<String, Any?>("present" to true)
