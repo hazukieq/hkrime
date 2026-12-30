@@ -371,6 +371,10 @@ class HkrimeService : LifecycleInputMethodService() {
         setNavBarColor()
         textInputManager.shouldUpdateEngineOption = true
         bindKeyboardToInputView()
+        // 英文模式切換至非英文鍵盤（如客語 12 鍵、9 鍵、日語等）時同步關閉 ascii_mode，避免直接輸出英文字母。
+        if (Hkrime.isInitialized() && Hkrime.isAsciiMode() && keyboardSwitcher?.asciiMode == false) {
+            Hkrime.setOption("ascii_mode", false)
+        }
         syncHandwritingLayoutState()
         hardwareKeyboardController?.applyTheme()
         updateComposing()

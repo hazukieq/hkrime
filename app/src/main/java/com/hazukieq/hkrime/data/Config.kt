@@ -421,6 +421,7 @@ class Config @JvmOverloads constructor(
                 themeDefs,
                 null,
                 compatTypes,
+                allowHandwriting = KeyboardLayoutResolver.supportsHandwriting(Hkrime.getSchemaScript(sid)),
             )
             if (!enginePending &&
                 !sid.isNullOrEmpty() &&
@@ -460,6 +461,7 @@ class Config @JvmOverloads constructor(
             themeDefs,
             null,
             compatTypes,
+            allowHandwriting = KeyboardLayoutResolver.supportsHandwriting(Hkrime.getSchemaScript(schemaId)),
         )
     }
 

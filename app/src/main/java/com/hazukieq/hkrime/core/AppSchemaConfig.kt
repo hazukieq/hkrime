@@ -127,6 +127,7 @@ internal object AppSchemaConfig {
         val phSec = extractSection(toml, "phonology")
         val dpSec = extractSection(toml, "double_pinyin")
         val tblSec = extractSection(toml, "table")
+        val trSec = extractSection(toml, "transliteration")
         val lexSec = extractSection(toml, "lexicon")
 
         val name = extractString(schemaSec, "name") ?: schemaId
@@ -198,6 +199,12 @@ internal object AppSchemaConfig {
         }
         if (dpSec.isNotBlank()) {
             root["double_pinyin"] = hashMapOf<String, Any?>("present" to true)
+        }
+        if (trSec.isNotBlank()) {
+            val trMap = hashMapOf<String, Any?>("present" to true)
+            extractString(trSec, "table")?.let { trMap["table"] = it }
+            extractString(trSec, "cycle_table")?.let { trMap["cycle_table"] = it }
+            root["transliteration"] = trMap
         }
         if (tblSec.isNotBlank()) {
             val tblMap = hashMapOf<String, Any?>(

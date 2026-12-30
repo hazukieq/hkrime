@@ -362,7 +362,13 @@ class TouchPreeditPopupWindow(private val appContext: Context) {
             materializeFromCandidate = materialize,
             topCandidateComment = topComment,
         )
-        if (!isMultiKeySession) return base
+        if (!isMultiKeySession) {
+            val prefixEnd = comp.start.coerceIn(0, base.text.length)
+            if (prefixEnd > 0 && prefixEnd < base.text.length) {
+                return base.copy(underlineStart = 0, underlineEnd = prefixEnd)
+            }
+            return base
+        }
         val ul = PreeditPresentation.confirmedUnderlineRange(base.text) ?: return base
         return base.copy(underlineStart = ul.first, underlineEnd = ul.second)
     }

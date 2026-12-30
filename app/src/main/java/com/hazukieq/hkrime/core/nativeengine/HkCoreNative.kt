@@ -115,6 +115,8 @@ object HkCoreNative {
 
     @JvmStatic external fun sessionKeyEvent(sessionPtr: Long, keyval: Int, modifiers: Int): Boolean
     @JvmStatic external fun sessionPushTokens(sessionPtr: Long, atoms: Array<String>): Boolean
+    @JvmStatic external fun sessionPushUnit(sessionPtr: Long, unit: String): Boolean
+    @JvmStatic external fun sessionTransformLast(sessionPtr: Long): Boolean
     @JvmStatic external fun sessionConfirmSpan(sessionPtr: Long, token: String, spanLen: Int): Boolean
     @JvmStatic external fun sessionSelectCandidate(sessionPtr: Long, index: Int): Boolean
     @JvmStatic external fun sessionLockPrefixSyllables(sessionPtr: Long, syllableCount: Int): Boolean

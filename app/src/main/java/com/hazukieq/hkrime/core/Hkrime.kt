@@ -585,6 +585,10 @@ object Hkrime {
     }
 
     @JvmStatic
+    fun getSchemaScript(schemaId: String? = getSchemaId()): String =
+        getSchemaValueCached(schemaId, "lexicon/script")?.toString()?.trim().orEmpty()
+
+    @JvmStatic
     fun isAwaitingTone(): Boolean = synchronized(ENGINE_LOCK) {
         HkCoreEngineAdapter.isAwaitingTone()
     }

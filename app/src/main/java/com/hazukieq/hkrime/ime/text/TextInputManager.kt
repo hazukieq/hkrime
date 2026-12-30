@@ -2059,6 +2059,14 @@ class TextInputManager private constructor() :
             if (Hkrime.getInput().isNullOrEmpty() && composition.remaining.isNotEmpty()) {
                 restoreMultiKeyCode(composition.remaining)
             }
+            // 若當前處於符號候選菜單（如按 `/` 彈出 `、 / ／ ÷`），先將主符號上屏再開啟新碼串，
+            // 避免後續被 consumeMultiKeyEngineCommit 的 unsolicited commit 護欄吞掉。
+            val preInput = Hkrime.getInput().orEmpty()
+            if (!composition.active && preInput.isNotEmpty() && !CompositionInput.isCodeString(preInput)) {
+                if (Hkrime.selectCandidate(0) && Hkrime.getCommit()) {
+                    activeEditorInstance.commitText(Hkrime.getCommitText(), false)
+                }
+            }
             val currentLen = maxOf(
                 Hkrime.getInput().orEmpty().length,
                 composition.remaining.length,

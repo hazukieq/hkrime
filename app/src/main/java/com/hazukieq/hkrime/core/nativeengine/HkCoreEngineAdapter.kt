@@ -847,6 +847,28 @@ internal object HkCoreEngineAdapter {
         return ok
     }
 
+    fun pushUnit(unit: String): Boolean {
+        val sess = sessionPtr
+        if (sess == 0L || unit.isEmpty()) return false
+        val ok = runCatching { HkCoreNative.sessionPushUnit(sess, unit) }.getOrDefault(false)
+        if (ok) {
+            pageNo = 0
+            refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
+        }
+        return ok
+    }
+
+    fun transformLast(): Boolean {
+        val sess = sessionPtr
+        if (sess == 0L) return false
+        val ok = runCatching { HkCoreNative.sessionTransformLast(sess) }.getOrDefault(false)
+        if (ok) {
+            pageNo = 0
+            refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
+        }
+        return ok
+    }
+
     internal data class PlannedConfirm(
         val spec: String,
         val start: Int,
@@ -1200,7 +1222,11 @@ internal object HkCoreEngineAdapter {
             this.bytes = preBytes
             this.length = preBytes.size
             this.cursor_pos = if (tokensStale) preBytes.size else snap.caretPos.coerceIn(0, preBytes.size)
-            this.sel_start = 0
+            this.sel_start = if (!tokensStale && tokenHandles.isEmpty() && snap.confirmedEnd > 0) {
+                snap.confirmedEnd.coerceIn(0, preBytes.size)
+            } else {
+                0
+            }
             this.sel_end = preBytes.size
         }
         out.commit_text_preview = if (!tokensStale && snap.size > 0) snap.displayTexts[0] else ""

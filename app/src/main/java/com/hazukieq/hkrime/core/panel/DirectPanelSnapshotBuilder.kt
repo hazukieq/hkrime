@@ -171,6 +171,7 @@ object DirectPanelSnapshotBuilder {
         val strategy: DirectRailStrategy = when (resolvedPipeline) {
             InputPipeline.PHONETIC_QWERTY -> PinyinDirectRailStrategy
             InputPipeline.DOUBLE_PINYIN -> DoublePinyinRailStrategy
+            InputPipeline.TRANSLIT_DIRECT -> TranslitDirectRailStrategy
             InputPipeline.TABLE,
             InputPipeline.GENERIC_DIRECT,
             InputPipeline.HAKKA_12KEY,

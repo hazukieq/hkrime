@@ -25,6 +25,9 @@ enum class InputPipeline {
     /** 碼表 / 筆畫 / 五筆 / 音標 / 拆字（`table:`）→ [TableDirectRailStrategy] */
     TABLE,
 
+    /** 轉寫直出方案（`[transliteration]`，如日語 26 鍵羅馬音 / 12 鍵 Flick）→ [TranslitDirectRailStrategy] */
+    TRANSLIT_DIRECT,
+
     /** 非 v2 或純數字等通用直出兜底 → [TableDirectRailStrategy] */
     GENERIC_DIRECT,
     ;
@@ -42,6 +45,7 @@ enum class InputPipeline {
             val id = schemaId?.trim().orEmpty()
             if (id.isEmpty() || id == ".default") return GENERIC_DIRECT
             return when {
+                Hkrime.getSchemaValueCached(id, "transliteration") != null -> TRANSLIT_DIRECT
                 Hkrime.getSchemaValueCached(id, "double_pinyin") != null -> DOUBLE_PINYIN
                 Hkrime.getSchemaValueCached(id, "phonology") != null -> PHONETIC_QWERTY
                 Hkrime.getSchemaValueCached(id, "table") != null -> TABLE

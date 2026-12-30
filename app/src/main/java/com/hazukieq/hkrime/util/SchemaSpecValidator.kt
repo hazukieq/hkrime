@@ -30,6 +30,7 @@ object SchemaSpecValidator {
         val hasPhonology: Boolean = false,
         val hasTable: Boolean = false,
         val hasDoublePinyin: Boolean = false,
+        val hasTransliteration: Boolean = false,
         val hasLexiconSource: Boolean = false,
     )
 
@@ -45,6 +46,7 @@ object SchemaSpecValidator {
         val hasPhonology = Hkrime.getSchemaValueCached(schemaId, "phonology") != null
         val hasTable = Hkrime.getSchemaValueCached(schemaId, "table") != null
         val hasDoublePinyin = Hkrime.getSchemaValueCached(schemaId, "double_pinyin") != null
+        val hasTransliteration = Hkrime.getSchemaValueCached(schemaId, "transliteration") != null
         val lexiconDict = Hkrime.getSchemaValueCached(schemaId, "lexicon/dictionary")?.toString()?.trim()
         return validateParsed(
             schemaId = schemaId,
@@ -54,6 +56,7 @@ object SchemaSpecValidator {
                 hasPhonology = hasPhonology,
                 hasTable = hasTable,
                 hasDoublePinyin = hasDoublePinyin,
+                hasTransliteration = hasTransliteration,
                 hasLexiconSource = !lexiconDict.isNullOrBlank(),
             ),
         )
@@ -98,6 +101,7 @@ object SchemaSpecValidator {
         val phSec = extractSection(rawToml, "phonology")
         val dpSec = extractSection(rawToml, "double_pinyin")
         val tblSec = extractSection(rawToml, "table")
+        val trSec = extractSection(rawToml, "transliteration")
         val lexSec = extractSection(rawToml, "lexicon")
 
         val layouts = Regex("""(?m)^\s*layouts\s*=\s*\[([^\]]*)\]""")
@@ -122,6 +126,7 @@ object SchemaSpecValidator {
                 hasPhonology = phSec.isNotBlank(),
                 hasTable = tblSec.isNotBlank(),
                 hasDoublePinyin = dpSec.isNotBlank(),
+                hasTransliteration = trSec.isNotBlank(),
                 hasLexiconSource = hasSources,
             ),
         )
@@ -136,12 +141,17 @@ object SchemaSpecValidator {
         if (type == null) {
             reasons.add("缺少键盘布局类型声明")
         }
-        val paradigmCount = listOf(spec.hasPhonology, spec.hasTable, spec.hasDoublePinyin).count { it }
+        val paradigmCount = listOf(
+            spec.hasPhonology,
+            spec.hasTable,
+            spec.hasDoublePinyin,
+            spec.hasTransliteration,
+        ).count { it }
         if (paradigmCount == 0) {
-            reasons.add("缺少核心范式区块（需声明 [phonology]、[double_pinyin] 或 [table]）")
+            reasons.add("缺少核心范式区块（需声明 [phonology]、[double_pinyin]、[table] 或 [transliteration]）")
         }
         if (paradigmCount > 1) {
-            reasons.add("[phonology]、[double_pinyin] 与 [table] 只能三选一")
+            reasons.add("[phonology]、[double_pinyin]、[table] 与 [transliteration] 只能选其一")
         }
         if (!spec.hasLexiconSource) {
             reasons.add("缺少 [lexicon] 词库来源声明")

@@ -258,25 +258,31 @@ class QuickSheetPanelController(
                     }
                 },
             )
-        } + SheetItem(
-            id = com.hazukieq.hkrime.data.KeyboardLayoutResolver.LAYOUT_HANDWRITING,
-            title = "手写",
-            subtitle = com.hazukieq.hkrime.data.KeyboardLayoutResolver.LAYOUT_HANDWRITING,
-            tagText = "手写",
-            selected = isHwActive,
-            onClick = {
-                if (!isHwActive) {
-                    prefs.setSelectedKeyboardLayout(
-                        schemaId,
-                        com.hazukieq.hkrime.data.KeyboardLayoutResolver.LAYOUT_HANDWRITING,
-                    )
-                    hide()
-                    HkrimeService.getServiceOrNull()?.initKeyboard()
-                } else {
-                    hide()
-                }
-            },
-        )
+        } + if (com.hazukieq.hkrime.data.KeyboardLayoutResolver.supportsHandwriting(Hkrime.getSchemaScript(schemaId))) {
+            listOf(
+                SheetItem(
+                    id = com.hazukieq.hkrime.data.KeyboardLayoutResolver.LAYOUT_HANDWRITING,
+                    title = "手写",
+                    subtitle = com.hazukieq.hkrime.data.KeyboardLayoutResolver.LAYOUT_HANDWRITING,
+                    tagText = "手写",
+                    selected = isHwActive,
+                    onClick = {
+                        if (!isHwActive) {
+                            prefs.setSelectedKeyboardLayout(
+                                schemaId,
+                                com.hazukieq.hkrime.data.KeyboardLayoutResolver.LAYOUT_HANDWRITING,
+                            )
+                            hide()
+                            HkrimeService.getServiceOrNull()?.initKeyboard()
+                        } else {
+                            hide()
+                        }
+                    },
+                ),
+            )
+        } else {
+            emptyList()
+        }
     }
 
     private fun bindSwitchItems() {

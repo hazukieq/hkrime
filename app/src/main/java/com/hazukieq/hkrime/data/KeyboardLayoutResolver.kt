@@ -75,6 +75,18 @@ object KeyboardLayoutResolver {
         }
     }
 
+    /**
+     * 判断指定方案的 `script` 是否支持内置中文手写引擎（`hkhw.bin`）：
+     * - 仅汉语方案（`hans` / `hant` / `zh` / 空默认）支持；
+     * - 外语方案（如 `latin` / `en` 等）不予支持手写；日语（`ja`）暂不混入中文模型，待独立日语手写模型就绪后再单独开放。
+     */
+    @JvmStatic
+    fun supportsHandwriting(script: String?): Boolean {
+        val s = script?.trim()?.lowercase().orEmpty()
+        return s.isEmpty() || s == "hans" || s == "hant" || s == "zh" ||
+            s == "zh-hans" || s == "zh-hant" || s == "han" || s == "cjk"
+    }
+
     /** 規範化類型名：去空白、小寫；`physical` 歸一為 `physic`；空串時按缺省 `qwerty` 處理。 */
     @JvmStatic
     fun normalizeType(raw: String?): String {
@@ -230,6 +242,7 @@ object KeyboardLayoutResolver {
         themeDefaults: Map<*, *>?,
         customKeyboards: Map<String, Map<String, *>>?,
         compatibleTypes: Collection<String>? = null,
+        allowHandwriting: Boolean = true,
     ): String {
         val wantType = normalizeType(schemaType)
         val allowedTypes = buildList {
@@ -247,8 +260,8 @@ object KeyboardLayoutResolver {
             return trimmed.takeIf { it in validIds }
         }
 
-        // 手寫布局對全部輸入方案通用（普語/客語/五筆/筆畫等均可選為默認布局）
-        if (userSelectedLayout?.trim() == LAYOUT_HANDWRITING) {
+        // 手寫布局僅對支援手寫的方案（漢語方案）開放，外語方案自動跳過
+        if (allowHandwriting && userSelectedLayout?.trim() == LAYOUT_HANDWRITING) {
             return LAYOUT_HANDWRITING
         }
 
