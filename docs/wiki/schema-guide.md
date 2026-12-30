@@ -483,7 +483,49 @@ sentence = true
 
 ---
 
-## 八、启用新方案
+## 八、模糊音与按键纠错配置
+
+模糊音与手误纠错属于**运行时用户偏好**（无需修改方案 `.toml` 文件，不重编 `.hkdict` 词典），由核心引擎 `CompileFuzzyRules()` 在会话层动态编译，并附带轻微信道惩罚（`-0.9` nats），确保精确拼写始终优先于模糊变体。
+
+### 1. 数据驱动的内置开关（按方案独立生效）
+
+在 Android **方案详情页**与桌面端 `hkrime-setup` 中，界面会根据当前方案 `[phonology]` 声明的实际 `codas` 与 `multigraph_initials`（双拼自动继承 `base_phonology`）**自动展示适用项**；转写方案（如日语 `[transliteration]`）与形码方案不显示汉语模糊音开关。
+
+| 配置键（`schemas.overrides.<id>`） | 适用条件（由 `[phonology]` 决定） | 对应底层规则 | 说明 |
+|---|---|---|---|
+| `fuzzy_mn` | `codas` 同时含 `m`、`n`（如客语） | `@m=n` | 合口鼻音韵尾 `-m` 与舌尖鼻音韵尾 `-n` 双向互通 |
+| `fuzzy_pt` | `codas` 同时含 `p`、`t`（如客语） | `@p=t` | 双唇入声韵尾 `-p` 与舌尖入声韵尾 `-t` 双向互通 |
+| `fuzzy_nng` | `codas` 同时含 `n`、`ng`（客语、普通话、双拼） | `@n=ng` | 前后鼻音韵尾 `-n` 与 `-ng` 双向互通 |
+| `typo_corrections` | 仅 `[phonology]` 全拼/多键方案 | `@gn>ng`、`@na>an`、`@ni>in`（含 `m` 韵尾加 `@ma>am,@mi>im`；含 `th` 声母加 `~ht>th`） | 常见相邻按键倒序手误单向纠错 |
+
+桌面端也可直接在 `~/.config/ibus/hkrime/config.toml` 中按方案覆盖：
+
+```toml
+[schemas.overrides.rime_ice]
+fuzzy_nng = true
+typo_corrections = true
+
+[schemas.overrides.hakka]
+fuzzy_mn = true
+fuzzy_pt = false
+fuzzy_nng = true
+typo_corrections = true
+```
+
+### 2. 自定义模糊音规则语法
+
+支持在 Android **输入与按键 → 模糊音与纠错 → 自定义规则** 或引擎接口 `hk_session_set_fuzzy_rules()` 中自由组合规则，多条规则用逗号 `,`、分号 `;`、空格或换行分隔，每侧限 `1–4` 个小写英文字母：
+
+| 语法 | 方向 | 作用位置 | 示例 |
+|---|---|---|---|
+| `~A=B` | 双向互通 | 声母（音节前缀） | `~zh=z`、`~ch=c`、`~sh=s`、`~n=l`、`~f=h` |
+| `@A=B` | 双向互通 | 韵尾（音节后缀） | `@n=ng`、`@m=n`、`@p=t`、`@t=k` |
+| `~A>B` | 单向纠错 | 声母（音节前缀） | `~ht>th`（输入 `ht` 时纠正为 `th`） |
+| `@A>B` | 单向纠错 | 韵尾（音节后缀） | `@gn>ng`、`@na>an`、`@ni>in`、`@ma>am` |
+
+---
+
+## 九、启用新方案
 
 1. 将 `<id>.toml` 放入 `schemas/`，将 `.tsv` 词典放入 `dicts/`，如需模型将 `.klm` 放入 `models/`。
 2. **Android**：打开 **hkrime 设置 → 输入方案**（或键盘快捷面板「管理方案」），勾选新方案并保存，等待自动校验与部署完成。
@@ -491,7 +533,7 @@ sentence = true
 
 ---
 
-## 九、常见问题排查
+## 十、常见问题排查
 
 | 现象 | 原因 | 解决办法 |
 |---|---|---|
