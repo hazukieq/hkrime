@@ -498,30 +498,54 @@ sentence = true
 | `fuzzy_nng` | `codas` 同时含 `n`、`ng`（客语、普通话、双拼） | `@n=ng` | 前后鼻音韵尾 `-n` 与 `-ng` 双向互通 |
 | `typo_corrections` | 仅 `[phonology]` 全拼/多键方案 | `@gn>ng`、`@na>an`、`@ni>in`（含 `m` 韵尾加 `@ma>am,@mi>im`；含 `th` 声母加 `~ht>th`） | 常见相邻按键倒序手误单向纠错 |
 
-桌面端也可直接在 `~/.config/ibus/hkrime/config.toml` 中按方案覆盖：
+桌面端也可直接在 `~/.config/ibus/hkrime/config.toml`（Windows 为 `%APPDATA%\hkrime\config.toml`）中按方案覆盖：
 
 ```toml
 [schemas.overrides.rime_ice]
 fuzzy_nng = true
 typo_corrections = true
+custom_fuzzy_rules = "~zh=z, ~ch=c, ~sh=s"
 
 [schemas.overrides.hakka]
 fuzzy_mn = true
 fuzzy_pt = false
 fuzzy_nng = true
 typo_corrections = true
+custom_fuzzy_rules = "@t=k"
 ```
 
-### 2. 自定义模糊音规则语法
+### 2. 自定义模糊音规则语法（跨平台通用）
 
-支持在 Android **输入与按键 → 模糊音与纠错 → 自定义规则** 或引擎接口 `hk_session_set_fuzzy_rules()` 中自由组合规则，多条规则用逗号 `,`、分号 `;`、空格或换行分隔，每侧限 `1–4` 个小写英文字母：
+> **三端统一写法**：Android、Linux 桌面（IBus）与 Windows 桌面（TSF）共用同一套 `hkrime-core` 规则引擎，规则语法**完全一致**，可在任意平台直接复制使用：
+> - **Android**：**方案详情页 → 模糊音与纠错 → 自定义模糊音规则**（或 **输入与按键 → 模糊音与纠错**）
+> - **Linux 桌面（IBus）**：**首选项 → 方案详情 → 模糊音与纠错 → 自定义模糊音规则**，或写入 `config.toml` 的 `custom_fuzzy_rules`
+> - **Windows 桌面（TSF）**：在 `config.toml` 对应方案下写入 `custom_fuzzy_rules`
 
-| 语法 | 方向 | 作用位置 | 示例 |
-|---|---|---|---|
-| `~A=B` | 双向互通 | 声母（音节前缀） | `~zh=z`、`~ch=c`、`~sh=s`、`~n=l`、`~f=h` |
-| `@A=B` | 双向互通 | 韵尾（音节后缀） | `@n=ng`、`@m=n`、`@p=t`、`@t=k` |
-| `~A>B` | 单向纠错 | 声母（音节前缀） | `~ht>th`（输入 `ht` 时纠正为 `th`） |
-| `@A>B` | 单向纠错 | 韵尾（音节后缀） | `@gn>ng`、`@na>an`、`@ni>in`、`@ma>am` |
+#### 一句话记住写法
+
+每条规则只由 **「管哪一头」+「字母 A」+「方向」+「字母 B」** 4 部分组成，多条规则用逗号 `,`、分号 `;` 或空格隔开：
+
+1. **管哪一头（前缀符号）**：
+   - `~` = 管**开头（声母）**，例如 `zh` / `z`、`n` / `l`、`f` / `h`
+   - `@` = 管**结尾（韵尾）**，例如 `-n` / `-ng`、`-m` / `-n`、`-t` / `-k`
+2. **怎么生效（中间符号）**：
+   - `=` = **双向互通**（打 A 能出 B，打 B 也能出 A，适合分不清的两个音）
+   - `>` = **单向纠错**（只有打错成 A 时才帮纠正为 B，适合固定手误，不反向污染正常拼写）
+
+#### 看示例秒懂
+
+| 规则写法 | 含义 | 实际打字效果 |
+|---|---|---|
+| `~zh=z` | 开头 `zh` 和 `z` 双向互通 | 打 `zong` 也能出「中」，打 `zhong` 也能出「总」 |
+| `~n=l` | 开头 `n` 和 `l` 双向互通 | 打 `lan` 也能出「男」，打 `nan` 也能出「蓝」 |
+| `~f=h` | 开头 `f` 和 `h` 双向互通 | 打 `hu` 也能出「福」，打 `fu` 也能出「胡」 |
+| `@n=ng` | 结尾 `n` 和 `ng` 双向互通 | 打 `jin` 也能出「京」，打 `jing` 也能出「今」 |
+| `@t=k` | 结尾 `t` 和 `k` 双向互通（入声韵尾） | 打 `hak` 与 `hat` 互认 |
+| `@gn>ng` | 结尾 `gn` 单向纠错为 `ng` | 手快把 `zong` 打成 `zogn` 照样出「中」；正常打 `zong` 不会反向变成 `zogn` |
+| `~ht>th` | 开头 `ht` 单向纠错为 `th` | 手快把 `thai` 打成 `htai` 自动纠回 `thai` |
+
+> [!TIP]
+> 限制与建议：每侧限 `1–4` 个小写英文字母；自定义规则建议控制在 **6 条以内**，避免过多模糊分支稀释候选精度或增加延迟。
 
 ---
 

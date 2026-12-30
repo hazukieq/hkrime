@@ -611,7 +611,7 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
         content.addView(actionCard)
 
         // ── 模糊音与纠错（严格由方案实际音系 codas/multigraphs 数据驱动；转写方案不显示）──
-        if (sentenceSchema != null && !hasTransliteration && codas.isNotEmpty()) {
+        if (sentenceSchema != null && !hasTransliteration && (hasPhonology || hasDoublePinyin)) {
             val initCfg = com.hazukieq.hkrime.data.PeripheralConfigStore.load()
             val initOv = initCfg.schemaOverrides[schemaId]
             data class FuzzyItem(
@@ -668,49 +668,85 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
                     }
                 }
             }
-            if (fuzzyItems.isNotEmpty()) {
-                content.addView(makeSectionHeader(ctx, "模糊音与纠错", ink2))
-                val fuzzyCard = makeCard(ctx)
-                fuzzyItems.forEachIndexed { idx, item ->
-                    if (idx > 0) fuzzyCard.addView(makeInsetDivider(ctx, hairline))
-                    val sw = SwitchCompat(ctx).apply {
-                        isChecked = item.initial
-                        setOnCheckedChangeListener { _, isChecked ->
-                            com.hazukieq.hkrime.data.PeripheralConfigStore.update { cfg ->
-                                val nextMap = LinkedHashMap(cfg.schemaOverrides)
-                                val cur = nextMap[schemaId] ?: com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride()
-                                nextMap[schemaId] = item.apply(cur, isChecked)
-                                cfg.copy(schemaOverrides = nextMap)
-                            }
-                            if (schemaId == Hkrime.getSchemaId()) {
-                                runCatching { Hkrime.syncGlobalSwitches() }
-                            }
+            content.addView(makeSectionHeader(ctx, "模糊音与纠错", ink2))
+            val fuzzyCard = makeCard(ctx)
+            fuzzyItems.forEachIndexed { idx, item ->
+                if (idx > 0) fuzzyCard.addView(makeInsetDivider(ctx, hairline))
+                val sw = SwitchCompat(ctx).apply {
+                    isChecked = item.initial
+                    setOnCheckedChangeListener { _, isChecked ->
+                        com.hazukieq.hkrime.data.PeripheralConfigStore.update { cfg ->
+                            val nextMap = LinkedHashMap(cfg.schemaOverrides)
+                            val cur = nextMap[schemaId] ?: com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride()
+                            nextMap[schemaId] = item.apply(cur, isChecked)
+                            cfg.copy(schemaOverrides = nextMap)
+                        }
+                        if (schemaId == Hkrime.getSchemaId()) {
+                            runCatching { Hkrime.syncGlobalSwitches() }
                         }
                     }
-                    fuzzyCard.addView(LinearLayout(ctx).apply {
-                        orientation = LinearLayout.HORIZONTAL
-                        gravity = Gravity.CENTER_VERTICAL
-                        minimumHeight = dp(ctx, 60)
-                        setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12))
-                        addView(LinearLayout(ctx).apply {
-                            orientation = LinearLayout.VERTICAL
-                            addView(TextView(ctx).apply {
-                                text = item.title
-                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
-                                setTextColor(ink)
-                            })
-                            addView(TextView(ctx).apply {
-                                text = item.sub
-                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-                                setTextColor(ink2)
-                                setPadding(0, dp(ctx, 2), 0, 0)
-                            })
-                        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-                        addView(sw)
-                    })
                 }
-                content.addView(fuzzyCard)
+                fuzzyCard.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(ctx, 60)
+                    setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12))
+                    addView(LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(TextView(ctx).apply {
+                            text = item.title
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                            setTextColor(ink)
+                        })
+                        addView(TextView(ctx).apply {
+                            text = item.sub
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                            setTextColor(ink2)
+                            setPadding(0, dp(ctx, 2), 0, 0)
+                        })
+                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(sw)
+                })
             }
+            val kbPrefs = com.hazukieq.hkrime.data.AppPrefs.defaultInstance().keyboard
+            val customSub = TextView(ctx).apply {
+                text = com.hazukieq.hkrime.settings.components.OnctCustomRule.summarize(kbPrefs.onctCustomRules)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                setTextColor(ink2)
+                setPadding(0, dp(ctx, 2), 0, 0)
+            }
+            if (fuzzyItems.isNotEmpty()) fuzzyCard.addView(makeInsetDivider(ctx, hairline))
+            fuzzyCard.addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(ctx, 60)
+                setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 16), dp(ctx, 12))
+                background = makeRipple(rippleTint)
+                isClickable = true
+                isFocusable = true
+                addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(TextView(ctx).apply {
+                        text = "自定义模糊音规则"
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                        setTextColor(ink)
+                    })
+                    addView(customSub)
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(TextView(ctx).apply {
+                    text = "›"
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+                    setTextColor(ink2)
+                    setPadding(dp(ctx, 8), 0, 0, 0)
+                })
+                setOnClickListener {
+                    com.hazukieq.hkrime.settings.components.OnctCustomRulesDialog(ctx) {
+                        customSub.text =
+                            com.hazukieq.hkrime.settings.components.OnctCustomRule.summarize(kbPrefs.onctCustomRules)
+                    }.show()
+                }
+            })
+            content.addView(fuzzyCard)
         }
 
         // ── Card 2: 方案设计信息（整体一张卡片）──
