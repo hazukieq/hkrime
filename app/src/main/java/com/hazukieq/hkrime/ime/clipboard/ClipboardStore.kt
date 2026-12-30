@@ -4,8 +4,9 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
-import timber.log.Timber
 import java.io.File
+import java.util.concurrent.Executors
+import timber.log.Timber
 
 /**
  * 剪切板歷史存儲（純本地 JSON 持久化 + 系統剪切板實時監聽）：
@@ -16,6 +17,7 @@ import java.io.File
 class ClipboardStore(
     private val storageFile: File?,
     private val maxUnpinned: Int = MAX_UNPINNED,
+    private val asyncSave: Boolean = false,
 ) {
     data class Entry(
         val id: Long,
@@ -29,6 +31,9 @@ class ClipboardStore(
     private var nextId: Long = 1L
     private var lastSystemText: String? = null
     private var lastSystemTimestamp: Long = Long.MIN_VALUE
+    private val ioExecutor = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "hkrime-clipboard-io").apply { isDaemon = true }
+    }
 
     var onChanged: (() -> Unit)? = null
 
@@ -216,23 +221,31 @@ class ClipboardStore(
 
     private fun saveToDiskLocked() {
         val file = storageFile ?: return
-        runCatching {
-            val sb = StringBuilder()
-            for (e in items) {
-                sb.append(e.id).append('\t')
-                    .append(if (e.pinned) '1' else '0').append('\t')
-                    .append(e.timestamp).append('\t')
-                    .append(escape(e.text)).append('\n')
+        val snapshot = ArrayList(items)
+        val writeTask = Runnable {
+            runCatching {
+                val sb = StringBuilder()
+                for (e in snapshot) {
+                    sb.append(e.id).append('\t')
+                        .append(if (e.pinned) '1' else '0').append('\t')
+                        .append(e.timestamp).append('\t')
+                        .append(escape(e.text)).append('\n')
+                }
+                file.parentFile?.mkdirs()
+                val tmp = File(file.parentFile, "${file.name}.tmp")
+                tmp.writeText(sb.toString(), Charsets.UTF_8)
+                if (!tmp.renameTo(file)) {
+                    file.writeText(sb.toString(), Charsets.UTF_8)
+                    tmp.delete()
+                }
+            }.onFailure {
+                Timber.w(it, "ClipboardStore: saveToDisk failed")
             }
-            file.parentFile?.mkdirs()
-            val tmp = File(file.parentFile, "${file.name}.tmp")
-            tmp.writeText(sb.toString(), Charsets.UTF_8)
-            if (!tmp.renameTo(file)) {
-                file.writeText(sb.toString(), Charsets.UTF_8)
-                tmp.delete()
-            }
-        }.onFailure {
-            Timber.w(it, "ClipboardStore: saveToDisk failed")
+        }
+        if (asyncSave) {
+            ioExecutor.execute(writeTask)
+        } else {
+            writeTask.run()
         }
     }
 
@@ -272,6 +285,6 @@ class ClipboardStore(
         private const val FILE_NAME = "clipboard_history.tsv"
 
         fun create(context: Context): ClipboardStore =
-            ClipboardStore(File(context.filesDir, FILE_NAME))
+            ClipboardStore(File(context.filesDir, FILE_NAME), asyncSave = true)
     }
 }

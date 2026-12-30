@@ -63,6 +63,7 @@ class ClipboardPanelController(
     private var accentColor: Int = 0xFF007AFF.toInt()
     private var softActionBg: Int = 0x1A000000
     private val dangerColor: Int = 0xFFFF3B30.toInt()
+    private var lastAppliedThemeSig: Long = Long.MIN_VALUE
 
     init {
         listView.layoutManager = LinearLayoutManager(context)
@@ -89,11 +90,22 @@ class ClipboardPanelController(
 
     fun applyTheme() {
         val cfg = runCatching { Config.get(context) }.getOrNull()
-        panelBgColor = cfg?.getColor("keyboard_back_color") ?: 0xFFD2D5DC.toInt()
-        cardBgColor = cfg?.getColor("key_back_color") ?: 0xFFFFFFFF.toInt()
-        textColor = cfg?.getColor("key_text_color") ?: 0xFF141519.toInt()
+        val newPanelBg = cfg?.getColor("keyboard_back_color") ?: 0xFFD2D5DC.toInt()
+        val newCardBg = cfg?.getColor("key_back_color") ?: 0xFFFFFFFF.toInt()
+        val newText = cfg?.getColor("key_text_color") ?: 0xFF141519.toInt()
+        val newAccent = cfg?.getColor("hilited_key_back_color") ?: 0xFF007AFF.toInt()
+        val sig = (newPanelBg.toLong() shl 32) xor
+            (newCardBg.toLong() shl 16) xor
+            (newText.toLong() shl 8) xor
+            newAccent.toLong()
+        if (sig == lastAppliedThemeSig) return
+        lastAppliedThemeSig = sig
+
+        panelBgColor = newPanelBg
+        cardBgColor = newCardBg
+        textColor = newText
         subTextColor = ColorUtils.setAlphaComponent(textColor, 140)
-        accentColor = cfg?.getColor("hilited_key_back_color") ?: 0xFF007AFF.toInt()
+        accentColor = newAccent
         softActionBg = ColorUtils.setAlphaComponent(textColor, 20)
 
         panelRoot.setBackgroundColor(panelBgColor)
@@ -119,7 +131,6 @@ class ClipboardPanelController(
 
     fun show() {
         confirmingClear = false
-        store.syncFromSystem(context)
         applyTheme()
         refresh()
 
@@ -140,6 +151,18 @@ class ClipboardPanelController(
         keyboardView.visibility = View.GONE
         panelRoot.visibility = View.VISIBLE
         listView.scrollToPosition(0)
+
+        // 首帧立即展示缓存历史；随后异步同步系统剪切板，避免 Binder IPC 阻塞面板弹出。
+        panelRoot.post {
+            if (!isShown) return@post
+            val before = entries.size
+            val beforeHead = entries.firstOrNull()?.text
+            store.syncFromSystem(context)
+            val after = store.entries()
+            if (after.size != before || after.firstOrNull()?.text != beforeHead) {
+                refresh()
+            }
+        }
     }
 
     fun hide() {
@@ -251,7 +274,7 @@ class ClipboardPanelController(
             holder.card.background = makeCardBackground(bg, 0, dp(12).toFloat())
 
             holder.bodyText.setTextColor(textColor)
-            holder.bodyText.text = item.text.trim()
+            holder.bodyText.text = buildCardPreview(item.text)
 
             if (item.pinned) {
                 holder.pinIndicator.visibility = View.VISIBLE
@@ -318,6 +341,27 @@ class ClipboardPanelController(
         ).toInt()
 
     companion object {
+        const val MAX_PREVIEW_CHARS = 240
+
+        /**
+         * 剪切板卡片預覽切片（O(1) 掃描上限 240 字，避免 100KB+ 巨型條目阻塞 StaticLayout）：
+         * 安全保護 UTF-16 代理對不截斷，可選將換行折疊為空格供單行外設彈窗使用。
+         */
+        @JvmStatic
+        fun buildCardPreview(raw: String, collapseNewlines: Boolean = false): String {
+            val len = raw.length
+            var start = 0
+            while (start < len && raw[start].isWhitespace()) start++
+            if (start >= len) return ""
+            var end = (start + MAX_PREVIEW_CHARS).coerceAtMost(len)
+            if (end < len && Character.isHighSurrogate(raw[end - 1])) end--
+            var slice = raw.substring(start, end).trimEnd()
+            if (collapseNewlines) {
+                slice = slice.replace('\n', ' ').replace('\r', ' ')
+            }
+            return if (end < len) "$slice…" else slice
+        }
+
         fun isClipboardSelect(select: String?): Boolean {
             if (select.isNullOrBlank()) return false
             val s = select.trim().lowercase()

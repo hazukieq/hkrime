@@ -504,7 +504,8 @@ class HardwareClipboardOverlay(
             }
             holder.numTv.text = if (position < 9) "${position + 1}." else "·"
             holder.numTv.setTextColor(secondaryInk)
-            holder.textTv.text = item.text.replace('\n', ' ')
+            holder.textTv.text = com.hazukieq.hkrime.ime.clipboard.ClipboardPanelController
+                .buildCardPreview(item.text, collapseNewlines = true)
             holder.textTv.setTextColor(primaryInk)
             holder.pinTv.text = if (item.pinned) "置顶" else ""
             holder.pinTv.setTextColor(secondaryInk)

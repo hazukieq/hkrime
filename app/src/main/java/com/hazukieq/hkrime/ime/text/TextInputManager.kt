@@ -361,7 +361,6 @@ class TextInputManager private constructor() :
         stubClipboardPanel = null
         val store = clipboardStore ?: ClipboardStore.create(service).also { s ->
             clipboardStore = s
-            s.syncFromSystem(service)
             val cm = service.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             val listener = ClipboardManager.OnPrimaryClipChangedListener {
                 s.syncFromSystem(service)
