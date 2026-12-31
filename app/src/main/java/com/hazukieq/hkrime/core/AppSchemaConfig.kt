@@ -175,6 +175,7 @@ internal object AppSchemaConfig {
 
         val grammarModels = extractStringList(lexSec, "grammar_models")
         val neuralModel = extractString(lexSec, "neural_model")
+        val glossFile = extractString(lexSec, "gloss_file")
         val lexMap = hashMapOf<String, Any?>(
             "dictionary" to primaryDict,
             "script" to script,
@@ -182,6 +183,7 @@ internal object AppSchemaConfig {
             "grammar_models" to grammarModels,
         )
         if (!neuralModel.isNullOrEmpty()) lexMap["neural_model"] = neuralModel
+        if (!glossFile.isNullOrEmpty()) lexMap["gloss_file"] = glossFile
         val root = hashMapOf<String, Any?>(
             "schema" to schemaMap,
             "keyboard" to kbMap,
@@ -220,6 +222,8 @@ internal object AppSchemaConfig {
                 "delimiter" to (extractString(tblSec, "delimiter") ?: ""),
             )
             extractBool(tblSec, "auto_select")?.let { tblMap["auto_select"] = it }
+            extractBool(tblSec, "auto_space")?.let { tblMap["auto_space"] = it }
+            extractBool(tblSec, "case_follow")?.let { tblMap["case_follow"] = it }
             (extractBool(tblSec, "completion") ?: extractBool(tblSec, "enable_completion"))?.let {
                 tblMap["enable_completion"] = it
                 tblMap["completion"] = it
@@ -256,5 +260,56 @@ internal object AppSchemaConfig {
         }
         if (fromSb.isEmpty() || toSb.isEmpty()) return null
         return hashMapOf("from" to fromSb.toString(), "to" to toSb.toString())
+    }
+
+    /** 讀取方案 `[schema].script`（默認 `"hans"`）。 */
+    fun schemaScript(schemaId: String): String =
+        (getSchemaValue(schemaId, "lexicon/script") as? String)?.trim()?.lowercase().orEmpty().ifEmpty { "hans" }
+
+    /** 方案是否在 `[lexicon]` 中聲明了音標/釋義表（`gloss_file`，如 `english_us`）。 */
+    fun schemaHasGloss(schemaId: String): Boolean =
+        !(getSchemaValue(schemaId, "lexicon/gloss_file") as? String).isNullOrBlank()
+
+    /**
+     * 字母類詞表方案（`script = "latin"` 或 `table.case_follow = true`，如 `english_us`）
+     * 未收錄詞按空格/回車應原樣上屏；形碼方案（五筆/筆畫）空碼則清空不亂出原碼。
+     */
+    fun schemaAllowsRawTableCommit(schemaId: String): Boolean {
+        if (schemaScript(schemaId) == "latin") return true
+        return getSchemaValue(schemaId, "table/case_follow") as? Boolean == true
+    }
+
+    /**
+     * 數據驅動的「主方案 ↔ ASCII 英文」雙態按鍵標籤 `(primaryLabel, asciiLabel)`，
+     * 嚴格按方案 `[schema].script` 與名稱推導，避免日語/英語/音標等方案仍顯示「中文/英文」。
+     */
+    fun schemaModeLabels(schemaId: String): Pair<String, String> {
+        val script = schemaScript(schemaId)
+        return when (script) {
+            "hans", "hant", "zh" -> "中文" to "英文"
+            "ja" -> "日文" to "英文"
+            "latin" -> "EN" to "ABC"
+            else -> {
+                val name = (getSchemaValue(schemaId, "schema/name") as? String)?.trim().orEmpty()
+                val short = if (name.length >= 2) name.substring(0, 2) else name.ifEmpty { "主" }
+                short to "英文"
+            }
+        }
+    }
+
+    /** 物理鍵盤光標旁模式膠囊短標籤（1~3 字符）。 */
+    fun schemaModeCapsuleLabel(schemaId: String, isAsciiMode: Boolean): String {
+        val script = schemaScript(schemaId)
+        return when (script) {
+            "hans", "hant", "zh" -> if (isAsciiMode) "英" else "中"
+            "ja" -> if (isAsciiMode) "英" else "日"
+            "latin" -> if (isAsciiMode) "ABC" else "EN"
+            else -> {
+                if (isAsciiMode) "英" else {
+                    val name = (getSchemaValue(schemaId, "schema/name") as? String)?.trim().orEmpty()
+                    name.firstOrNull()?.toString() ?: "主"
+                }
+            }
+        }
     }
 }

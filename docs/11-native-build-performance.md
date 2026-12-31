@@ -2,8 +2,8 @@
 
 ## 构建边界
 
-`../hkrime-core` 为零外部依赖纯 C++17 核心引擎，`../rime-jni` 将其封装为 Android JNI 动态库 `libhkrime_jni.so`，App Gradle 只负责打包。
-唯一当前构建入口是 `../rime-jni/script/build.sh`，必须 Release。
+`../hkrime-core` 为零外部依赖纯 C++17 核心引擎，`../hkrime-jni` 将其封装为 Android JNI 动态库 `libhkrime_jni.so`，App Gradle 只负责打包。
+唯一当前构建入口是 `../hkrime-jni/script/build.sh`，必须 Release。
 
 | 项 | 配置 |
 |---|---|
@@ -12,29 +12,29 @@
 | CMake | CMake 3.18+，Ninja |
 | Android ABI | `arm64-v8a`、`x86_64`（建议 `--abi all` 同步更新双 ABI） |
 | 引擎 | `../hkrime-core`（内置 `toml.hpp` 与精简 KenLM，零 Boost / OpenCC / LevelDB / yaml-cpp / glog 依赖） |
-| 产物 | `../hkrime/app/libs/<abi>/libhkrime_jni.so`（`arm64-v8a` 约 2.06 MB） |
+| 产物 | `../hkrime/app/libs/<abi>/libhkrime_jni.so`（`arm64-v8a` 约 2.66 MB） |
 
 > 旧版 `librime 1.17.0` JNI 工程已冻结于 `rime-jni` 分支 `freeze/librime-1.17-jni` 与标签 `snapshot/pre-hkrime-core-20261218`。
 
 ## 构建与回归
 
 ```bash
-# 1. 在主机端运行 hkrime-core C++ 回归测试（45/45）
+# 1. 在主机端运行 hkrime-core C++ 回归测试（165/165）
 cd ../hkrime-core
 cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
 cmake --build build-release --parallel 4
 (cd build-release && ctest --parallel 4 --output-on-failure)
 
-# 2. 构建并安装 Android 双 ABI Release 动态库（自动校验 25/25 JNI 符号与 16 KB ELF LOAD 对齐）
-cd ../rime-jni
+# 2. 构建并安装 Android 双 ABI Release 动态库（自动校验 52/52 JNI 符号与 16 KB ELF LOAD 对齐）
+cd ../hkrime-jni
 ./script/build.sh --abi all
 ```
 
-`build.sh` 支持 `--abi arm64-v8a|x86_64|all` 与 `--no-install`。不要在日常纯 App/主题改动中重建库。当前库指纹、ELF 对齐与 25 个接口见 [02](02-jni-so.md)。
+`build.sh` 支持 `--abi arm64-v8a|x86_64|all` 与 `--no-install`。不要在日常纯 App/主题改动中重建库。当前库指纹、ELF 对齐与 52 个接口见 [02](02-jni-so.md)。
 
 ## 完整验证链
 
-改 Native 后：`hkrime-core` CTest（45/45）→ `rime-jni/script/build.sh --abi all` Release 重建与符号/对齐校验 → App JVM 单测（288/288）与 `assembleDebug` → 安装并恢复 appops/IME → 12 键/9 键/26 键/双拼/形码实机验收 → 性能门禁。
+改 Native 后：`hkrime-core` CTest（165/165）→ `hkrime-jni/script/build.sh --abi all` Release 重建与符号/对齐校验 → App JVM 单测（305/305）与 `assembleDebug` → 安装并恢复 appops/IME → 12 键/9 键/26 键/双拼/形码实机验收 → 性能门禁。
 
 ## 性能定位
 

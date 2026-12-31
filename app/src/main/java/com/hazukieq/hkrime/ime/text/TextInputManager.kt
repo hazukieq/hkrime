@@ -84,7 +84,8 @@ class TextInputManager private constructor() :
     /** 12 鍵/9 鍵統一多鍵快照控制器：一次按鍵 = 一個不可變快照，候選條與面板都只讀它。 */
     private var multiKeyController: MultiKeyController? = null
     /** 本輪分段拼詞開始前的整串首候選，供多段拼完上屏時閉環回報整串糾錯。 */
-    private var initialFullSpanTop1: String? = null
+    private var initialFullSpanTop1: CandidateItem? = null
+    private var committingSelection = false
 
     private val syncTokenBindings: (Map<Char, List<String>>) -> Unit = { _ -> }
 
@@ -453,8 +454,7 @@ class TextInputManager private constructor() :
             candidateView = candidateView,
             onCommitText = { text, reading ->
                 if (text.isNotEmpty()) {
-                    activeEditorInstance.commitText(text)
-                    if (text.trim().isNotEmpty()) {
+                    if (activeEditorInstance.commitText(text) && text.isNotBlank()) {
                         Hkrime.recordCommit(text, reading)
                     }
                 }
@@ -1112,7 +1112,7 @@ class TextInputManager private constructor() :
             if (composition.picks.isEmpty()) {
                 val topEnd = topBarBeforePick?.inputSpan?.end ?: topBarBeforePick?.engineSpan?.end
                 initialFullSpanTop1 = if (topBarBeforePick != null && topEnd == local.remaining.length) {
-                    topBarBeforePick.text
+                    topBarBeforePick
                 } else {
                     null
                 }
@@ -1127,7 +1127,14 @@ class TextInputManager private constructor() :
                 return@withEngineLock
             }
             composition.input(local.remaining)
-            if (!composition.pick(item.text, item.inputSpan!!.reading, consumed, origin)) {
+            val skipped = topBarBeforePick?.takeIf {
+                it.text != item.text && (it.inputSpan?.end ?: it.engineSpan?.end) == consumed
+            }
+            if (!composition.pick(
+                    item.text, item.inputSpan!!.reading, consumed, origin,
+                    skipped?.text.orEmpty(), skipped?.inputSpan?.reading.orEmpty(),
+                )
+            ) {
                 Timber.w(
                     "bar_tap_drop reason=composition_pick_rejected origin=%s text=%s consumed=%d remaining=%s phonetics=%s completed=%s",
                     origin, item.text, consumed, composition.remaining, composition.phonetics, composition.completed() != null,
@@ -1139,47 +1146,11 @@ class TextInputManager private constructor() :
             multiKeyController?.invalidateForEngine()
             PreeditPresentation.invalidate(composition.selectedText, composition.phonetics)
             if (composition.remaining.isNotEmpty()) {
-                // 分段前端選詞不走 select_candidate：若同跨度下跳過首候選，補報糾錯信號。
-                if (topBarBeforePick != null && topBarBeforePick.text != item.text) {
-                    val topEnd = topBarBeforePick.inputSpan?.end ?: topBarBeforePick.engineSpan?.end
-                    if (topEnd == consumed) {
-                        Hkrime.recordCorrection(item.text, topBarBeforePick.text)
-                    }
-                }
+                // Keep correction evidence in the pick journal until the editor accepts the text.
                 restoreMultiKeyCode(composition.remaining)
             } else {
-                // 僅單段整選時走原生 select_candidate；多段拼接（如 碳+基+米）若對末段提前 select_candidate
-                // 會把末段逆序寫在前面，且前序片段走 learnPhrase 不記相鄰 bigram（導致高頻二元組自動成詞永不觸發）。
-                // 多段統一由 commitCompletedSelection 按原始從左到右順序逐段 recordCommit + 整詞 learnPhrase。
-                var nativeSelected = false
-                if (composition.picks.size <= 1 && item.index >= 0 && item.engineSpan != null) {
-                    // 快照 contextKey 已在同一引擎鎖內驗證；篩選後的 index 仍是原 menu 全局下標。
-                    nativeSelected = runCatching {
-                        val ok = Hkrime.select_candidate(item.index)
-                        Hkrime.getContexts()
-                        Hkrime.getCommit()
-                        ok
-                    }.getOrDefault(false)
-                }
-                if (!nativeSelected) {
-                    // 未走原生 select_candidate 時，由前端補報同跨度跳選糾錯。
-                    if (topBarBeforePick != null && topBarBeforePick.text != item.text) {
-                        val topEnd = topBarBeforePick.inputSpan?.end ?: topBarBeforePick.engineSpan?.end
-                        if (topEnd == consumed) {
-                            Hkrime.recordCorrection(item.text, topBarBeforePick.text)
-                        }
-                    }
-                    // 多段拼詞上屏（如逐字/逐詞拼出組合）若結果不同於本輪初始整串首候選，補報整串糾錯閉環。
-                    val initTop1 = initialFullSpanTop1
-                    if (composition.picks.size >= 2 && !initTop1.isNullOrEmpty() &&
-                        composition.selectedText != initTop1
-                    ) {
-                        Hkrime.recordCorrection(composition.selectedText, initTop1)
-                    }
-                }
-                initialFullSpanTop1 = null
-                Hkrime.clearComposition()
-                commitCompletedSelection(nativeSelectedLastPick = nativeSelected)
+                val index = item.index.takeIf { composition.picks.size == 1 && it >= 0 && item.engineSpan != null }
+                commitCompletedSelection(index)
             }
             setSegmentAnchor(composition.selectedText.lastOrNull())
             service.updateComposing()
@@ -1207,40 +1178,43 @@ class TextInputManager private constructor() :
         refreshMultiKey()
     }
 
-    private fun commitCompletedSelection(nativeSelectedLastPick: Boolean = false) {
+    private fun commitCompletedSelection(nativeIndex: Int? = null) {
         val completed = composition.completed() ?: return
-        // false/例外保留完整 journal 與許可，使用者仍可退格重選或確認重試。
-        runCatching { activeEditorInstance.commitText(completed.text, false) }
-            .onSuccess {
-                // 將前端分段拼接或未經原生 select_candidate 的選擇回寫引擎（避免重複記賬與 Channel B 自我循環污染）
-                val validPicks = completed.picks.filter { it.text.isNotEmpty() && it.reading.isNotBlank() }
-                if (nativeSelectedLastPick) {
-                    // 末段已由 select_candidate 寫入 UserLexicon + Channel B；前序片段僅補學詞頻（不逆序污染 preceding_text_）
-                    for (pick in completed.picks.dropLast(1)) {
-                        if (pick.text.isNotEmpty() && pick.reading.isNotBlank()) {
-                            Hkrime.learnPhrase(pick.text, pick.reading.trim())
-                        }
-                    }
-                } else {
-                    for (pick in validPicks) {
-                        Hkrime.recordCommit(pick.text, pick.reading.trim())
-                    }
+        val editor = activeEditorInstance
+        // Keep the native menu intact through the editor write. Failed writes leave
+        // the journal available for retry and must never teach a rejected choice.
+        committingSelection = true
+        val accepted = try {
+            editor.commitText(completed.text, false)
+        } catch (error: Exception) {
+            Timber.e(error, "%s: editor commit failed", activePipelineLogTag())
+            false
+        } finally {
+            committingSelection = false
+        }
+        if (!accepted) return
+
+        try {
+            val token = if (nativeIndex != null && Hkrime.select_candidate(nativeIndex)) {
+                Hkrime.getContexts()
+                if (Hkrime.getCommit()) Hkrime.commitTransaction() else 0L
+            } else {
+                val fields = completed.picks.flatMap {
+                    listOf(it.text, it.reading.trim(), it.skippedText, it.skippedReading)
                 }
-                if (validPicks.size >= 2 && validPicks.size == completed.picks.size) {
-                    val fullReading = validPicks.joinToString(" ") { it.reading.trim() }
-                    val syllableCount = fullReading.split(' ').count { it.isNotEmpty() }
-                    if (syllableCount in 2..16) {
-                        Hkrime.learnPhrase(completed.text, fullReading)
-                    }
-                }
-                if (validPicks.isNotEmpty()) {
-                    Hkrime.scheduleFlushDebounced()
-                }
-                // 這輪已提交：清掉已確認序列的會話屬性，下一次按鍵建菜單不能沿用舊過濾/簡拼開關。
-                Hkrime.setProperty(com.hazukieq.hkrime.core.multikey.InitialDisambiguation.PROPERTY, "")
-                multiKeyController?.phonetics = emptyList()
+                val first = initialFullSpanTop1
+                Hkrime.recordSelection(fields.toTypedArray(), first?.text.orEmpty(), first?.inputSpan?.reading.orEmpty())
             }
-            .onFailure { Timber.e(it, "%s: editor commit failed", activePipelineLogTag()) }
+            if (token != 0L) {
+                editor.bindLearningTransaction(completed.text, token)
+                Hkrime.scheduleFlushDebounced()
+            }
+        } finally {
+            initialFullSpanTop1 = null
+            Hkrime.clearComposition()
+            Hkrime.setProperty(com.hazukieq.hkrime.core.multikey.InitialDisambiguation.PROPERTY, "")
+            multiKeyController?.phonetics = emptyList()
+        }
     }
 
     /** 編輯器寫入前的最後守衛：生產與離線測試共用 commitThrough 交易。 */
@@ -1269,7 +1243,7 @@ class TextInputManager private constructor() :
         }
         composition.commitThrough(text, editor, write) ?: return@withEngineLock false
         PreeditPresentation.invalidate("")
-        Hkrime.setProperty(com.hazukieq.hkrime.core.multikey.InitialDisambiguation.PROPERTY, "")
+        if (!committingSelection) Hkrime.setProperty(com.hazukieq.hkrime.core.multikey.InitialDisambiguation.PROPERTY, "")
         multiKeyController?.phonetics = emptyList()
         multiKeyController?.invalidateForEngine()
         true
@@ -1288,8 +1262,9 @@ class TextInputManager private constructor() :
         val allowRaw = rawEngineCommitAllowed
         rawEngineCommitAllowed = false
         if (committed && allowRaw && !composition.active) {
-            activeEditorInstance.commitText(Hkrime.getCommitText(), false)
+            activeEditorInstance.writeEngineCommit()
         } else if (committed) {
+            Hkrime.undoTransaction(Hkrime.commitTransaction())
             Timber.w("%s: blocked unsolicited engine commit; remaining=%s", activePipelineLogTag(), composition.remaining)
             restoreMultiKeyCode(composition.remaining)
         } else {
@@ -1486,6 +1461,21 @@ class TextInputManager private constructor() :
                 cands == null || cands.isEmpty()
             }
             if (isEmptyTable) {
+                val schemaId = Hkrime.getSchemaId()
+                if (com.hazukieq.hkrime.core.AppSchemaConfig.schemaAllowsRawTableCommit(schemaId)) {
+                    // 字母類詞表方案（如 english_us，script=latin / case_follow=true）：
+                    // 未收錄專有名詞或新詞按空格/回車直接原樣上屏，空格額外補空白方便繼續輸入。
+                    withEngineLock {
+                        Hkrime.commitComposition()
+                        activeEditorInstance.commitEngineText()
+                    }
+                    if (keyCode == KeyEvent.KEYCODE_SPACE) {
+                        service.commitText(" ")
+                    }
+                    hideCandidatePanel()
+                    service.updateComposing()
+                    return true
+                }
                 withEngineLock { Hkrime.clearComposition() }
                 hideCandidatePanel()
                 service.updateComposing()
@@ -2063,7 +2053,7 @@ class TextInputManager private constructor() :
             val preInput = Hkrime.getInput().orEmpty()
             if (!composition.active && preInput.isNotEmpty() && !CompositionInput.isCodeString(preInput)) {
                 if (Hkrime.selectCandidate(0) && Hkrime.getCommit()) {
-                    activeEditorInstance.commitText(Hkrime.getCommitText(), false)
+                    activeEditorInstance.writeEngineCommit()
                 }
             }
             val currentLen = maxOf(

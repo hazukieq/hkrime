@@ -27,7 +27,7 @@
 - `dicts/custom_phrase.tsv`：自定义短语（可在 **设置 → 转换与联想 → 管理自定义短语** 直接编辑）
 - `conv/*.tsv` / `assoc/*.tsv`：繁简转换表与 Emoji / 颜文字联想表
 - `models/*.klm` / `models/zh-hans_tlm.bin` / `models/hkhw.bin`：公开 KenLM 语法模型、端侧 Transformer 精排模型与手写模型（统一由 [hazukieq/hkrime-model](https://github.com/hazukieq/hkrime-model) 分发）
-- `userdb/*.hkudb` / `userdb/neural_cache.bin`：个人词频学习库与在线缓存（支持三端跨设备目录无损同步，见 [桌面端与跨设备同步](desktop-and-sync-guide.md)）
+- `userdb/*.hkudb`：个人词频、上下文与负反馈（支持三端跨设备目录同步，见 [桌面端与跨设备同步](desktop-and-sync-guide.md)）
 
 **外观与符号数据（切配色或重启输入法生效，无需部署）**
 - `theme.json` / `themes/*.json`：尺寸、圆角、字号与 `#RRGGBB` 语义色板

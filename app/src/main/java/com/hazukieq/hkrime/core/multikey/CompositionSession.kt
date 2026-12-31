@@ -10,6 +10,8 @@ class CompositionSession {
         val beforeCode: String,
         val consumedCode: String,
         val origin: Origin,
+        val skippedText: String = "",
+        val skippedReading: String = "",
     )
 
     class EditorIdentity(val info: Any?, val connection: Any?) {
@@ -164,7 +166,10 @@ class CompositionSession {
     }
 
     /** consumedEnd 是實際原碼的偏移，必須由選擇解析器證實，不能以空尾碼猜測。 */
-    @Synchronized fun pick(text: String, reading: String, consumedEnd: Int, origin: Origin): Boolean {
+    @Synchronized fun pick(
+        text: String, reading: String, consumedEnd: Int, origin: Origin,
+        skippedText: String = "", skippedReading: String = "",
+    ): Boolean {
         val old = state
         if (text.isEmpty() || old.completion != null || consumedEnd !in 1..old.remaining.length) return false
         val before = old.remaining
@@ -180,7 +185,7 @@ class CompositionSession {
             }
             confirmed++
         }
-        val journal = old.journal + Pick(text, reading, before, before.substring(0, end), origin)
+        val journal = old.journal + Pick(text, reading, before, before.substring(0, end), origin, skippedText, skippedReading)
         val remaining = before.substring(end)
         state = State(remaining, journal, if (remaining.isEmpty()) complete(journal) else null, old.owner,
             undo = old.undo + Undo(journal.last(), old.phonetics, remaining),

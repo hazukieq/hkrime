@@ -122,6 +122,7 @@ object Hkrime {
 
     /** Hkrime 上屏字符串（C++ JNI 反射目標：`Hkrime$HkrimeCommit`） */
     class HkrimeCommit {
+        var transaction: Long = 0L
         @JvmField var data_size: Int = 0
         @JvmField var text: String? = null
     }
@@ -551,6 +552,16 @@ object Hkrime {
 
     @JvmStatic
     fun getCommitText(): String = mCommit.text.orEmpty()
+
+    fun commitTransaction(): Long = mCommit.transaction
+
+    fun recordSelection(fields: Array<String>, skipped: String, reading: String): Long = synchronized(ENGINE_LOCK) {
+        if (isEngineReady()) HkCoreEngineAdapter.recordSelection(fields, skipped, reading) else 0L
+    }
+
+    fun undoTransaction(token: Long) = synchronized(ENGINE_LOCK) {
+        if (isEngineReady() && HkCoreEngineAdapter.undoTransaction(token)) scheduleFlushDebounced()
+    }
 
     @JvmStatic
     fun recordCommit(rawText: String, reading: String) {

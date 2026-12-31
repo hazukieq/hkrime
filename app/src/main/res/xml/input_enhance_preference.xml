@@ -48,15 +48,4 @@
             app:iconSpaceReserved="false" />
     </PreferenceCategory>
 
-    <PreferenceCategory
-        app:iconSpaceReserved="false"
-        app:key="settings__onct_phonology"
-        app:title="自定义纠错规则">
-        <Preference
-            android:key="keyboard__onct_custom_rules"
-            android:title="自定义规则"
-            android:summary="添加自定义模糊音或纠错规则（各方案模糊音开关已移至方案详情页）"
-            app:iconSpaceReserved="false" />
-    </PreferenceCategory>
-
 </PreferenceScreen>

@@ -6,7 +6,7 @@
 
 | 层 | 责任域与风险 | 实际判据 | 未覆盖的边界 |
 |---|---|---|---|
-| L0 原生与语料 | 核心、解码 | CTest、冻结语料完整跨度命中、Top-1/5、MRR、CER、学习及撤回 | 不测 Android 窗口和手势 |
+| L0 原生与语料 | 核心、解码 | CTest 自学习审计、9 键与 12 键六种输入形式矩阵、完整跨度、Top-1/4/5/12/48、MRR、CER、音节推进及撤回 | 不测 Android 窗口和手势 |
 | L1 JVM 契约 | 编辑器、状态机 | EditorInstance、CompositionSession、硬键盘数字槽位与 FakeInputConnection，分别检查文本、composing、重试、误提交、回退与焦点 | 返回键来源和撤销操作在契约层模拟，不代表物理键盘事件已经派发 |
 | L2 JVM 视图 | 键盘、候选 | API 33 Robolectric、真实 View 测量、同一多指驱动、边界点击、滑动、长按、UnderlineSpan、列表重绑定和可见矩形 | 跳过部署和 Android JNI，弹窗只验证锚点计算 |
 | L3 设备 | 移动端集成 | 真实 IME、JNI、宿主文本及 composing 终态，独立进程双编辑器再查提交次数、焦点与切换 | 模拟器不能证明真机性能、OEM 行为或 Release 签名与 ABI |
@@ -19,7 +19,7 @@
 
 ```bash
 export JAVA_HOME="$HOME/openjdk/openjdk17"
-(cd ../hkrime-validation && python3 gate.py selftest core replay multikey jvm)
+(cd ../hkrime-validation && python3 gate.py selftest matrix jvm)
 ./gradlew testDebugUnitTest --tests '*EditorCommitContractTest*'
 ./gradlew testDebugUnitTest --tests '*RobolectricTest*'
 ./gradlew atdApi33DebugAndroidTest -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect -Pandroid.testInstrumentationRunnerArguments.class=com.hazukieq.hkrime.ImeEndToEndSmokeTest

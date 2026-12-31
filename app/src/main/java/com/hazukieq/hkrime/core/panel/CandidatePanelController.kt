@@ -459,10 +459,19 @@ class CandidatePanelController(
         val gridItems = ArrayList<CandidatePanelAdapter.Item>(
             currentItems.size + (if (showLoadAll) 1 else 0),
         )
+        val hasGloss = runCatching {
+            com.hazukieq.hkrime.core.AppSchemaConfig.schemaHasGloss(
+                com.hazukieq.hkrime.core.Hkrime.getSchemaId(),
+            )
+        }.getOrDefault(false)
         currentItems.forEach {
-            val displayComment = it.comment.ifEmpty {
-                it.inputSpan?.reading?.takeIf { r -> r.isNotBlank() }
-                    ?: it.engineSpan?.sourceComment?.let(PanelSnapshotCommon::cleanComment).orEmpty()
+            val displayComment = if (hasGloss) {
+                it.comment
+            } else {
+                it.comment.ifEmpty {
+                    it.inputSpan?.reading?.takeIf { r -> r.isNotBlank() }
+                        ?: it.engineSpan?.sourceComment?.let(PanelSnapshotCommon::cleanComment).orEmpty()
+                }
             }
             gridItems.add(
                 CandidatePanelAdapter.Item(

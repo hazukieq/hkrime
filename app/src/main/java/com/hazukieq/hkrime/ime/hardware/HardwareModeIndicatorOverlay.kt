@@ -103,7 +103,10 @@ class HardwareModeIndicatorOverlay(
         val pill = pillView ?: return false
         pill.animate().cancel()
         pill.alpha = 0f
-        pill.text = if (isAsciiMode) "英" else "中"
+        pill.text = com.hazukieq.hkrime.core.AppSchemaConfig.schemaModeCapsuleLabel(
+            runCatching { com.hazukieq.hkrime.core.Hkrime.getSchemaId() }.getOrDefault(""),
+            isAsciiMode,
+        )
         if (isAsciiMode) {
             pill.setTextColor(inkColor)
             pill.background = GradientDrawable().apply {

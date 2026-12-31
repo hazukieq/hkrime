@@ -139,6 +139,15 @@ object HkCoreNative {
         sessionPtr: Long,
         limit: Int,
     ): Array<String>
+    @JvmStatic external fun sessionLastTransaction(sessionPtr: Long): Long
+    @JvmStatic external fun sessionUndoTransaction(sessionPtr: Long, token: Long): Boolean
+    /** Each part carries text, reading, skipped text and skipped reading, in that order. */
+    @JvmStatic external fun sessionRecordSelection(
+        sessionPtr: Long,
+        fields: Array<String>,
+        skippedFull: String,
+        skippedReading: String,
+    ): Long
     @JvmStatic external fun sessionRecordCommit(
         sessionPtr: Long,
         rawText: String,
@@ -157,6 +166,7 @@ object HkCoreNative {
     @JvmStatic external fun sessionSetFuzzyRules(sessionPtr: Long, spec: String)
     @JvmStatic external fun sessionSetToneTrigger(sessionPtr: Long, triggerChar: Int)
     @JvmStatic external fun sessionSetToneDisplayMode(sessionPtr: Long, mode: String)
+    @JvmStatic external fun sessionSetGlossMode(sessionPtr: Long, mode: String)
     @JvmStatic external fun sessionIsAwaitingTone(sessionPtr: Long): Boolean
     @JvmStatic external fun sessionQueryTextReading(sessionPtr: Long, utf8Text: String): String
     @JvmStatic external fun sessionScoreText(sessionPtr: Long, utf8Text: String): Float

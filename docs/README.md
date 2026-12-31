@@ -20,9 +20,10 @@
 |---|---|
 | [00 项目概览](00-overview.md) | 工程边界、技术栈、目录、当前能力 |
 | [01 架构](01-architecture.md) | 入口、数据流、线程、维护与生命周期 |
-| [02 JNI 契约](02-jni-so.md) | `libhkrime_jni.so` 产物指纹、25 个 JNI 符号、ELF 对齐与 SoA 快照契约 |
+| [02 JNI 契约](02-jni-so.md) | `libhkrime_jni.so` 产物指纹、52 个 JNI 符号、ELF 对齐与 SoA 快照契约 |
 | [03 构建](03-build.md) | 环境、APK、签名、安装、设备测试 |
 | [22 测试体系与验收](22-test-framework.md) | 分层、风险、语义定位、Debug 几何与验收边界 |
+| [23 统一自学习与个性化](23-personalization-architecture.md) | 后验融合、用户词库、跨会话撤销和验证范围 |
 | [04 客家话方案](04-hakka.md) | 方案、12 键编码、数据扩展 |
 | [05 分支与发布](05-branches-release.md) | 分支使用、提交规范、发布检查 |
 | [06 排障](06-troubleshooting.md) | 定位顺序、日志、当前限制 |

@@ -52,6 +52,46 @@ class HkrimeDataTest {
     }
 
     @Test
+    fun selectionTransactionAndRareFirstPick() = deployed { session ->
+        val fields = arrayOf("的", "dit", "", "", "一", "jit", "", "")
+        val token = Native.sessionRecordSelection(session, fields, "", "")
+        assertTrue(token != 0L)
+        assertEquals(token, Native.sessionLastTransaction(session))
+        assertFalse(Native.sessionUndoTransaction(session, token + 1))
+        assertTrue(Native.sessionUndoTransaction(session, token))
+        assertFalse(Native.sessionUndoTransaction(session, token))
+        Native.sessionSetFlags(session, Native.FLAG_PRIVATE_MODE, Native.FLAG_PRIVATE_MODE)
+        assertEquals(0L, Native.sessionRecordSelection(session, fields, "", ""))
+        Native.sessionSetFlags(session, Native.FLAG_PRIVATE_MODE, 0)
+        for ((code, top, rare) in listOf(Triple("fu", "乎", "沪"), Triple("cin", "清", "烬"), Triple("jam", "掩", "餍"))) {
+            fun type() = code.forEach { assertTrue(Native.sessionKeyEvent(session, it.code, 0)) }
+            Native.sessionReset(session)
+            type()
+            val cold = requireNotNull(Native.sessionSnapshot(session, 64))
+            assertEquals(top, cold.rawTexts.first())
+            val index = cold.rawTexts.indexOf(rare)
+            assertTrue(index > 0)
+            assertTrue(Native.sessionSelectCandidate(session, index))
+            val pick = Native.sessionLastTransaction(session)
+            type()
+            val contextual = requireNotNull(Native.sessionSnapshot(session, 64)).rawTexts.first()
+            assertFalse(code, contextual == rare)
+            assertEquals(code, contextual, Native.sessionQuerySyllableChars(session, code, 64).first())
+            assertTrue(Native.sessionUndoTransaction(session, pick))
+
+            // Compare identical contexts independently of the LM's previous word.
+            Native.sessionReset(session)
+            type()
+            val fresh = requireNotNull(Native.sessionSnapshot(session, 64))
+            assertTrue(Native.sessionSelectCandidate(session, fresh.rawTexts.indexOf(rare)))
+            Native.sessionEditorBoundary(session)
+            type()
+            assertEquals(code, top, requireNotNull(Native.sessionSnapshot(session, 64)).rawTexts.first())
+            assertEquals(code, top, Native.sessionQuerySyllableChars(session, code, 64).first())
+        }
+    }
+
+    @Test
     fun schemaSwitchAndSelection() = deployed { session ->
         for ((schema, code, word) in listOf(Triple("hakka", "dit", "的"), Triple("rime_ice", "nihao", "你好"))) {
             assertTrue(Native.sessionSelectSchema(session, schema))

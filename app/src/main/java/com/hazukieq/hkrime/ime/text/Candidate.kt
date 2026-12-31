@@ -674,7 +674,9 @@ class Candidate @JvmOverloads constructor(
             if (!composingInput.isNullOrEmpty()) {
                 val schemaId = Hkrime.getSchemaId()
                 val pipeline = InputPipeline.fromLoadedDirectSchema(schemaId)
-                if (pipeline == InputPipeline.TABLE) {
+                if (pipeline == InputPipeline.TABLE &&
+                    !com.hazukieq.hkrime.core.AppSchemaConfig.schemaAllowsRawTableCommit(schemaId)
+                ) {
                     // 碼表方案無匹配候選（如五筆空碼 / 五筆畫過長）：對齊搜狗等主流輸入法，
                     // preedit 保留映射後的編碼，候選條留空（右側保留收起鍵盤箭頭，不塞假候選）。
                     val rightMost = avail - edge - symbolBoxSize

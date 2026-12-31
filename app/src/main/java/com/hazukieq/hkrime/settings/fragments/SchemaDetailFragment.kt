@@ -607,6 +607,76 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
                     addView(asSwitch)
                 })
             }
+
+            if (com.hazukieq.hkrime.core.AppSchemaConfig.schemaHasGloss(schemaId)) {
+                val glossOptions = listOf(
+                    "both" to "音标+释义",
+                    "ipa" to "仅音标",
+                    "off" to "关闭",
+                )
+                val initCfg = com.hazukieq.hkrime.data.PeripheralConfigStore.load()
+                var curGlossMode = initCfg.schemaOverrides[schemaId]?.glossMode?.takeIf { it.isNotEmpty() } ?: "both"
+                fun glossSummary(mode: String): String {
+                    val label = glossOptions.firstOrNull { it.first == mode }?.second ?: "音标+释义"
+                    return "当前：$label（候选栏美式 IPA 受「候选拼音提示」总开关控制）"
+                }
+                val glossSub = TextView(ctx).apply {
+                    text = glossSummary(curGlossMode)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                    setTextColor(ink2)
+                    setPadding(0, dp(ctx, 2), 0, 0)
+                }
+                actionCard.addView(makeInsetDivider(ctx, hairline))
+                actionCard.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = dp(ctx, 64)
+                    setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 16), dp(ctx, 12))
+                    background = makeRipple(rippleTint)
+                    isClickable = true
+                    isFocusable = true
+                    addView(LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(TextView(ctx).apply {
+                            text = "音标与词性释义"
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f)
+                            setTextColor(ink)
+                        })
+                        addView(glossSub)
+                    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    addView(TextView(ctx).apply {
+                        text = "›"
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+                        setTextColor(ink2)
+                        setPadding(dp(ctx, 8), 0, 0, 0)
+                    })
+                    setOnClickListener {
+                        val labels = glossOptions.map { it.second }
+                        val selIdx = glossOptions.indexOfFirst { it.first == curGlossMode }.coerceAtLeast(0)
+                        ModernListDialog.singleChoice(
+                            ctx,
+                            "音标与词性释义",
+                            labels,
+                            selIdx,
+                        ) { picked ->
+                            val nextMode = glossOptions.getOrElse(picked) { "both" to "音标+释义" }.first
+                            if (nextMode != curGlossMode) {
+                                curGlossMode = nextMode
+                                glossSub.text = glossSummary(curGlossMode)
+                                com.hazukieq.hkrime.data.PeripheralConfigStore.update { cfg ->
+                                    val nextMap = LinkedHashMap(cfg.schemaOverrides)
+                                    val cur = nextMap[schemaId] ?: com.hazukieq.hkrime.data.PeripheralConfigStore.SchemaOverride()
+                                    nextMap[schemaId] = cur.copy(glossMode = curGlossMode)
+                                    cfg.copy(schemaOverrides = nextMap)
+                                }
+                                if (schemaId == Hkrime.getSchemaId()) {
+                                    runCatching { Hkrime.syncGlobalSwitches() }
+                                }
+                            }
+                        }.show()
+                    }
+                })
+            }
         }
         content.addView(actionCard)
 

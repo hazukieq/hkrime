@@ -218,10 +218,23 @@ class Event(
         val cur = normalizeToggleId(currentKeyboardName, defaultKeyboardName)
         val k1 = normalizeToggleId(keyboard1, defaultKeyboardName)
         val k2 = normalizeToggleId(keyboard2, defaultKeyboardName)
+        var l1 = toggleLabel1.orEmpty()
+        var l2 = toggleLabel2.orEmpty()
+        if ((keyboard1 == ".default" || keyboard1 == defaultKeyboardName) &&
+            keyboard2 == "english" &&
+            l1 == "中文" && l2 == "英文"
+        ) {
+            val schemaId = runCatching { Hkrime.getSchemaId() }.getOrDefault("")
+            if (schemaId.isNotEmpty()) {
+                val (dyn1, dyn2) = com.hazukieq.hkrime.core.AppSchemaConfig.schemaModeLabels(schemaId)
+                l1 = dyn1
+                l2 = dyn2
+            }
+        }
         return when {
-            cur.isNotEmpty() && cur == k1 -> toggleLabel2.orEmpty()
-            cur.isNotEmpty() && cur == k2 -> toggleLabel1.orEmpty()
-            else -> toggleLabel1.orEmpty()
+            cur.isNotEmpty() && cur == k1 -> l2
+            cur.isNotEmpty() && cur == k2 -> l1
+            else -> l1
         }
     }
 
@@ -242,7 +255,17 @@ class Event(
                 val st = states
                 val idx = if (Hkrime.getOption(t)) 1 else 0
                 if (st != null && idx < st.size) {
-                    return st[idx]?.toString().orEmpty()
+                    val raw = st[idx]?.toString().orEmpty()
+                    if (t == "ascii_mode" && st.size >= 2 &&
+                        st[0]?.toString() == "中文" && st[1]?.toString() == "英文"
+                    ) {
+                        val schemaId = runCatching { Hkrime.getSchemaId() }.getOrDefault("")
+                        if (schemaId.isNotEmpty()) {
+                            val (dyn1, dyn2) = com.hazukieq.hkrime.core.AppSchemaConfig.schemaModeLabels(schemaId)
+                            return if (idx == 1) dyn2 else dyn1
+                        }
+                    }
+                    return raw
                 }
             }
             return adjustCase(rawLabel)

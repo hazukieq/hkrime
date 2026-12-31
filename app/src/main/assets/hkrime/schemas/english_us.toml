@@ -19,6 +19,7 @@ ignore_unused_alpha = false
 
 [lexicon]
 sources = [{ file = "english_us.tsv", tier = "core" }]
+gloss_file = "english_us_gloss.tsv"
 user_dict = true
 sentence = false
 max_homophones = 24

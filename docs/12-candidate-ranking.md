@@ -36,8 +36,8 @@
 
 | 来源 | 用途 |
 |---|---|
-| `UserLexicon`（`userdb/*.hkudb`，**HKUD v5**） | Bayesian Dirichlet-Multinomial 惰性指数衰减用户词频、造词与 Bigram 转移；独立 `SuppressionTable`（区分被动滞回降权 `kDemoted` 与显式删词 `kDeleted`）、有界 LRU（20,000 词条 / 20,000 Bigram / 4,096 抑制项）与整笔提交原子撤销事务；单字首击维持 `1x` + 零降权（`SL-01` 防误触），第 2 次及以上明确纠错触发 `2.5x` 提速与滞回降权（不兼容旧版 v1–v4，升级统一使用 `tools/migrate_hkudb_v5.py`） |
-| `NeuralLmEngine`（`models/zh-hans_tlm.bin`） | 可选端侧 INT8 GRU / 量化 Transformer + 128 槽持久化 Continuous Cache（`userdb/neural_cache_*.bin`） |
+| `UserLexicon`（`userdb/*.hkudb`，**HKUD v5**） | Bayesian Dirichlet-Multinomial 惰性指数衰减用户词频、造词与 Bigram 转移；独立 `SuppressionTable`（区分被动滞回降权 `kDemoted` 与显式删词 `kDeleted`）、有界 LRU（20,000 词条 / 20,000 Bigram / 4,096 抑制项）与整笔提交原子撤销事务；单字首击维持 `1x` + 零降权（`SL-01` 防误触），第 2 次及以上明确纠错触发 `2.0x` 提速与滞回降权（不兼容旧版 v1–v4，升级统一使用 `tools/migrate_hkudb_v5.py`） |
+| `NeuralLmEngine`（`models/zh-hans_tlm.bin`） | 可选端侧 INT8 GRU / 量化 Transformer 只读精排，个人学习由 HKUD v5 管理，见 [23](23-personalization-architecture.md) |
 | `hakka_char_freq` / `hakka_char_rank` | 客语离线单字表兜底与首段补字通用字频 |
 
 ## 展开面板分组与推荐

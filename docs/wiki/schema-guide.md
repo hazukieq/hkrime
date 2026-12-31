@@ -150,11 +150,11 @@ neural_lang_id = 0
 ### 2. 端侧神经精排模型（`neural_model`）
 
 - **声明式按需加载**：在 `[lexicon]` 中通过 `neural_model = "zh-hans_tlm.bin"` 指定 `models/` 下的端侧精排模型文件名（公开模型来自 [hazukieq/hkrime-model](https://github.com/hazukieq/hkrime-model)）；文件不存在时零开销自动降级。
-- **多语言分桶（`neural_lang_id`）**：在 `[lexicon]` 中用 `neural_lang_id` 区分不同语言/方言的学习分桶：
+- **多语言分桶（`neural_lang_id`）**：在 `[lexicon]` 中用 `neural_lang_id` 选择全局模型的语言参数：
   - `0`（默认）：普通话 / 通用中文；
   - `1`：方言 / 客语；
-  - 支持 `0~255` 整数，为自定义方言方案隔离独立的神经学习记忆。
-- **在线自适应与隐私隔离**：个人在线偏移权重与上下文纠错缓存持久化在 `userdb/neural_cache.bin`。仅当方案开启整句（`sentence = true`）且允许神经精排时启用；切换至隐私/无痕模式时暂停读取与写入，不留痕迹。
+  - 支持 `0~255` 整数。用户历史按 `user_dict_name` 隔离。
+- **个性化与隐私隔离**：全局神经模型只读。开启用户词库后由 HKUD v5 记录学习。无痕输入跳过个人历史读写。
 
 ---
 

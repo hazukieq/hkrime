@@ -141,6 +141,9 @@ internal object HkrimeLifecycle {
             val customRules = kb.onctCustomRules.trim()
             if (customRules.isNotEmpty()) fuzzyParts.add(customRules)
             Hkrime.setFuzzyRules(fuzzyParts.joinToString(","))
+            com.hazukieq.hkrime.core.nativeengine.HkCoreEngineAdapter.setGlossMode(
+                schemaOv?.glossMode?.takeIf { it.isNotEmpty() } ?: "both",
+            )
         } catch (t: Throwable) {
             Timber.w(t, "syncGlobalSwitchesLocked skipped")
         }

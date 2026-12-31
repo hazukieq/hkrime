@@ -76,6 +76,8 @@ internal object HkCoreEngineAdapter {
     @Volatile private var currentSchemaId: String = ""
     @Volatile private var lastSnapshot: HkSnapshotData? = null
     @Volatile private var pendingCommit: String = ""
+    private var pendingTransaction = 0L
+    private var observedTransaction = 0L
     @Volatile private var pageNo: Int = 0
     @Volatile private var pageSize: Int = DEFAULT_PAGE_SIZE
     @Volatile private var activeFuzzyRules: String = ""
@@ -336,6 +338,7 @@ internal object HkCoreEngineAdapter {
         sessionPtr = candSess
         clearTokenState()
         pendingCommit = ""
+        pendingTransaction = 0L
         lastSnapshot = candSnap
         val resolvedId = candSnap.schemaId.ifEmpty { targetSchemaId }
         currentSchemaId = resolvedId
@@ -439,10 +442,12 @@ internal object HkCoreEngineAdapter {
         val ov = cfg?.schemaOverrides?.get(schemaId)
         val effToneMode = ov?.toneDisplayMode ?: cfg?.toneDisplayMode.orEmpty()
         val effToneTrig = ov?.toneTrigger ?: cfg?.toneTrigger.orEmpty()
+        val effGlossMode = ov?.glossMode?.takeIf { it.isNotEmpty() } ?: "both"
         val showToneFlag = if (effToneMode != "off" && cfg?.showTone != false) HkCoreNative.FLAG_SHOW_TONE else 0
         runCatching {
             HkCoreNative.sessionSetFlags(sess, HkCoreNative.FLAG_SHOW_TONE, showToneFlag)
             HkCoreNative.sessionSetToneDisplayMode(sess, effToneMode)
+            HkCoreNative.sessionSetGlossMode(sess, effGlossMode)
             val trigCh = when {
                 effToneTrig.equals("tab", ignoreCase = true) -> '\t'.code
                 effToneTrig.length == 1 -> effToneTrig[0].code
@@ -460,6 +465,7 @@ internal object HkCoreEngineAdapter {
         clearTokenState()
         lastSnapshot = null
         pendingCommit = ""
+        pendingTransaction = 0L
         pageNo = 0
         if (sess == 0L) return false
         runCatching { HkCoreNative.sessionDestroy(sess) }
@@ -1189,6 +1195,13 @@ internal object HkCoreEngineAdapter {
             lastSnapshotTokens = tokenHandles.toString()
             if (snap.schemaId.isNotEmpty()) currentSchemaId = snap.schemaId
             if (snap.commitText.isNotEmpty()) {
+                // Punctuation and raw key commits can retain the previous transaction.
+                // Only a newly observed id may be attached to this editor insertion.
+                val token = HkCoreNative.sessionLastTransaction(sess)
+                if (token != observedTransaction) {
+                    pendingTransaction = token
+                    observedTransaction = token
+                }
                 pendingCommit += snap.commitText
             }
             if (!snap.isComposing) {
@@ -1201,10 +1214,12 @@ internal object HkCoreEngineAdapter {
     fun consumeCommit(out: Hkrime.HkrimeCommit?): Boolean {
         if (pendingCommit.isEmpty()) return false
         if (out != null) {
+            out.transaction = pendingTransaction
             out.text = pendingCommit
             out.data_size = pendingCommit.length
         }
         pendingCommit = ""
+        pendingTransaction = 0L
         return true
     }
 
@@ -1233,12 +1248,15 @@ internal object HkCoreEngineAdapter {
         val start = if (tokensStale) 0 else (pageNo * pageSize).coerceAtMost(snap.size)
         val end = if (tokensStale) 0 else (start + pageSize).coerceAtMost(snap.size)
         val pageCount = (end - start).coerceAtLeast(0)
-        val useDisplayComment = supportsSentences()
+        val hasGloss = com.hazukieq.hkrime.core.AppSchemaConfig.schemaHasGloss(currentSchemaId)
+        val useDisplayComment = supportsSentences() || hasGloss
         val cands = Array(pageCount) { offset ->
             val i = start + offset
             Hkrime.HkrimeCandidate().apply {
                 text = snap.displayTexts[i]
-                comment = if (useDisplayComment && snap.comments[i].isNotEmpty()) {
+                comment = if (hasGloss) {
+                    snap.comments[i]
+                } else if (useDisplayComment && snap.comments[i].isNotEmpty()) {
                     snap.comments[i]
                 } else {
                     snap.readings[i].ifEmpty { snap.comments[i] }
@@ -1283,7 +1301,8 @@ internal object HkCoreEngineAdapter {
         val snap = refreshSnapshot(maxCount.coerceAtLeast(1)) ?: return emptyList()
         val n = snap.size
         val rows = ArrayList<Array<String>>(n)
-        val useDisplayComment = supportsSentences()
+        val hasGloss = com.hazukieq.hkrime.core.AppSchemaConfig.schemaHasGloss(currentSchemaId)
+        val useDisplayComment = supportsSentences() || hasGloss
         val rawHandles = if (tokenHandles.isNotEmpty()) tokenHandles.toString() else ""
         for (i in 0 until n) {
             // 12 鍵內部 token handle（如 HDAHFJ）絕不應裸露為候選字給用戶。
@@ -1300,7 +1319,9 @@ internal object HkCoreEngineAdapter {
                 else -> "phrase"
             }
             val rawReading = snap.readings[i].ifEmpty { snap.comments[i] }
-            val displayComment = if (useDisplayComment && snap.comments[i].isNotEmpty()) {
+            val displayComment = if (hasGloss) {
+                snap.comments[i]
+            } else if (useDisplayComment && snap.comments[i].isNotEmpty()) {
                 snap.comments[i]
             } else {
                 rawReading
@@ -1336,11 +1357,28 @@ internal object HkCoreEngineAdapter {
     fun phonologySpecJson(): String =
         AppSchemaConfig.phonologySpecJson(currentSchema(), userDirPath, dataDirPath)
 
+    fun recordSelection(fields: Array<String>, skipped: String, reading: String): Long {
+        if (sessionPtr == 0L) return 0L
+        val token = HkCoreNative.sessionRecordSelection(sessionPtr, fields, skipped, reading)
+        observedTransaction = token
+        if (token != 0L) learningVersion.incrementAndGet()
+        return token
+    }
+
+    fun undoTransaction(token: Long): Boolean {
+        if (sessionPtr == 0L || token == 0L || !HkCoreNative.sessionUndoTransaction(sessionPtr, token)) return false
+        learningVersion.incrementAndGet()
+        return true
+    }
+
     fun recordCommit(rawText: String, reading: String) {
         val sess = sessionPtr
         if (sess == 0L || rawText.isEmpty()) return
         learningVersion.incrementAndGet()
-        runCatching { HkCoreNative.sessionRecordCommit(sess, rawText, reading) }
+        runCatching {
+            HkCoreNative.sessionRecordCommit(sess, rawText, reading)
+            observedTransaction = HkCoreNative.sessionLastTransaction(sess)
+        }
     }
 
     fun learnPhrase(rawText: String, reading: String) {
@@ -1387,6 +1425,13 @@ internal object HkCoreEngineAdapter {
         val sess = sessionPtr
         if (sess == 0L) return
         runCatching { HkCoreNative.sessionSetToneDisplayMode(sess, mode.trim()) }
+        refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
+    }
+
+    fun setGlossMode(mode: String) {
+        val sess = sessionPtr
+        if (sess == 0L) return
+        runCatching { HkCoreNative.sessionSetGlossMode(sess, mode.trim()) }
         refreshSnapshot(DEFAULT_SNAPSHOT_LIMIT)
     }
 

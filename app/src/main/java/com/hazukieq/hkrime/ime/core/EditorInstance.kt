@@ -46,7 +46,7 @@ class EditorInstance internal constructor(
     private var lastInlineComposingText: String = ""
 
     private sealed class EditUndoOp {
-        data class Insert(val text: String) : EditUndoOp()
+        data class Insert(val text: String, var transaction: Long = 0L) : EditUndoOp()
         data class Delete(val text: String) : EditUndoOp()
     }
     private val undoStack = ArrayDeque<EditUndoOp>()
@@ -72,6 +72,12 @@ class EditorInstance internal constructor(
         undoStack.addLast(EditUndoOp.Insert(text))
     }
 
+    fun bindLearningTransaction(text: String, token: Long) {
+        syncUndoOwner()
+        val insert = undoStack.lastOrNull() as? EditUndoOp.Insert ?: return
+        if (insert.text == text) insert.transaction = token
+    }
+
     fun recordUndoDelete(text: String) {
         if (text.isEmpty()) return
         syncUndoOwner()
@@ -88,7 +94,12 @@ class EditorInstance internal constructor(
                     val n = op.text.length
                     val before = runCatching { ic.getTextBeforeCursor(n, 0)?.toString() }.getOrNull()
                     if (before == op.text) {
-                        return ic.deleteSurroundingText(n, 0)
+                        if (!ic.deleteSurroundingText(n, 0)) {
+                            undoStack.addLast(op)
+                            return false
+                        }
+                        if (op.transaction != 0L) Hkrime.undoTransaction(op.transaction)
+                        return true
                     }
                 }
                 is EditUndoOp.Delete -> {
@@ -131,7 +142,7 @@ class EditorInstance internal constructor(
         }
         val ret = Hkrime.getCommit()
         if (ret) {
-            commitText(Hkrime.getCommitText())
+            writeEngineCommit()
             lastInlineComposingText = ""
         }
         if (updateUi) {
@@ -139,6 +150,19 @@ class EditorInstance internal constructor(
             (ims as HkrimeService).updateComposing()
         }
         return ret
+    }
+
+    /** A native selection may have already learned before the host accepts its text. */
+    internal fun writeEngineCommit() {
+        val text = Hkrime.getCommitText()
+        val token = Hkrime.commitTransaction()
+        var accepted = false
+        try {
+            accepted = commitText(text, false)
+            if (accepted && token != 0L) bindLearningTransaction(text, token)
+        } finally {
+            if (!accepted && token != 0L) Hkrime.undoTransaction(token)
+        }
     }
 
     fun updateComposingText() {

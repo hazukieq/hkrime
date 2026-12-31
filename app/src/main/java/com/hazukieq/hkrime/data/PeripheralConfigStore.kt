@@ -25,6 +25,7 @@ object PeripheralConfigStore {
         val typoCorrections: Boolean? = null,
         val toneDisplayMode: String? = null,
         val toneTrigger: String? = null,
+        val glossMode: String? = null,
     )
 
     data class ConfigData(
@@ -195,7 +196,8 @@ object PeripheralConfigStore {
                 ov.autoSpace == null && ov.fuzzyMn == null &&
                 ov.fuzzyPt == null && ov.fuzzyNng == null &&
                 ov.typoCorrections == null &&
-                ov.toneDisplayMode == null && ov.toneTrigger == null
+                ov.toneDisplayMode == null && ov.toneTrigger == null &&
+                ov.glossMode == null
             ) {
                 continue
             }
@@ -212,6 +214,7 @@ object PeripheralConfigStore {
             ov.typoCorrections?.let { appendLine("typo_corrections = $it") }
             ov.toneDisplayMode?.let { appendLine("tone_display_mode = \"${escapeToml(it)}\"") }
             ov.toneTrigger?.let { appendLine("tone_trigger = \"${escapeToml(it)}\"") }
+            ov.glossMode?.let { appendLine("gloss_mode = \"${escapeToml(it)}\"") }
         }
         appendLine()
         appendLine("[peripheral]")
@@ -323,6 +326,7 @@ object PeripheralConfigStore {
                             "typo_corrections" -> parseBool(rawVal)?.let { cur.copy(typoCorrections = it) } ?: cur
                             "tone_display_mode" -> parseString(rawVal)?.let { cur.copy(toneDisplayMode = it.trim()) } ?: cur
                             "tone_trigger" -> parseString(rawVal)?.let { cur.copy(toneTrigger = it.trim()) } ?: cur
+                            "gloss_mode" -> parseString(rawVal)?.let { cur.copy(glossMode = it.trim()) } ?: cur
                             else -> cur
                         }
                         overrides[sid] = next

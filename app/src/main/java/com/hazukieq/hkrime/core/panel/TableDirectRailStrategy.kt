@@ -60,7 +60,11 @@ internal object TableDirectRailStrategy : DirectRailStrategy {
         var matchedAnySuffix = false
 
         for (i in rawFlat.indices) {
-            val rawComment = PanelSnapshotCommon.cleanComment(rawFlat[i].comment)
+            // 碼表前綴分桶（「精确 / + 下一碼」）嚴格以底層編碼 sourceComment（如 history）為準，
+            // 避免顯示層注釋（如美式 IPA `/ˈhɪs.tə.ri/`）破壞左側補全導航欄。
+            val rawComment = PanelSnapshotCommon.cleanComment(
+                rawFlat[i].engineSpan?.sourceComment?.takeIf { it.isNotEmpty() } ?: rawFlat[i].comment,
+            )
             val disp = displayFlat[i]
             val suffix = when {
                 rawComment.isEmpty() || rawComment == prefix || rawComment == remaining -> ""

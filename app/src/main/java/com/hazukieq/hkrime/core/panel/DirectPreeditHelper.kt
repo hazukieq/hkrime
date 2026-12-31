@@ -54,13 +54,18 @@ internal object DirectPreeditHelper {
         rawPreedit: String = "",
         fallbackReading: String,
         consumedEnd: Int = 0,
+        allowPrefixFallback: Boolean = true,
     ): String {
         val raw = PanelSnapshotCommon.cleanComment(item.comment)
-        val prefix = matchedDisplaySpan(item, input, rawPreedit, fallbackReading, consumedEnd)
+        val prefix = if (allowPrefixFallback || raw.startsWith("~")) {
+            matchedDisplaySpan(item, input, rawPreedit, fallbackReading, consumedEnd)
+        } else {
+            ""
+        }
         return when {
             raw.startsWith("~") && prefix.isNotEmpty() -> prefix + raw.removePrefix("~")
             raw.isEmpty() && isEmojiText(item.text) -> "表情"
-            raw.isEmpty() && prefix.isNotEmpty() -> prefix
+            allowPrefixFallback && raw.isEmpty() && prefix.isNotEmpty() -> prefix
             else -> raw
         }
     }

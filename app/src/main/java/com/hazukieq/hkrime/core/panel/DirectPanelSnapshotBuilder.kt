@@ -53,6 +53,9 @@ object DirectPanelSnapshotBuilder {
         }
         val effectivePreedit = DirectPreeditHelper.pendingPreeditTail(local)
         val fallbackReading = effectivePreedit.ifEmpty { local.remaining }
+        val hasGloss = runCatching {
+            com.hazukieq.hkrime.core.AppSchemaConfig.schemaHasGloss(Hkrime.getSchemaId())
+        }.getOrDefault(false)
         val displayFlat = ArrayList<CandidateItem>(flat.size)
         for (item in flat) {
             val cardAnnotation = DirectPreeditHelper.formatCardAnnotation(
@@ -61,6 +64,7 @@ object DirectPanelSnapshotBuilder {
                 rawPreedit = effectivePreedit,
                 fallbackReading = fallbackReading,
                 consumedEnd = local.consumedEnd,
+                allowPrefixFallback = !hasGloss,
             )
             displayFlat.add(if (cardAnnotation != item.comment) item.copy(comment = cardAnnotation) else item)
         }
@@ -119,6 +123,9 @@ object DirectPanelSnapshotBuilder {
         val fallbackReading = effectivePreedit.ifEmpty { local.remaining }
         val mode = DirectPreeditHelper.classifyCommentMode(flat)
 
+        val hasGloss = runCatching {
+            com.hazukieq.hkrime.core.AppSchemaConfig.schemaHasGloss(Hkrime.getSchemaId())
+        }.getOrDefault(false)
         val displayFlat = ArrayList<CandidateItem>(flat.size)
         for (item in flat) {
             val cardAnnotation = DirectPreeditHelper.formatCardAnnotation(
@@ -127,6 +134,7 @@ object DirectPanelSnapshotBuilder {
                 rawPreedit = effectivePreedit,
                 fallbackReading = fallbackReading,
                 consumedEnd = local.consumedEnd,
+                allowPrefixFallback = !hasGloss,
             )
             displayFlat.add(if (cardAnnotation != item.comment) item.copy(comment = cardAnnotation) else item)
         }
