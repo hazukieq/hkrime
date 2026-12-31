@@ -1,5 +1,6 @@
 package com.hazukieq.hkrime.settings.fragments
 
+import android.app.AlertDialog
 import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
@@ -20,7 +21,17 @@ import com.hazukieq.hkrime.data.AppPrefs
 import com.hazukieq.hkrime.data.Config
 import com.hazukieq.hkrime.ime.core.HkrimeService
 import com.hazukieq.hkrime.settings.tunePreferenceList
+import com.hazukieq.hkrime.util.HkrimeUtils
 import com.hazukieq.hkrime.util.SchemaSpecValidator
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+import java.util.zip.ZipInputStream
+import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 
 /**
@@ -126,6 +137,138 @@ class SchemasFragment : PreferenceFragmentCompat() {
                 cat.addPreference(buildSchemaItem(ctx, config, m, enabled = false, isActive = false))
             }
         }
+
+        // 远程扩展方案包（默认不内置进 APK，按需自动拉取整套方案与语法矩阵）
+        val userDir = File(AppPrefs.defaultInstance().conf.userDataDir)
+        val jaReady = File(userDir, "schemas/japanese.toml").isFile &&
+            File(userDir, "models/ja_conn.hkconn").isFile
+        val remoteCat = PreferenceCategory(ctx).apply {
+            isIconSpaceReserved = false
+            title = "扩展语言方案（远程下载）"
+        }
+        screen.addPreference(remoteCat)
+        remoteCat.addPreference(Preference(ctx).apply {
+            isIconSpaceReserved = false
+            title = "日本語（罗马音 · Mozc 词典 + 语法矩阵）"
+            summary = if (jaReady) {
+                "已安装 · 点击重新下载/更新（约 20.1 MB）"
+            } else {
+                "未安装 · 约 20.1 MB（点击自动下载、校验并部署）"
+            }
+            setOnPreferenceClickListener {
+                confirmAndDownloadJapanesePack(ctx)
+                true
+            }
+        })
+    }
+
+    private fun confirmAndDownloadJapanesePack(ctx: Context) {
+        AlertDialog.Builder(ctx)
+            .setTitle("下载日语完整方案包")
+            .setMessage("将从 hazukieq/hkrime-model 下载完整日语方案（Mozc 词典 + POS 词性语法矩阵，约 20.1 MB），自动校验 SHA-256 并解压部署。")
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton("开始下载") { _, _ ->
+                startDownloadJapanesePack(ctx)
+            }
+            .show()
+    }
+
+    private fun startDownloadJapanesePack(ctx: Context) {
+        val progressDialog = AlertDialog.Builder(ctx)
+            .setTitle("正在下载日语方案包")
+            .setMessage("正在连接 GitHub Release…")
+            .setCancelable(false)
+            .create()
+        progressDialog.show()
+
+        Thread {
+            val userDir = File(AppPrefs.defaultInstance().conf.userDataDir)
+            val tmpZip = File(userDir, ".tmp-ja-schema-pack.zip")
+            try {
+                userDir.mkdirs()
+                val conn = (URL(JA_PACK_URL).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 20_000
+                    readTimeout = 60_000
+                    instanceFollowRedirects = true
+                }
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    throw IllegalStateException("HTTP $code")
+                }
+                val total = conn.contentLengthLong
+                val md = MessageDigest.getInstance("SHA-256")
+                var received = 0L
+                var lastUiMs = 0L
+                conn.inputStream.use { rawIn ->
+                    FileOutputStream(tmpZip).use { out ->
+                        val buf = ByteArray(65536)
+                        while (true) {
+                            val n = rawIn.read(buf)
+                            if (n < 0) break
+                            out.write(buf, 0, n)
+                            md.update(buf, 0, n)
+                            received += n
+                            val now = System.currentTimeMillis()
+                            if (now - lastUiMs >= 200) {
+                                lastUiMs = now
+                                val mb = received / (1024.0 * 1024.0)
+                                val msg = if (total > 0) {
+                                    String.format("已下载 %.1f / %.1f MB", mb, total / (1024.0 * 1024.0))
+                                } else {
+                                    String.format("已下载 %.1f MB", mb)
+                                }
+                                activity?.runOnUiThread { progressDialog.setMessage(msg) }
+                            }
+                        }
+                    }
+                }
+                val actualSha = md.digest().joinToString("") { "%02x".format(it) }
+                if (!actualSha.equals(JA_PACK_SHA256, ignoreCase = true)) {
+                    throw SecurityException("SHA-256 校验失败")
+                }
+                activity?.runOnUiThread { progressDialog.setMessage("校验通过，正在解压方案与词典…") }
+                val canonicalRoot = userDir.canonicalPath + File.separator
+                ZipInputStream(BufferedInputStream(FileInputStream(tmpZip))).use { zis ->
+                    val buf = ByteArray(65536)
+                    while (true) {
+                        val entry = zis.nextEntry ?: break
+                        if (!entry.isDirectory) {
+                            val outFile = File(userDir, entry.name)
+                            if (!outFile.canonicalPath.startsWith(canonicalRoot)) {
+                                throw SecurityException("非法压缩包路径: ${entry.name}")
+                            }
+                            outFile.parentFile?.mkdirs()
+                            FileOutputStream(outFile).use { fos ->
+                                while (true) {
+                                    val n = zis.read(buf)
+                                    if (n < 0) break
+                                    fos.write(buf, 0, n)
+                                }
+                            }
+                        }
+                        zis.closeEntry()
+                    }
+                }
+                activity?.runOnUiThread { progressDialog.setMessage("正在部署日语词典与语法矩阵…") }
+                runBlocking { HkrimeUtils.deploy(ctx, full = false) }
+                activity?.runOnUiThread {
+                    progressDialog.dismiss()
+                    if (isAdded) {
+                        toggleSchemaEnabled(ctx, "japanese", wantEnable = true)
+                        rebuildListIfNeeded(force = true)
+                    }
+                    ToastUtils.showLong("日语方案包已下载并部署完成")
+                }
+            } catch (e: Exception) {
+                Timber.e(e, "SchemasFragment: download japanese pack failed")
+                activity?.runOnUiThread {
+                    progressDialog.dismiss()
+                    ToastUtils.showLong("下载日语方案包失败：${e.message}")
+                }
+            } finally {
+                tmpZip.delete()
+            }
+        }.start()
     }
 
     private fun toggleSchemaEnabled(ctx: Context, schemaId: String, wantEnable: Boolean): Boolean {
@@ -271,6 +414,11 @@ class SchemasFragment : PreferenceFragmentCompat() {
     }
 
     companion object {
+        private const val JA_PACK_URL =
+            "https://github.com/hazukieq/hkrime-model/releases/latest/download/ja-schema-pack.zip"
+        private const val JA_PACK_SHA256 =
+            "dfb8e3c00b0ba43df353dc0d5c8f7c4738a2851ed53c91e2b590f512132cf17c"
+
         internal fun formatKeyboardType(type: String): String = when (type.lowercase()) {
             "12key" -> "12 键音码"
             "9key" -> "9 键音码"
