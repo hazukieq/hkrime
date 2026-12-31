@@ -104,9 +104,9 @@ class Config @JvmOverloads constructor(
             isOverwrite -> copyFileOrDir("", true)
             isExist -> {
                 val hasCleanLexicons = File(sharedDataDir, "schemas/hakka.toml").isFile &&
-                    File(sharedDataDir, "dicts/hakka_chars.tsv").isFile &&
-                    File(sharedDataDir, "dicts/hakka_words.tsv").isFile &&
-                    File(sharedDataDir, "dicts/hakka_general.tsv").isFile &&
+                    File(sharedDataDir, "dicts/hakka_dicts/hakka_chars.tsv").isFile &&
+                    File(sharedDataDir, "dicts/hakka_dicts/hakka_words.tsv").isFile &&
+                    File(sharedDataDir, "dicts/hakka_dicts/hakka_general.tsv").isFile &&
                     File(sharedDataDir, "dicts/cn_dicts/chars.tsv").isFile &&
                     File(sharedDataDir, "dicts/cn_dicts/words.tsv").isFile &&
                     File(sharedDataDir, "conv/s2t_chars.tsv").isFile
@@ -932,7 +932,15 @@ class Config @JvmOverloads constructor(
             sharedDir: String = appPrefs.conf.sharedDataDir,
         ) {
             for (base in setOf(File(userDir), File(sharedDir))) {
-                for (obsolete in listOf("schemas/hakka_general.toml", "models/hakka.klm")) {
+                for (obsolete in listOf(
+                    "schemas/hakka_general.toml",
+                    "models/hakka.klm",
+                    "dicts/hakka_chars.tsv",
+                    "dicts/hakka_words.tsv",
+                    "dicts/hakka_general.tsv",
+                    "dicts/hakka_tone_chars.tsv",
+                    "dicts/hakka_tone_words.tsv",
+                )) {
                     val f = File(base, obsolete)
                     if (f.isFile) {
                         runCatching { f.delete() }

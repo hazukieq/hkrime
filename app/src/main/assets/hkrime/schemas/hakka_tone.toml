@@ -36,9 +36,9 @@ tone_display = { "1" = "¹", "2" = "²", "3" = "³", "4" = "⁴" }
 dict_name = "hakka_tone"
 user_dict_name = "hakka"
 sources = [
-  { file = "hakka_tone_chars.tsv", tier = "core" },
-  { file = "hakka_tone_words.tsv", tier = "dialect" },
-  { file = "hakka_general.tsv", tier = "ext" },
+  { file = "hakka_dicts/hakka_tone_chars.tsv", tier = "core" },
+  { file = "hakka_dicts/hakka_tone_words.tsv", tier = "dialect" },
+  { file = "hakka_dicts/hakka_general.tsv", tier = "ext" },
 ]
 user_dict = true
 sentence = true
