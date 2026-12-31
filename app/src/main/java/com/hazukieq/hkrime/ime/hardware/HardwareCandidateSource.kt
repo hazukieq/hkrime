@@ -250,9 +250,16 @@ class UnifiedHardwareCandidateSource : HardwareCandidateSource() {
             KeyEvent.KEYCODE_RIGHT_BRACKET,
             -> if (nextPage()) KeyAction.REFRESH_ONLY else KeyAction.PASS_THROUGH
             KeyEvent.KEYCODE_PAGE_UP,
-            KeyEvent.KEYCODE_MINUS,
             KeyEvent.KEYCODE_LEFT_BRACKET,
             -> if (prevPage()) KeyAction.REFRESH_ONLY else KeyAction.PASS_THROUGH
+            KeyEvent.KEYCODE_MINUS -> {
+                val sid = Hkrime.get_current_schema().orEmpty()
+                val usesMinus = sid.isNotEmpty() && runCatching {
+                    Hkrime.getSchemaValueCached(sid, "transliteration") != null
+                }.getOrDefault(false)
+                if (usesMinus) KeyAction.PASS_THROUGH
+                else if (prevPage()) KeyAction.REFRESH_ONLY else KeyAction.PASS_THROUGH
+            }
             KeyEvent.KEYCODE_DPAD_DOWN -> {
                 if (vertical) moveHighlight(+1) else nextPage()
                 KeyAction.REFRESH_ONLY

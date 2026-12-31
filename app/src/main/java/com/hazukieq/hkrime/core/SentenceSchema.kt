@@ -14,7 +14,9 @@ internal data class SentenceSchema private constructor(val id: String) {
 
     companion object {
         fun from(id: String, root: Map<*, *>): SentenceSchema? {
-            if (root["phonology"] !is Map<*, *> && root["double_pinyin"] !is Map<*, *>) return null
+            if (root["phonology"] !is Map<*, *> &&
+                root["double_pinyin"] !is Map<*, *> &&
+                root["transliteration"] !is Map<*, *>) return null
             val lexicon = root["lexicon"] as? Map<*, *> ?: return null
             // JNI returns scalar values as strings. v2 defaults sentence to true for phonetic schemas.
             val sentence = lexicon["sentence"]?.toString()?.trim()?.lowercase()
