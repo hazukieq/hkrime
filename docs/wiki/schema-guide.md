@@ -9,7 +9,7 @@
 - **词典（`dicts/*.tsv`）**：纯文本词条表，每行记录 `词条<Tab>读音/编码[<Tab>词频]`。
 - **方案（`schemas/*.toml`）**：声明方案元数据、键盘适配、音系/双拼/码表规则及词典与语言模型。
 - **自定义短语（`dicts/custom_phrase.tsv`）**：固定短语或快捷编码，匹配时优先置顶。
-- **语言模型（`models/*.klm`、`models/zh-hans_tlm.bin`、`models/hkhw.bin`）**：可选的 KenLM 统计语法模型、端侧轻量神经精排模型与离线手写模型（公开模型统一由 [hazukieq/hkrime-model](https://github.com/hazukieq/hkrime-model) 分发）。
+- **语言模型（`models/*.klm`、`models/*.hkconn`、`models/zh-hans_tlm.bin`、`models/hkhw.bin`）**：可选的 KenLM 统计语法模型、词性连接矩阵（如日语 `ja_conn.hkconn`）、端侧轻量神经精排模型与离线手写模型（公开模型统一由 [hazukieq/hkrime-model](https://github.com/hazukieq/hkrime-model) 分发）。
 
 ---
 
@@ -171,7 +171,7 @@ neural_lang_id = 0
 | `version` | `string`（默认 `"1.0"`） | 方案版本号，展示在方案列表与详情页 |
 | `author` | `string[]`（可选） | 作者列表，展示在方案详情页 |
 | `description` | `string`（可选） | 方案简介，展示在方案详情页 |
-| `script` | `"hans"` / `"hant"`（默认 `"hans"`） | 词库底字简繁标识 |
+| `script` | `"hans"` / `"hant"` / `"latin"` / `"ja"`（默认 `"hans"`） | 词库文字体系与标点规则标识（`hans`/`hant` 简繁汉字、`latin` 英文半角直出、`ja` 日文全角标点 `、。「」『』・ー〜`） |
 | `paradigm` | `"phonology"` / `"double_pinyin"` / `"table"`（默认 `"phonology"`） | 解码范式：音码、双拼或形码码表 |
 | `layouts` | `string[]`（可选） | 兼容键盘类型列表，首项为默认触屏布局；内置类型含 `12key`、`9key`、`qwerty`、`wubi`、`stroke`、`bopomofo`、`english`、`physic`，**也支持填入任意自定义键盘布局注册的 `type`**（如 `"14key"`） |
 | `default_layout` | `string`（可选，通常省略） | 仅在**同一 `type` 下存在多个具体布局实现**时用于指定默认布局 ID（例如自定义了多个 `12key` 布局时填具体 ID）；单一布局直接靠 `layouts` 首项自动匹配即可 |
@@ -244,7 +244,8 @@ neural_lang_id = 0
 |---|---|---|
 | `sources` | `(string \| { file, tier?, mix?, scale? })[]`（**必填**，复用 `dict_name`/`base_phonology` 时可省略） | `.tsv` 词典来源列表；可选 `scale`（`> 0.0`）对单个词典源做概率缩放 |
 | `dict_name` | `string`（默认等于 `schema.id`） | 共用编译词典标识（生成/复用 `build/<dict_name>.hkdict`），例如 `double_pinyin_flypy` 设为 `"rime_ice"` |
-| `gloss_file` | `string`（可选） | `dicts/` 下的三列 TSV 音标与词性释义词典（`word<Tab>/IPA/<Tab>词性与释义`，如 `english_us_gloss.tsv`）；桌面端（Linux IBus / Windows）可在方案详情页切换 `音标+释义` / `仅音标` / `关闭`，候选用 `/IPA/` 标注，底栏动态展示高亮词的词性与释义 |
+| `gloss_file` | `string`（可选） | `dicts/` 下的三列 TSV 音标与词性释义词典（`word<Tab>/IPA/<Tab>词性与释义`，如 `english_us_gloss.tsv`）；三端均支持在候选栏展示 `/IPA/` 音标，桌面端（Linux IBus / Windows）还可在方案详情页切换 `音标+释义` / `仅音标` / `关闭` 并在底栏动态展示高亮词的词性与释义 |
+| `pos_connection` | `string`（可选） | 词性连接矩阵文件路径（如 `"models/ja_conn.hkconn"`），与 5 列 POS TSV 词典（`词条\t读音\t词频\tlid\trid`）配合启用 `.hkdict v6` 零拷贝 `mmap` 形态学文节维特比连句 |
 | `user_dict` | `bool`（音码/双拼默认 `true`，码表默认 `false`） | 是否启用个人动态词频与造词库（`userdb/<user_dict_name>.hkudb`） |
 | `user_dict_name` | `string`（默认等于 `schema.id`；双拼设了 `base_phonology` 时自动继承） | 共用用户词库标识，使关联方案共享个人学习记录与词频 |
 | `sentence` | `bool`（音码/双拼默认 `true`，码表默认 `false`） | 是否启用整句维特比解码（码表方案设为 `false`） |
@@ -448,7 +449,7 @@ id = "japanese"
 name = "日本語"
 version = "1.0.0"
 author = ["Google Mozc OSS"]
-description = "日语 26 键罗马音假名汉字转换方案（基于 Mozc 开源词典）"
+description = "日语 26 键罗马音假名汉字转换方案（基于 Mozc 开源词典与 POS 语法矩阵）"
 script = "ja"
 paradigm = "phonology"
 layouts = ["qwerty", "physic"]
@@ -460,25 +461,32 @@ fallback_convs = ["translit/ja_hira_to_kata.tsv"]  # 可选字种兜底转换表
 
 [lexicon]
 sources = [
-  { file = "ja_dicts/words.tsv", tier = "core" },  # 107.9 万条完整 Google Mozc OSS 开源词典
+  { file = "ja_dicts/words.tsv", tier = "core" },  # 121.6 万条带 POS(lid/rid) 完整 Google Mozc OSS 词典
 ]
+pos_connection = "models/ja_conn.hkconn"    # 12.4 MB 行列去重精确 int16 词性连接矩阵（mmap 零拷贝）
 user_dict = true
 sentence = true
 ```
 
 > [!NOTE]
-> - 引擎仅在声明 `[transliteration]` 时加载状态机转写器，对汉语/客语等非转写方案严格零开销隔离（`nullptr` 直通）。
-> - `ja_romaji.tsv` 完全对齐 Gboard / Mozc 规则（`tt → っ + t`、`nn / n+辅音 → ん`、`- → ー`），支持分文节选词（已选前缀下划线提示）与 HKUD v5 用户学习。
+> - 引擎仅在声明 `[transliteration]` 时加载状态机转写器，并自动跳过汉语简拼索引与音系 Trie 构建，对汉语/客语等非转写方案严格零开销隔离（`nullptr` 直通）。
+> - **Phase 2 形态学连句**：配置 `pos_connection = "models/ja_conn.hkconn"` 并使用 5 列 POS TSV 词典后，引擎基于 Mozc 精确 `lid/rid` 词性连接代价进行整句文节维特比切分（支持 `きょうはいいてんきですね → 今日はいい天気ですね` 等长文节连打）。
+> - **Gboard / Mozc 对齐规则与日文标点**：`ja_romaji.tsv` 对齐标准罗马音规则（`tt → っ + t`、`nn / n+辅音 → ん`、`- → ー` 延长音不被翻页键拦截、外来语二合字母 `dhi → ディ` / `thi → ティ` / `fa fi fe fo` / `va vi vu ve vo` / `l` 或 `x` 小假名）；`script = "ja"` 自动映射常用日文全角标点 `、。「」『』・ー〜？！：；（）￥＜＞`。
 > - 非汉语方案（`script != hans/hant/zh`）自动关闭内置中文手写布局入口，避免模型误匹配。
 
 ### 模板 4：TSV 词典文件（`dicts/my_hakka.tsv`）
 
 ```text
-# 格式：词条<Tab>读音/编码[<Tab>词频]
+# 格式（标准 3 列）：词条<Tab>读音/编码[<Tab>词频]
 你	ngi	1000
 好	ho	1000
 你好	ngi ho	1200
 客家话	hak ga fa	900
+
+# 可选 5 列 POS 形态学词典（配合 [lexicon].pos_connection 使用，生成 .hkdict v6）：
+# 格式：词条<Tab>读音<Tab>词频<Tab>lid<Tab>rid
+今日	きょう	5432	1851	1851
+天気	てんき	4890	1851	1851
 ```
 
 ---
@@ -489,7 +497,7 @@ sentence = true
 
 ### 1. 数据驱动的内置开关（按方案独立生效）
 
-在 Android **方案详情页**与桌面端 `hkrime-setup` 中，界面会根据当前方案 `[phonology]` 声明的实际 `codas` 与 `multigraph_initials`（双拼自动继承 `base_phonology`）**自动展示适用项**；转写方案（如日语 `[transliteration]`）与形码方案不显示汉语模糊音开关。
+在 Android **方案详情页**、Linux `hkrime-setup` 与 Windows `HkrimeSettings` 中，界面均会根据当前方案 `[phonology]` 声明的实际 `codas` 与 `multigraph_initials`（双拼自动继承 `base_phonology`）**自动展示适用项**；转写方案（如日语 `[transliteration]`）与形码方案不显示汉语模糊音开关。
 
 | 配置键（`schemas.overrides.<id>`） | 适用条件（由 `[phonology]` 决定） | 对应底层规则 | 说明 |
 |---|---|---|---|
@@ -517,9 +525,9 @@ custom_fuzzy_rules = "@t=k"
 ### 2. 自定义模糊音规则语法（跨平台通用）
 
 > **三端统一写法**：Android、Linux 桌面（IBus）与 Windows 桌面（TSF）共用同一套 `hkrime-core` 规则引擎，规则语法**完全一致**，可在任意平台直接复制使用：
-> - **Android**：**方案详情页 → 模糊音与纠错 → 自定义模糊音规则**（或 **输入与按键 → 模糊音与纠错**）
+> - **Android**：**方案详情页 → 模糊音与纠错 → 自定义模糊音规则**
 > - **Linux 桌面（IBus）**：**首选项 → 方案详情 → 模糊音与纠错 → 自定义模糊音规则**，或写入 `config.toml` 的 `custom_fuzzy_rules`
-> - **Windows 桌面（TSF）**：在 `config.toml` 对应方案下写入 `custom_fuzzy_rules`
+> - **Windows 桌面（TSF）**：**HkrimeSettings → 方案详情 → 模糊音与纠错 → 自定义模糊音规则**，或写入 `config.toml` 的 `custom_fuzzy_rules`
 
 #### 一句话记住写法
 

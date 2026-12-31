@@ -22,11 +22,12 @@
 数据默认位于 `/sdcard/hkrime`（Linux 桌面为 `~/.config/ibus/hkrime`，Windows 桌面为 `%APPDATA%\hkrime`，桌面端均支持在设置中更换目录），分为引擎数据与外观数据两类：
 
 **引擎数据（修改后在设置中点击「部署」生效）**
-- `schemas/*.toml`：输入方案（支持 `[phonology]`、`[double_pinyin]`、`[table]`）
-- `dicts/*.tsv`：纯文本词典（每行 `词条<Tab>读音/编码[<Tab>词频]`）
+- `schemas/*.toml`：输入方案（支持 `[phonology]`、`[double_pinyin]`、`[table]`、`[transliteration]`）
+- `dicts/*.tsv`：纯文本词典（每行 `词条<Tab>读音/编码[<Tab>词频]`，或带词性 5 列 `词条<Tab>读音<Tab>词频<Tab>lid<Tab>rid`）
 - `dicts/custom_phrase.tsv`：自定义短语（可在 **设置 → 转换与联想 → 管理自定义短语** 直接编辑）
+- `translit/*.tsv`：通用 FST 转写表与循环/字种转换表（用于 `[transliteration]` 方案，如日语罗马音 `ja_romaji.tsv`）
 - `conv/*.tsv` / `assoc/*.tsv`：繁简转换表与 Emoji / 颜文字联想表
-- `models/*.klm` / `models/zh-hans_tlm.bin` / `models/hkhw.bin`：公开 KenLM 语法模型、端侧 Transformer 精排模型与手写模型（统一由 [hazukieq/hkrime-model](https://github.com/hazukieq/hkrime-model) 分发）
+- `models/*.klm` / `models/*.hkconn` / `models/zh-hans_tlm.bin` / `models/hkhw.bin`：KenLM 统计语法模型、词性连接矩阵（如日语 `ja_conn.hkconn`）、端侧 Transformer 精排模型与手写模型（公开模型统一由 [hazukieq/hkrime-model](https://github.com/hazukieq/hkrime-model) 分发）
 - `userdb/*.hkudb`：个人词频、上下文与负反馈（支持三端跨设备目录同步，见 [桌面端与跨设备同步](desktop-and-sync-guide.md)）
 
 **外观与符号数据（切配色或重启输入法生效，无需部署）**
