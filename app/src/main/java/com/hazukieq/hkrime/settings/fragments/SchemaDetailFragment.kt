@@ -104,7 +104,8 @@ class SchemaDetailFragment : Fragment(), CoroutineScope by MainScope() {
         val hasTransliteration = runCatching { Hkrime.getSchemaValueCached(schemaId, "transliteration") != null }.getOrDefault(false)
         val hasTable = runCatching { Hkrime.getSchemaValueCached(schemaId, "table") != null }.getOrDefault(false)
         val hasGrammarModel = readSchemaStringList("lexicon/grammar_models").isNotEmpty() ||
-            !readSchemaString("lexicon/neural_model").isNullOrEmpty()
+            !readSchemaString("lexicon/neural_model").isNullOrEmpty() ||
+            !readSchemaString("lexicon/pos_connection").isNullOrEmpty()
         val sentenceSchema = HkrimeSchemaMeta.sentenceSchema(schemaId)
         val basePhonoId = if (!hasPhonology && hasDoublePinyin) {
             readSchemaString("double_pinyin/base_phonology").orEmpty()

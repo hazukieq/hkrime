@@ -176,6 +176,7 @@ internal object AppSchemaConfig {
         val grammarModels = extractStringList(lexSec, "grammar_models")
         val neuralModel = extractString(lexSec, "neural_model")
         val glossFile = extractString(lexSec, "gloss_file")
+        val posConnection = extractString(lexSec, "pos_connection")
         val lexMap = hashMapOf<String, Any?>(
             "dictionary" to primaryDict,
             "script" to script,
@@ -184,6 +185,7 @@ internal object AppSchemaConfig {
         )
         if (!neuralModel.isNullOrEmpty()) lexMap["neural_model"] = neuralModel
         if (!glossFile.isNullOrEmpty()) lexMap["gloss_file"] = glossFile
+        if (!posConnection.isNullOrEmpty()) lexMap["pos_connection"] = posConnection
         val root = hashMapOf<String, Any?>(
             "schema" to schemaMap,
             "keyboard" to kbMap,

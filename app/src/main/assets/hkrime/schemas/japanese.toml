@@ -17,5 +17,6 @@ fallback_convs = ["translit/ja_hira_to_kata.tsv"]
 sources = [
   { file = "ja_dicts/words.tsv", tier = "core" },
 ]
+pos_connection = "models/ja_conn.hkconn"
 user_dict = true
 sentence = true
