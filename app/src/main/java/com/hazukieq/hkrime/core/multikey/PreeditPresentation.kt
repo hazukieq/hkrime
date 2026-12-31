@@ -52,6 +52,7 @@ object PreeditPresentation {
         val selected: String = "",
         val frame: Frame? = null,
         val phonetics: List<PhoneticSelection> = emptyList(),
+        val bestPrefixFrame: Frame? = null,
     )
 
     @Volatile
@@ -73,19 +74,42 @@ object PreeditPresentation {
     @Synchronized
     fun publish(snapshot: PanelSnapshot, selected: String): Boolean {
         val first = snapshot.barItems.firstOrNull()
+        val nextFrame = if (snapshot.isEmpty) null else Frame(
+            snapshot.input,
+            snapshot.rawPreedit,
+            first?.text.orEmpty(),
+            (first?.inputSpan?.reading?.takeIf { it.isNotEmpty() }
+                ?: first?.engineSpan?.sourceComment
+                ?: first?.comment).orEmpty(),
+            snapshot.inlineText,
+            first?.engineSpan?.syllableVertices.orEmpty(),
+        )
+        val nextBestPrefix = when {
+            nextFrame == null -> null
+            selected != state.selected -> nextFrame.takeIf { it.syllableVertices.size >= 2 }
+            else -> {
+                val curCovered = nextFrame.syllableVertices.lastOrNull()?.coerceAtMost(nextFrame.input.length) ?: 0
+                val prevBest = state.bestPrefixFrame ?: state.frame
+                val prevCovered = if (prevBest != null && prevBest.syllableVertices.size >= 2 &&
+                    nextFrame.input.startsWith(prevBest.input)
+                ) {
+                    prevBest.syllableVertices.lastOrNull()?.coerceAtMost(prevBest.input.length) ?: 0
+                } else {
+                    0
+                }
+                when {
+                    curCovered >= nextFrame.input.length && curCovered > 0 -> nextFrame
+                    prevCovered > curCovered -> prevBest
+                    curCovered > 0 -> nextFrame
+                    else -> null
+                }
+            }
+        }
         val next = State(
             selected,
-            if (snapshot.isEmpty) null else Frame(
-                snapshot.input,
-                snapshot.rawPreedit,
-                first?.text.orEmpty(),
-                (first?.inputSpan?.reading?.takeIf { it.isNotEmpty() }
-                    ?: first?.engineSpan?.sourceComment
-                    ?: first?.comment).orEmpty(),
-                snapshot.inlineText,
-                first?.engineSpan?.syllableVertices.orEmpty(),
-            ),
+            nextFrame,
             snapshot.phonetics,
+            nextBestPrefix,
         )
         val changed = next != state
         state = next
@@ -167,14 +191,27 @@ object PreeditPresentation {
         val profile = MultiKeyProfile.active
         val text = if (current.phonetics.isEmpty()) {
             if (frame != null) {
-                renderWithOnctSpans(input, frame, profile)
+                val frameCovered = frame.syllableVertices.lastOrNull()?.coerceAtMost(input.length) ?: 0
+                val preservedBetter = if (frameCovered < input.length) {
+                    current.bestPrefixFrame?.takeIf { best ->
+                        val shared = commonPrefixLen(input, best.input)
+                        val bestCov = best.syllableVertices.lastOrNull()?.coerceAtMost(shared) ?: 0
+                        bestCov > frameCovered
+                    }?.let { renderTruncatedOnctSpans(input, it, profile) }
+                } else {
+                    null
+                }
+                preservedBetter
+                    ?: renderWithOnctSpans(input, frame, profile)
                     ?: profile.rewritePreedit(effectiveRaw, frame.text, frame.comment, rawInput = input)
                         ?.let { if (hasRawTokenLeak(it)) renderReadableCode(input, profile) else it }
                     ?: renderReadableCode(input, profile).ifEmpty { effectiveRaw.replace("\u2038", "") }
             } else {
-                // 新按鍵異步快照尚未到達：若剛追加了尾鍵，保留已確認幀的正確前綴並僅具象化新增尾鍵，
-                // 避免用滯後的舊 engineComment 錯誤重切整串音節或把全串打散成單字母。
-                val prevFrame = current.frame
+                // 新按鍵或退格的異步快照尚未到達：
+                // - 追加尾鍵：保留已確認幀的正確前綴並僅具象化新增尾鍵；
+                // - 退格縮短：沿已確認幀的 ONCT 音節邊界精確截斷至當前 input 長度；
+                // 避免用滯後的舊 engineComment 錯誤重切整串音節，或把 9 鍵整串崩塌為單字母。
+                val prevFrame = current.bestPrefixFrame ?: current.frame
                 if (prevFrame != null && prevFrame.input.isNotEmpty() &&
                     input.length > prevFrame.input.length && input.startsWith(prevFrame.input)
                 ) {
@@ -190,6 +227,14 @@ object PreeditPresentation {
                         addedTail.startsWith('\'') -> "$prevBase'$tailText"
                         else -> "$prevBase $tailText"
                     }
+                } else if (prevFrame != null && prevFrame.input.isNotEmpty() &&
+                    input.isNotEmpty() && input.length < prevFrame.input.length &&
+                    prevFrame.input.startsWith(input)
+                ) {
+                    renderTruncatedOnctSpans(input, prevFrame, profile)
+                        ?: profile.rewritePreedit(effectiveRaw, engineText, engineComment, rawInput = input)
+                            ?.let { if (hasRawTokenLeak(it)) renderReadableCode(input, profile) else it }
+                        ?: renderReadableCode(input, profile).ifEmpty { effectiveRaw.replace("\u2038", "") }
                 } else {
                     profile.rewritePreedit(effectiveRaw, engineText, engineComment, rawInput = input)
                         ?.let { if (hasRawTokenLeak(it)) renderReadableCode(input, profile) else it }
@@ -407,6 +452,49 @@ object PreeditPresentation {
             spans.add(RenderedSpan(s, e, piece))
         }
         val coveredEnd = verts.last()
+        if (coveredEnd < input.length) {
+            spans.addAll(decodeTailSpans(input, coveredEnd, profile))
+        }
+        return joinSpansWithInputDelimiters(input, spans)
+    }
+
+    private fun commonPrefixLen(a: String, b: String): Int {
+        val lim = minOf(a.length, b.length)
+        var i = 0
+        while (i < lim && a[i] == b[i]) i++
+        return i
+    }
+
+    /**
+     * 將先前高覆蓋率 ONCT 幀 [sourceFrame] 沿與當前 [input] 的公共前綴精確截斷並具象化，
+     * 僅對超出覆蓋區間的殘餘尾鍵調用 [decodeTailSpans]，防止 9 鍵在退格或尾部誤觸時整串崩塌為單字母。
+     */
+    private fun renderTruncatedOnctSpans(
+        input: String,
+        sourceFrame: Frame,
+        profile: MultiKeyProfile,
+    ): String? {
+        if (sourceFrame.syllableVertices.size < 2 || input.isEmpty()) return null
+        val syllables = PanelSnapshotCommon.parseComment(sourceFrame.comment) ?: return null
+        val verts = sourceFrame.syllableVertices
+        if (verts.size != syllables.size + 1 || verts.first() != 0) return null
+        val sharedLen = commonPrefixLen(input, sourceFrame.input)
+        if (sharedLen <= 0) return null
+        val spans = ArrayList<RenderedSpan>(syllables.size + 2)
+        var coveredEnd = 0
+        for (i in syllables.indices) {
+            val s = verts[i]
+            val e = verts[i + 1]
+            if (s >= sharedLen || e <= s) break
+            val clippedEnd = e.coerceAtMost(sharedLen)
+            val spanInput = input.substring(s, clippedEnd)
+            if (spanInput.none { it != '\'' && !it.isWhitespace() }) continue
+            val piece = materializeSyllableForSpan(spanInput, syllables[i], profile)
+            if (piece.isEmpty()) break
+            spans.add(RenderedSpan(s, clippedEnd, piece))
+            coveredEnd = clippedEnd
+        }
+        if (spans.isEmpty()) return null
         if (coveredEnd < input.length) {
             spans.addAll(decodeTailSpans(input, coveredEnd, profile))
         }
